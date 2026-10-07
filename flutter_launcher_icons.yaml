@@ -1,0 +1,16 @@
+flutter_launcher_icons:
+  image_path: "assets/images/image copy.png"
+  remove_alpha_ios: true
+
+  android:
+    generate: true
+  ios:
+    generate: true
+  macos:
+    generate: true
+  linux:
+    generate: true
+  web:
+    generate: true
+  windows:
+    generate: true

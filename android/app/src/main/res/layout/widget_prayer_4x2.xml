@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_4x2"
+    android:padding="12dp">
+
+    <!-- Content State -->
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="visible">
+
+        <!-- Header -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <!-- App Title (Right side for RTL Arabic) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:orientation="vertical"
+                android:gravity="end">
+
+                <TextView
+                    android:id="@+id/widget_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="مواقيت الصلاة"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/cairo_bold" />
+            </LinearLayout>
+
+            <!-- Date info (Left side) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:orientation="vertical"
+                android:gravity="start">
+
+                <TextView
+                    android:id="@+id/widget_gregorian_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/cairo_regular" />
+
+                <TextView
+                    android:id="@+id/widget_hijri_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textColor="#CDA036"
+                    android:textSize="11sp"
+                    android:fontFamily="@font/cairo_regular" />
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <!-- Grid of prayers (2 rows of 3 columns) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <!-- Row 1 (Fajr, Sunrise, Dhuhr) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <!-- Fajr -->
+                <LinearLayout
+                    android:id="@+id/fajr_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/fajr_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الفجر"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/fajr_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <!-- Sunrise -->
+                <LinearLayout
+                    android:id="@+id/sunrise_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/sunrise_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الشروق"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/sunrise_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <!-- Dhuhr -->
+                <LinearLayout
+                    android:id="@+id/dhuhr_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/dhuhr_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الظهر"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/dhuhr_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Row 2 (Asr, Maghrib, Isha) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <!-- Asr -->
+                <LinearLayout
+                    android:id="@+id/asr_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/asr_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="العصر"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/asr_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <!-- Maghrib -->
+                <LinearLayout
+                    android:id="@+id/maghrib_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/maghrib_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="المغرب"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/maghrib_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <!-- Isha -->
+                <LinearLayout
+                    android:id="@+id/isha_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/widget_prayer_item_bg"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:id="@+id/isha_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="العشاء"
+                        android:textColor="#8CA89E"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/cairo_regular" />
+                    <TextView
+                        android:id="@+id/isha_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--:--"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/cairo_bold"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Empty State -->
+    <LinearLayout
+        android:id="@+id/widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="تطبيق مؤمن"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/cairo_bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="يرجى فتح التطبيق لتحديد الموقع"
+            android:textColor="#8CA89E"
+            android:textSize="12sp"
+            android:fontFamily="@font/cairo_regular"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+
+</RelativeLayout>

@@ -1,0 +1,104 @@
+name: moamen_app
+description: "تطبيق شامل يجمع بين القرآن الكريم، الأحاديث النبوية، الأدعية، والأذكار في مكان واحد. يوفر تجربة مستخدم سهلة ومميزة مع تصميم جذاب وميزات تفاعلية مثل البحث الصوتي، التذكيرات اليومية، وخاصية الاستماع للقرآن بصوت مشاهير القراء. يهدف التطبيق إلى تعزيز الروحانية والتواصل مع النصوص الإسلامية بطريقة حديثة ومبتكرة."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+4
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- State Management ---
+  flutter_riverpod: ^3.3.1
+  quran: ^1.3.3 # لتعيين السور للصفحات فقط
+
+  # --- PDF Viewer ---
+  pdfx: ^2.9.0
+
+  # --- UI & Design Utilities ---
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1        # للحصول على خطوط احترافية (Cairo للمحتوى, Amiri للقرآن)
+  flutter_animate: ^4.5.0     # لإضافة أنيميشن ألترا مودرن بسهولة
+  flutter_svg: ^2.0.10        # لفتح أيقونات ونقوش إسلامية بصيغة SVG (أعلى جودة)
+  shared_preferences: ^2.2.2
+
+  # --- Logic & Localization ---
+  intl: ^0.19.0               # لتهيئة التواريخ والأرقام باللغة العربية
+  hijri: ^3.0.0               # لجلب التاريخ الهجري ديناميكياً (بدل الثابت في التصميم)
+  cached_network_image: ^3.4.1
+  flutter_compass: ^0.8.1
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
+  adhan: ^2.0.0+1
+  http: ^1.6.0
+  url_launcher: ^6.3.2
+  audioplayers: ^6.6.0
+  path_provider: ^2.1.5
+  share_plus: ^12.0.2
+  flutter_local_notifications: ^21.0.0
+  flutter_background_service: ^5.1.0
+  flutter_timezone: ^5.1.0
+  timezone: ^0.11.0
+  syncfusion_flutter_pdfviewer: ^33.2.12
+  flutter_native_splash: ^2.4.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+
+  # ==========================================
+  # تعريف مجلدات الأصول (الصور والأيقونات)
+  # ==========================================
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/audio/
+    - assets/icons_2/
+    - assets/data/
+    - assets/data/moton/
+    - assets/data/Quran/
+    - assets/data/quran_images/
+    - assets/data/tafser/
+    - assets/data/coords/
+    - assets/data/by_book/the_9_books/
+    - assets/data/by_book/forties/
+    - assets/data/by_book/other_books/
+    - assets/azan/
+
+#assets\fonts\UthmanTN.otf
+  # ==========================================
+  # تعريف الخطوط (إذا أردت تحميلها محلياً ليعمل التطبيق بدون إنترنت)
+  # ==========================================
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo/static/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo/static/Cairo-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo/static/Cairo-Black.ttf
+          weight: 900
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri/Amiri/Amiri-Regular.ttf
+        - asset: assets/fonts/Amiri/Amiri/Amiri-Bold.ttf
+          weight: 700
+    - family: Uthmani
+      fonts:
+        - asset: assets/fonts/KFGQPC Uthmanic Script HAFS.otf
+    - family: Uthmanic
+      fonts:
+        - asset: assets/fonts/KFGQPC Uthmanic Script HAFS.otf
+    - family: hadis
+      fonts:
+        - asset: assets/fonts/hadis.ttf
+    - family: normal
+      fonts:
+        - asset: assets/fonts/Amiri,Cairo,Noto_Naskh_Arabic/Noto_Naskh_Arabic/NotoNaskhArabic-VariableFont_wght.ttf
+
