@@ -52,7 +52,7 @@ class AboutAppScreen extends StatelessWidget {
         const SnackBar(
           content: Text(
             'تم نسخ البريد الإلكتروني للحافظة: samir.kahlawy.codes@gmail.com',
-            style: TextStyle(fontFamily: 'Cairo'),
+            style: TextStyle(fontFamily: 'NotoSansArabic'),
           ),
           duration: Duration(seconds: 3),
         ),
@@ -81,7 +81,7 @@ class AboutAppScreen extends StatelessWidget {
           title: Text(
             'عن التطبيق',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w900,
               fontSize: 19,
               color: AppScreenColors.text(context),
@@ -228,7 +228,7 @@ class AboutAppScreen extends StatelessWidget {
                   'تطبيق مُؤمِن',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 27,
                     fontWeight: FontWeight.w900,
                     color: AppScreenColors.text(context),
@@ -256,7 +256,7 @@ class AboutAppScreen extends StatelessWidget {
                     'صديقك الصدوق للتقرب إلى الله',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w900,
                       color: isDark ? AppThemeColors.emeraldBright : _primary,
@@ -294,7 +294,7 @@ class AboutAppScreen extends StatelessWidget {
             content,
             textAlign: TextAlign.start,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 13.2,
               fontWeight: FontWeight.w500,
               color: AppScreenColors.muted(context),
@@ -389,7 +389,7 @@ class AboutAppScreen extends StatelessWidget {
             'يسعدنا دائمًا استقبال اقتراحاتكم أو الإبلاغ عن أي ملاحظات لتطوير التطبيق وتحسينه باستمرار.',
             textAlign: TextAlign.start,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: AppScreenColors.muted(context),
@@ -431,7 +431,7 @@ class AboutAppScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 13,
                           fontWeight: FontWeight.w900,
                           color: _primary,
@@ -464,7 +464,7 @@ class AboutAppScreen extends StatelessWidget {
           'إصدار التطبيق v1.0.0',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 12,
             fontWeight: FontWeight.w800,
             color: AppScreenColors.muted(context),
@@ -475,7 +475,7 @@ class AboutAppScreen extends StatelessWidget {
           'جميع الحقوق محفوظة للمطور © ٢٠٢٦',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 11,
             fontWeight: FontWeight.w500,
             color: AppScreenColors.muted(context).withValues(alpha: 0.75),
@@ -553,7 +553,7 @@ class _SectionHeader extends StatelessWidget {
                 title,
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 15.5,
                   fontWeight: FontWeight.w900,
                   color: AppScreenColors.text(context),
@@ -565,7 +565,7 @@ class _SectionHeader extends StatelessWidget {
                 subtitle,
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: AppScreenColors.muted(context),
@@ -621,7 +621,7 @@ class _FeatureTile extends StatelessWidget {
                 item.title,
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13.3,
                   fontWeight: FontWeight.w900,
                   color: AppScreenColors.text(context),
@@ -633,7 +633,7 @@ class _FeatureTile extends StatelessWidget {
                 item.desc,
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 12.2,
                   fontWeight: FontWeight.w500,
                   color: AppScreenColors.muted(context),

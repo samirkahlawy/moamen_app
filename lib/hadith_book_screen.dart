@@ -182,7 +182,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: _HadithColors.ink(sheetContext),
-                                    fontFamily: 'Cairo',
+                                    fontFamily: 'NotoSansArabic',
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -195,7 +195,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: _HadithColors.muted(sheetContext),
-                                      fontFamily: 'Cairo',
+                                      fontFamily: 'NotoSansArabic',
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -256,7 +256,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
       SnackBar(
         content: const Text(
           'تم نسخ الحديث',
-          style: TextStyle(fontFamily: 'Cairo'),
+          style: TextStyle(fontFamily: 'NotoSansArabic'),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: _HadithColors.primary,
@@ -316,7 +316,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: _HadithColors.ink(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
                   ),
@@ -330,7 +330,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _HadithColors.muted(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -434,7 +434,7 @@ class _HadithPageCard extends StatelessWidget {
                       'حديث ${_ArabicDigits.convert(hadith.number)}',
                       style: TextStyle(
                         color: const Color.fromARGB(255, 31, 121, 123),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
@@ -459,7 +459,7 @@ class _HadithPageCard extends StatelessWidget {
                   hadith.bookAr!,
                   style: TextStyle(
                     color: _HadithColors.muted(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     height: 1.5,
@@ -485,7 +485,7 @@ class _HadithPageCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: _HadithColors.muted(context),
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -548,7 +548,7 @@ class _ChapterRow extends StatelessWidget {
                     _ArabicDigits.convert(index + 1),
                     style: TextStyle(
                       color: isActive ? Colors.white : _HadithColors.primary,
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
@@ -565,7 +565,7 @@ class _ChapterRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _HadithColors.ink(context),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -575,7 +575,7 @@ class _ChapterRow extends StatelessWidget {
                         'حديث ${_ArabicDigits.convert(chapter.hadithNumber)}',
                         style: TextStyle(
                           color: _HadithColors.muted(context),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -625,7 +625,7 @@ class _EmptyBookState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _HadithColors.ink(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -636,7 +636,7 @@ class _EmptyBookState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _HadithColors.muted(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

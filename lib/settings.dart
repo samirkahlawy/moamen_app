@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:moamen_app/app_theme.dart';
+import 'package:moamen_app/location_allow.dart';
+import 'package:moamen_app/prayer_silent_service.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 
 const String _kFastingReminderKey = 'settings_fasting_reminder_enabled';
@@ -36,6 +38,7 @@ class SettingsNotificationBootstrap {
         intervalMinutes: interval,
       );
     }
+    await PrayerSilentService.rescheduleIfEnabled();
   }
 }
 
@@ -46,22 +49,30 @@ class IslamicSettingsScreen extends StatefulWidget {
   State<IslamicSettingsScreen> createState() => _IslamicSettingsScreenState();
 }
 
-class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
+class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
+    with WidgetsBindingObserver {
   final AudioPlayer _audioPlayer = AudioPlayer();
   final List<int> _intervalOptions = const [5, 10, 20, 30, 40, 60];
+  final List<int> _silentDurationOptions = const [10, 15, 20, 30, 45, 60];
 
   bool _isLoading = true;
   bool _fastingEnabled = false;
   bool _salawatEnabled = false;
+  bool _silentEnabled = false;
   bool _isPlayingTestAudio = false;
   bool _isSavingFasting = false;
   bool _isSavingSalawat = false;
+  bool _isSavingSilent = false;
   bool _isCleaningSalawat = false;
+  bool _hasDndPermission = true;
+  bool _pendingSilentEnableAfterPermission = false;
   int _salawatInterval = 30;
+  int _silentDuration = PrayerSilentService.defaultDurationMinutes;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSettings();
     _audioPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _isPlayingTestAudio = false);
@@ -70,18 +81,54 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _audioPlayer.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshDndPermissionOnResume());
+    }
+  }
+
+  Future<void> _refreshDndPermissionOnResume() async {
+    final granted = await PrayerSilentService.hasDndPermission();
+    if (!mounted) return;
+    setState(() => _hasDndPermission = granted);
+
+    if (_pendingSilentEnableAfterPermission) {
+      _pendingSilentEnableAfterPermission = false;
+      if (granted) {
+        await _activateSilentMode();
+      } else {
+        _showMessage(
+          'لم يتم منح صلاحية عدم الإزعاج بعد لتفعيل الوضع الصامت.',
+          isError: true,
+        );
+      }
+    } else if (_silentEnabled && granted) {
+      await PrayerSilentService.syncSchedule();
+    }
+  }
+
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    final silentEnabled = await PrayerSilentService.isEnabled();
+    final silentDuration = await PrayerSilentService.getDurationMinutes();
+    final hasDnd = PrayerSilentService.isSupportedPlatform
+        ? await PrayerSilentService.hasDndPermission()
+        : true;
     if (!mounted) return;
 
     setState(() {
       _fastingEnabled = prefs.getBool(_kFastingReminderKey) ?? false;
       _salawatEnabled = prefs.getBool(_kSalawatReminderKey) ?? false;
       _salawatInterval = prefs.getInt(_kSalawatIntervalKey) ?? 30;
+      _silentEnabled = silentEnabled;
+      _silentDuration = silentDuration;
+      _hasDndPermission = hasDnd;
       _isLoading = false;
     });
   }
@@ -205,6 +252,398 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
     }
   }
 
+  Future<void> _toggleSilentMode(bool value) async {
+    if (_isSavingSilent) return;
+    HapticFeedback.selectionClick();
+
+    if (!value) {
+      final oldValue = _silentEnabled;
+      setState(() {
+        _silentEnabled = false;
+        _isSavingSilent = true;
+      });
+      try {
+        await PrayerSilentService.setConfig(
+          enabled: false,
+          durationMinutes: _silentDuration,
+        );
+        if (!mounted) return;
+        _showMessage('تم إيقاف الوضع الصامت التلقائي عند الأذان');
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _silentEnabled = oldValue);
+        _showMessage('تعذر تحديث وضع الصامت. حاول مرة أخرى.', isError: true);
+      } finally {
+        if (mounted) setState(() => _isSavingSilent = false);
+      }
+      return;
+    }
+
+    if (!PrayerSilentService.isSupportedPlatform) {
+      _showMessage(
+        'ميزة تحويل الهاتف للوضع الصامت تلقائياً متاحة على أجهزة أندرويد فقط.',
+        isError: true,
+      );
+      return;
+    }
+
+    final location = await PrayerTimesService.loadStoredLocation();
+    if (!mounted) return;
+    if (location == null) {
+      final shouldLocate = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              backgroundColor: AppThemeColors.surface(isDark),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                'تحديد الموقع مطلوب',
+                style: TextStyle(
+                  color: AppThemeColors.text(isDark),
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              content: Text(
+                'لتفعيل الوضع الصامت عند كل أذان، يرجى تحديد موقعك أولاً لحساب مواقيت الصلاة بدقة.',
+                style: TextStyle(
+                  color: AppThemeColors.muted(isDark),
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text(
+                    'إلغاء',
+                    style: TextStyle(fontFamily: 'NotoSansArabic'),
+                  ),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppThemeColors.emerald,
+                  ),
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text(
+                    'تحديد الموقع',
+                    style: TextStyle(fontFamily: 'NotoSansArabic'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (shouldLocate == true && mounted) {
+        await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(builder: (_) => const LocationAllowScreen()),
+        );
+      }
+      return;
+    }
+
+    final hasDnd = await PrayerSilentService.hasDndPermission();
+    if (!mounted) return;
+    setState(() => _hasDndPermission = hasDnd);
+
+    if (!hasDnd) {
+      await _showDndPermissionDialog();
+      return;
+    }
+
+    await _activateSilentMode();
+  }
+
+  Future<void> _showDndPermissionDialog() async {
+    final openSettings = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: AppThemeColors.surface(isDark),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Text(
+              'صلاحية عدم الإزعاج',
+              style: TextStyle(
+                color: AppThemeColors.text(isDark),
+                fontFamily: 'NotoSansArabic',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            content: Text(
+              'يحتاج التطبيق إلى إذن الوصول إلى «عدم الإزعاج» ليتمكن من تحويل هاتفك إلى الوضع الصامت مع بداية كل أذان وإعادته كما كان بعد انتهاء المدة.',
+              style: TextStyle(
+                color: AppThemeColors.muted(isDark),
+                fontFamily: 'NotoSansArabic',
+                fontSize: 13,
+                height: 1.55,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text(
+                  'إلغاء',
+                  style: TextStyle(fontFamily: 'NotoSansArabic'),
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppThemeColors.emerald,
+                ),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text(
+                  'منح الصلاحية',
+                  style: TextStyle(fontFamily: 'NotoSansArabic'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (openSettings == true && mounted) {
+      _pendingSilentEnableAfterPermission = true;
+      await PrayerSilentService.openDndSettings();
+    }
+  }
+
+  Future<void> _activateSilentMode() async {
+    final oldValue = _silentEnabled;
+    setState(() {
+      _silentEnabled = true;
+      _isSavingSilent = true;
+    });
+
+    try {
+      final active = await PrayerSilentService.setConfig(
+        enabled: true,
+        durationMinutes: _silentDuration,
+      );
+      if (!mounted) return;
+      if (!active) {
+        final hasDnd = await PrayerSilentService.hasDndPermission();
+        if (!mounted) return;
+        setState(() {
+          _hasDndPermission = hasDnd;
+          _silentEnabled = false;
+        });
+        _showMessage(
+          hasDnd
+              ? 'يرجى التأكد من تحديد الموقع أولاً.'
+              : 'يرجى منح صلاحية عدم الإزعاج لتفعيل الميزة.',
+          isError: true,
+        );
+        return;
+      }
+      _showMessage(
+        'تم تفعيل الوضع الصامت عند الأذان لمدة ${_formatSilentDurationText(_silentDuration)}',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _silentEnabled = oldValue);
+      _showMessage('تعذر تفعيل الوضع الصامت. حاول مرة أخرى.', isError: true);
+    } finally {
+      if (mounted) setState(() => _isSavingSilent = false);
+    }
+  }
+
+  Future<void> _updateSilentDuration(int minutes) async {
+    final safeMinutes = minutes.clamp(
+      PrayerSilentService.minDurationMinutes,
+      PrayerSilentService.maxDurationMinutes,
+    );
+    if (_isSavingSilent || safeMinutes == _silentDuration) return;
+    HapticFeedback.selectionClick();
+
+    final oldValue = _silentDuration;
+    setState(() {
+      _silentDuration = safeMinutes;
+      _isSavingSilent = true;
+    });
+
+    try {
+      await PrayerSilentService.setConfig(
+        enabled: _silentEnabled,
+        durationMinutes: safeMinutes,
+      );
+      if (!mounted) return;
+      _showMessage(
+        'تم ضبط مدة الصامت على ${_formatSilentDurationText(safeMinutes)}',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _silentDuration = oldValue);
+      _showMessage('تعذر تحديث مدة الصامت.', isError: true);
+    } finally {
+      if (mounted) setState(() => _isSavingSilent = false);
+    }
+  }
+
+  Future<void> _showCustomSilentDurationDialog() async {
+    if (_isSavingSilent) return;
+    int selectedMinutes = _silentDuration;
+
+    final confirmedMinutes = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) {
+        final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                backgroundColor: AppThemeColors.surface(isDark),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                title: Text(
+                  'تحديد مدة الوضع الصامت',
+                  style: TextStyle(
+                    color: AppThemeColors.text(isDark),
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'اختر المدة التي يبقى فيها الهاتف صامتاً بعد كل أذان',
+                      style: TextStyle(
+                        color: AppThemeColors.muted(isDark),
+                        fontFamily: 'NotoSansArabic',
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton.filledTonal(
+                          onPressed: selectedMinutes > 5
+                              ? () => setDialogState(
+                                    () => selectedMinutes =
+                                        (selectedMinutes - 5).clamp(5, 120),
+                                  )
+                              : null,
+                          icon: const Icon(Icons.remove_rounded),
+                        ),
+                        const SizedBox(width: 14),
+                        Text(
+                          _formatSilentDurationText(selectedMinutes),
+                          style: TextStyle(
+                            color: AppThemeColors.emerald,
+                            fontFamily: 'NotoSansArabic',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        IconButton.filledTonal(
+                          onPressed: selectedMinutes < 120
+                              ? () => setDialogState(
+                                    () => selectedMinutes =
+                                        (selectedMinutes + 5).clamp(5, 120),
+                                  )
+                              : null,
+                          icon: const Icon(Icons.add_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Slider(
+                      value: selectedMinutes.clamp(5, 120).toDouble(),
+                      min: 5,
+                      max: 120,
+                      divisions: 115,
+                      activeColor: AppThemeColors.emerald,
+                      label: '$selectedMinutes د',
+                      onChanged: (val) => setDialogState(
+                        () => selectedMinutes = val.round(),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '5 د',
+                          style: TextStyle(
+                            color: AppThemeColors.muted(isDark),
+                            fontFamily: 'NotoSansArabic',
+                            fontSize: 11,
+                          ),
+                        ),
+                        Text(
+                          'ساعتان (120 د)',
+                          style: TextStyle(
+                            color: AppThemeColors.muted(isDark),
+                            fontFamily: 'NotoSansArabic',
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text(
+                      'إلغاء',
+                      style: TextStyle(fontFamily: 'NotoSansArabic'),
+                    ),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppThemeColors.emerald,
+                    ),
+                    onPressed: () => Navigator.pop(dialogContext, selectedMinutes),
+                    child: const Text(
+                      'حفظ',
+                      style: TextStyle(fontFamily: 'NotoSansArabic'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (confirmedMinutes != null && mounted) {
+      await _updateSilentDuration(confirmedMinutes);
+    }
+  }
+
+  String _shortSilentDurationLabel(int minutes) {
+    if (minutes == 60) return 'ساعة';
+    if (minutes == 120) return 'ساعتان';
+    return '$minutes د';
+  }
+
+  String _formatSilentDurationText(int minutes) {
+    if (minutes == 60) return 'ساعة واحدة';
+    if (minutes == 120) return 'ساعتين';
+    return '$minutes دقيقة';
+  }
+
   Future<void> _playSalawatTestAudio() async {
     HapticFeedback.lightImpact();
 
@@ -233,7 +672,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
         'الدال على الخير كفاعله 🌿\n\n'
         'أنصحك بتنزيل تطبيق مؤمن، رفيقك اليومي للتقرب إلى الله.\n\n'
         'يحتوي التطبيق على القرآن الكريم، ومواقيت الصلاة، والأذكار، والسبحة، واتجاه القبلة.\n\n'
-        'للأندرويد: https://play.google.com/store/apps/details?id=com.moamen.app';
+        'للأندرويد: https://play.google.com/store/apps/details?id=com.samirkahlawy.moamenpro&pcampaignid=web_share';
 
     try {
       final box = context.findRenderObject() as RenderBox?;
@@ -261,7 +700,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
           content: Text(
             message,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(fontFamily: 'Cairo', fontSize: 13),
+            style: const TextStyle(fontFamily: 'NotoSansArabic', fontSize: 13),
           ),
           backgroundColor: isError
               ? Colors.red.shade700
@@ -328,7 +767,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
                         'الإعدادات',
                         style: TextStyle(
                           color: AppThemeColors.text(isDark),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -357,6 +796,165 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
                                 loading: _isSavingFasting,
                                 onChanged: _toggleFastingReminder,
                               ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _SettingsPanel(
+                            isDark: isDark,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _SettingRow(
+                                  icon: Icons.volume_off_rounded,
+                                  iconColor: const Color(0xFF0E7C7B),
+                                  title: 'الوضع الصامت عند الأذان',
+                                  subtitle: _silentEnabled
+                                      ? (_hasDndPermission
+                                            ? 'مفعّل · صامت من بداية كل أذان لمدة ${_formatSilentDurationText(_silentDuration)}'
+                                            : 'صلاحية عدم الإزعاج مطلوبة ليعمل تلقائياً')
+                                      : 'تحويل الهاتف تلقائياً إلى الصامت مع دخول كل أذان',
+                                  trailing: _ModernSwitch(
+                                    value: _silentEnabled,
+                                    loading: _isSavingSilent,
+                                    onChanged: _toggleSilentMode,
+                                  ),
+                                ),
+                                AnimatedSize(
+                                  duration: const Duration(milliseconds: 260),
+                                  curve: Curves.easeOutCubic,
+                                  alignment: Alignment.topCenter,
+                                  child: _silentEnabled
+                                      ? Column(
+                                          children: [
+                                            if (!_hasDndPermission) ...[
+                                              _PanelDivider(isDark: isDark),
+                                              _SettingRow(
+                                                icon: Icons.security_rounded,
+                                                iconColor: Colors.orange.shade700,
+                                                title: 'تفعيل صلاحية عدم الإزعاج',
+                                                subtitle:
+                                                    'اضغط لمنح الإذن بتغيير وضع الصوت تلقائياً',
+                                                onTap: () {
+                                                  _pendingSilentEnableAfterPermission =
+                                                      true;
+                                                  PrayerSilentService
+                                                      .openDndSettings();
+                                                },
+                                                trailing: Icon(
+                                                  Icons.arrow_forward_ios_rounded,
+                                                  size: 14,
+                                                  color: AppThemeColors.muted(
+                                                    isDark,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                            _PanelDivider(isDark: isDark),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    16,
+                                                    14,
+                                                    16,
+                                                    6,
+                                                  ),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.timer_outlined,
+                                                    size: 18,
+                                                    color: AppThemeColors.muted(
+                                                      isDark,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    'مدة الوضع الصامت',
+                                                    style: TextStyle(
+                                                      color:
+                                                          AppThemeColors.text(
+                                                            isDark,
+                                                          ),
+                                                      fontFamily: 'NotoSansArabic',
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w100,
+                                                    ),
+                                                  ),
+                                                  const Spacer(),
+                                                  Text(
+                                                    _formatSilentDurationText(
+                                                      _silentDuration,
+                                                    ),
+                                                    style: TextStyle(
+                                                      color: AppThemeColors
+                                                          .emerald,
+                                                      fontFamily: 'NotoSansArabic',
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w100,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    14,
+                                                    4,
+                                                    14,
+                                                    14,
+                                                  ),
+                                              child: Wrap(
+                                                spacing: 8,
+                                                runSpacing: 8,
+                                                children: [
+                                                  ..._silentDurationOptions.map((
+                                                    m,
+                                                  ) {
+                                                    final active =
+                                                        m == _silentDuration;
+                                                    return _IntervalChip(
+                                                      label:
+                                                          _shortSilentDurationLabel(
+                                                            m,
+                                                          ),
+                                                      selected: active,
+                                                      enabled: !_isSavingSilent,
+                                                      isDark: isDark,
+                                                      onTap: () =>
+                                                          _updateSilentDuration(
+                                                            m,
+                                                          ),
+                                                    );
+                                                  }),
+                                                  _IntervalChip(
+                                                    label:
+                                                        _silentDurationOptions
+                                                            .contains(
+                                                              _silentDuration,
+                                                            )
+                                                        ? 'وقت مخصص'
+                                                        : 'مخصص (${_shortSilentDurationLabel(_silentDuration)})',
+                                                    selected:
+                                                        !_silentDurationOptions
+                                                            .contains(
+                                                              _silentDuration,
+                                                            ),
+                                                    enabled: !_isSavingSilent,
+                                                    isDark: isDark,
+                                                    onTap:
+                                                        _showCustomSilentDurationDialog,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 22),
@@ -418,7 +1016,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
                                                           AppThemeColors.text(
                                                             isDark,
                                                           ),
-                                                      fontFamily: 'Cairo',
+                                                      fontFamily: 'NotoSansArabic',
                                                       fontSize: 13.5,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -432,7 +1030,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen> {
                                                     style: TextStyle(
                                                       color: AppThemeColors
                                                           .emerald,
-                                                      fontFamily: 'Cairo',
+                                                      fontFamily: 'NotoSansArabic',
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -551,7 +1149,7 @@ class _SectionLabel extends StatelessWidget {
         title,
         style: TextStyle(
           color: AppThemeColors.muted(isDark),
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 12,
           fontWeight: FontWeight.w100,
           letterSpacing: 0.2,
@@ -641,7 +1239,7 @@ class _SettingRow extends StatelessWidget {
                       title,
                       style: TextStyle(
                         color: AppThemeColors.text(isDark),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13.5,
                         fontWeight: FontWeight.w100,
                       ),
@@ -651,7 +1249,7 @@ class _SettingRow extends StatelessWidget {
                       subtitle,
                       style: TextStyle(
                         color: AppThemeColors.muted(isDark),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11.2,
                         height: 1.45,
                       ),
@@ -715,7 +1313,7 @@ class _IntervalChip extends StatelessWidget {
               label,
               style: TextStyle(
                 color: selected ? Colors.white : AppThemeColors.text(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w100,
               ),

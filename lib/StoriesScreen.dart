@@ -147,7 +147,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
           'البداية والنهاية',
           style: TextStyle(
             color: Colors.white,
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 19,
             fontWeight: FontWeight.w100,
           ),
@@ -175,7 +175,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
               title,
               style: TextStyle(
                 color: _BidayaColors.ink(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 18,
                 fontWeight: FontWeight.w100,
               ),
@@ -262,7 +262,7 @@ class _BidayaVolumeScreenState extends State<_BidayaVolumeScreen> {
           title: Text(
             volume.title,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w100,
             ),
           ),
@@ -411,7 +411,7 @@ class _BidayaReaderScreenState extends State<_BidayaReaderScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 15,
                   fontWeight: FontWeight.w100,
                 ),
@@ -420,7 +420,7 @@ class _BidayaReaderScreenState extends State<_BidayaReaderScreen> {
                 'صفحة ${current.displayPage} • ${_ArabicDigits.convert(_topicPageCount)} صفحات',
                 style: TextStyle(
                   color: _BidayaColors.muted(context),
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 11,
                   fontWeight: FontWeight.w100,
                 ),
@@ -489,7 +489,7 @@ class _BidayaReaderScreenState extends State<_BidayaReaderScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _BidayaColors.ink(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontWeight: FontWeight.w100,
                     ),
                   ),
@@ -547,7 +547,7 @@ class _BidayaReaderScreenState extends State<_BidayaReaderScreen> {
                         'موضوعات ${volume.title}',
                         style: TextStyle(
                           color: _BidayaColors.ink(context),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 16,
                           fontWeight: FontWeight.w100,
                         ),
@@ -666,7 +666,7 @@ class _HeroPanel extends StatelessWidget {
                         'البداية والنهاية',
                         style: TextStyle(
                           color: Colors.white,
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 23,
                           fontWeight: FontWeight.w100,
                         ),
@@ -676,7 +676,7 @@ class _HeroPanel extends StatelessWidget {
                         'للحافظ ابن كثير الدمشقي',
                         style: TextStyle(
                           color: Color(0xFFC7D7D2),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 13,
                           fontWeight: FontWeight.w100,
                         ),
@@ -748,7 +748,7 @@ class _HeroBadge extends StatelessWidget {
             label,
             style: TextStyle(
               color: Colors.white,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12,
               fontWeight: FontWeight.w100,
             ),
@@ -782,7 +782,7 @@ class _HeroStat extends StatelessWidget {
               value,
               style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15,
                 fontWeight: FontWeight.w100,
               ),
@@ -792,7 +792,7 @@ class _HeroStat extends StatelessWidget {
               label,
               style: TextStyle(
                 color: Color(0xFFB4C9C2),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 11,
                 fontWeight: FontWeight.w100,
               ),
@@ -838,14 +838,14 @@ class _SearchBox extends StatelessWidget {
           textInputAction: TextInputAction.search,
           style: TextStyle(
             color: _BidayaColors.ink(context),
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontWeight: FontWeight.w100,
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(
               color: _BidayaColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
             ),
             prefixIcon: const Icon(
               Icons.search_rounded,
@@ -951,7 +951,7 @@ class _SectionCard extends StatelessWidget {
                       _ArabicDigits.convert(index + 1),
                       style: TextStyle(
                         color: Colors.white,
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 22,
                         fontWeight: FontWeight.w100,
                       ),
@@ -961,7 +961,7 @@ class _SectionCard extends StatelessWidget {
                       'قسم',
                       style: TextStyle(
                         color: Color(0xFFE9F5F1),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11,
                         fontWeight: FontWeight.w100,
                       ),
@@ -978,7 +978,7 @@ class _SectionCard extends StatelessWidget {
                       _ArabicOrdinals.name(index + 1),
                       style: TextStyle(
                         color: accent,
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 12,
                         fontWeight: FontWeight.w100,
                       ),
@@ -990,7 +990,7 @@ class _SectionCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _BidayaColors.ink(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 17,
                         height: 1.35,
                         fontWeight: FontWeight.w100,
@@ -1086,7 +1086,7 @@ class _SectionHeader extends StatelessWidget {
                   _ArabicOrdinals.name(index + 1),
                   style: TextStyle(
                     color: Color(0xFFCFE1DC),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13,
                     fontWeight: FontWeight.w100,
                   ),
@@ -1099,7 +1099,7 @@ class _SectionHeader extends StatelessWidget {
             volume.title,
             style: TextStyle(
               color: Colors.white,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 22,
               height: 1.35,
               fontWeight: FontWeight.w100,
@@ -1156,7 +1156,7 @@ class _HeaderStat extends StatelessWidget {
               value,
               style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15,
                 fontWeight: FontWeight.w100,
               ),
@@ -1166,7 +1166,7 @@ class _HeaderStat extends StatelessWidget {
               label,
               style: TextStyle(
                 color: Color(0xFFCFE1DC),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 12,
                 fontWeight: FontWeight.w100,
               ),
@@ -1202,7 +1202,7 @@ class _MetaChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: _BidayaColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 11,
               fontWeight: FontWeight.w100,
             ),
@@ -1270,7 +1270,7 @@ class _ChapterTile extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         color: _BidayaColors.ink(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 15.5,
                         height: 1.45,
                         fontWeight: FontWeight.w100,
@@ -1281,7 +1281,7 @@ class _ChapterTile extends StatelessWidget {
                       meta,
                       style: TextStyle(
                         color: _BidayaColors.muted(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 12,
                         fontWeight: FontWeight.w100,
                       ),
@@ -1360,7 +1360,7 @@ class _TopicSheetTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _BidayaColors.ink(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 14,
                         height: 1.4,
                         fontWeight: FontWeight.w100,
@@ -1371,7 +1371,7 @@ class _TopicSheetTile extends StatelessWidget {
                       '${_ArabicDigits.convert(chapter.pageCount)} صفحات',
                       style: TextStyle(
                         color: _BidayaColors.muted(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11,
                         fontWeight: FontWeight.w100,
                       ),
@@ -1438,7 +1438,7 @@ class _PageResultTile extends StatelessWidget {
                       '${page.volumeTitle} - صفحة ${page.displayPage}',
                       style: TextStyle(
                         color: _BidayaColors.ink(context),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11,
                         fontWeight: FontWeight.w100,
                       ),
@@ -1459,7 +1459,7 @@ class _PageResultTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: _BidayaColors.body(context),
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13.5,
                   height: 1.55,
                   fontWeight: FontWeight.w100,
@@ -1516,7 +1516,7 @@ class _ReaderPage extends StatelessWidget {
                     'صفحة ${page.displayPage}',
                     style: TextStyle(
                       color: _BidayaColors.teal,
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 13,
                       fontWeight: FontWeight.w100,
                     ),
@@ -1548,7 +1548,7 @@ class _ReaderPage extends StatelessWidget {
                     page.footnote,
                     style: TextStyle(
                       color: _BidayaColors.muted(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 13,
                       height: 1.6,
                       fontWeight: FontWeight.w100,
@@ -1621,7 +1621,7 @@ class _LoadingView extends StatelessWidget {
                 'جاري فتح الكتاب...',
                 style: TextStyle(
                   color: _BidayaColors.ink(context),
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontWeight: FontWeight.w100,
                 ),
               ),
@@ -1663,7 +1663,7 @@ class _ErrorView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: _BidayaColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w100,
             ),
           ),
@@ -1696,7 +1696,7 @@ class _EmptySearch extends StatelessWidget {
               'لا توجد نتائج مطابقة',
               style: TextStyle(
                 color: _BidayaColors.muted(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontWeight: FontWeight.w100,
               ),
             ),

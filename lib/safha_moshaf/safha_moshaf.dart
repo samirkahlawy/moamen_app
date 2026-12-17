@@ -1538,7 +1538,7 @@ class _MushafTopBar extends StatelessWidget {
                         color: isDark
                             ? const Color(0xFFF2F7F4)
                             : const Color(0xFF2E2B1E),
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         height: 1.2,
@@ -1569,7 +1569,7 @@ class _MushafTopBar extends StatelessWidget {
                   maxLines: 1,
                   style: const TextStyle(
                     color: Color(0xFFFFF8DC),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
@@ -1707,7 +1707,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                           Text(
                             'الإشارات المرجعية',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: _TafsirTheme.ink(context),
@@ -1716,7 +1716,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                           Text(
                             '${_toArabicDigits(_pages.length)} صفحة محفوظة',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 13,
                               color: _TafsirTheme.muted(context),
                             ),
@@ -1769,7 +1769,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                               Text(
                                 'لا توجد إشارات مرجعية',
                                 style: TextStyle(
-                                  fontFamily: 'Cairo',
+                                  fontFamily: 'NotoSansArabic',
                                   fontSize: 17,
                                   fontWeight: FontWeight.w600,
                                   color: _TafsirTheme.muted(context),
@@ -1779,7 +1779,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                               Text(
                                 'اضغط مرتين على أي صفحة لحفظها',
                                 style: TextStyle(
-                                  fontFamily: 'Cairo',
+                                  fontFamily: 'NotoSansArabic',
                                   fontSize: 13,
                                   color: _TafsirTheme.muted(
                                     context,
@@ -1917,7 +1917,7 @@ class _BookmarkCard extends StatelessWidget {
                               ? 'سورة $surahName'
                               : 'صفحة ${_toArabicDigits(page)}',
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: _TafsirTheme.ink(context),
@@ -1994,7 +1994,7 @@ class _BookmarkChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 11,
           color: _TafsirTheme.muted(context),
           fontWeight: FontWeight.w500,
@@ -2395,7 +2395,7 @@ class _MushafPageFooter extends StatelessWidget {
                       color: isDark
                           ? const Color(0xFFE8E2CF)
                           : const Color(0xFF4F4A35),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
@@ -3873,7 +3873,7 @@ class _TafsirHeader extends StatelessWidget {
                                   'الآية ${_toArabicDigits(ayah.numberInSurah)}',
                                   style: const TextStyle(
                                     color: Color(0xFFFFFAEA),
-                                    fontFamily: 'Cairo',
+                                    fontFamily: 'NotoSansArabic',
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.normal,
                                     height: 1.1,
@@ -3890,7 +3890,7 @@ class _TafsirHeader extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 16,
                                 fontWeight: FontWeight.normal,
                                 height: 1.1,
@@ -4056,7 +4056,7 @@ class _TafsirSourceSelector extends StatelessWidget {
                             color: selected
                                 ? Colors.white
                                 : _TafsirTheme.ink(context),
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 13,
                             fontWeight: FontWeight.normal,
                             height: 1.1,
@@ -4071,7 +4071,7 @@ class _TafsirSourceSelector extends StatelessWidget {
                             color: selected
                                 ? Colors.white.withValues(alpha: 0.9)
                                 : _TafsirTheme.muted(context),
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 11,
                             fontWeight: FontWeight.normal,
                             height: 1.1,
@@ -4151,7 +4151,7 @@ class _TafsirContent extends StatelessWidget {
                   'نص الآية الكريمة',
                   style: TextStyle(
                     color: _TafsirTheme.ink(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13.5,
                     fontWeight: FontWeight.normal,
                   ),
@@ -4238,7 +4238,7 @@ class _TafsirContent extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     color: _TafsirTheme.bodyInk(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 16.5,
                     fontWeight: FontWeight.normal,
                     height: 1.85,
@@ -4386,7 +4386,7 @@ class _IrabContent extends StatelessWidget {
                               'الآية المختارة',
                               style: TextStyle(
                                 color: _TafsirTheme.ink(context),
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 15,
                                 fontWeight: FontWeight.normal,
                               ),
@@ -4501,7 +4501,7 @@ class _IrabDownloadPrompt extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _TafsirTheme.ink(context),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 17,
                           fontWeight: FontWeight.w300,
                         ),
@@ -4512,7 +4512,7 @@ class _IrabDownloadPrompt extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _TafsirTheme.muted(context),
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 13,
                           fontWeight: FontWeight.normal,
                           height: 1.55,
@@ -4536,7 +4536,7 @@ class _IrabDownloadPrompt extends StatelessWidget {
                           progressText,
                           style: TextStyle(
                             color: _TafsirTheme.muted(context),
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 12,
                             fontWeight: FontWeight.normal,
                           ),
@@ -4552,7 +4552,7 @@ class _IrabDownloadPrompt extends StatelessWidget {
                               backgroundColor: _tafsirTeal,
                               foregroundColor: Colors.white,
                               textStyle: const TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 14,
                                 fontWeight: FontWeight.normal,
                               ),
@@ -4643,7 +4643,7 @@ class _IrabWordCard extends StatelessWidget {
                       _toArabicDigits(word.position),
                       style: const TextStyle(
                         color: _tafsirTeal,
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 12,
                         fontWeight: FontWeight.normal,
                       ),
@@ -4685,7 +4685,7 @@ class _IrabWordCard extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     color: _TafsirTheme.bodyInk(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14.5,
                     fontWeight: FontWeight.normal,
                     height: 1.55,
@@ -4704,7 +4704,7 @@ class _IrabWordCard extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: _TafsirTheme.muted(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 14.5,
                       fontWeight: FontWeight.normal,
                       height: 1.5,
@@ -4758,7 +4758,7 @@ class _IrabChip extends StatelessWidget {
                       ? AppThemeColors.emeraldBright
                       : _tafsirTeal)
                 : _TafsirTheme.ink(context),
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 12,
             fontWeight: FontWeight.normal,
           ),
@@ -4806,7 +4806,7 @@ class _TafsirStateMessage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: muted,
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15.5,
                 fontWeight: FontWeight.normal,
               ),
@@ -4901,7 +4901,7 @@ class _MoreTafsirsPanel extends StatelessWidget {
                           'مصادر التفسير والإعراب',
                           style: TextStyle(
                             color: _TafsirTheme.ink(context),
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 14.5,
                             fontWeight: FontWeight.normal,
                           ),
@@ -5021,7 +5021,7 @@ class _IrabDownloadTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _TafsirTheme.ink(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                     ),
@@ -5035,7 +5035,7 @@ class _IrabDownloadTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _TafsirTheme.muted(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 14.5,
                       fontWeight: FontWeight.normal,
                       height: 1.38,
@@ -5087,7 +5087,7 @@ class _IrabDownloadTile extends StatelessWidget {
                 minimumSize: const Size(0, 40),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 textStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                 ),
@@ -5167,7 +5167,7 @@ class _MoreTafsirTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _TafsirTheme.ink(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
                     ),
@@ -5179,7 +5179,7 @@ class _MoreTafsirTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _TafsirTheme.muted(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       height: 1.4,
@@ -5231,7 +5231,7 @@ class _MoreTafsirTile extends StatelessWidget {
                 minimumSize: const Size(0, 40),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 textStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                 ),
@@ -5264,7 +5264,7 @@ class _VerseMarker extends StatelessWidget {
               textDirection: TextDirection.rtl,
               style: const TextStyle(
                 color: Color(0xFF1E1E1E),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 9.5,
                 fontWeight: FontWeight.w800,
                 height: 1.0,
@@ -5322,7 +5322,7 @@ class _ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Color(0xFF555555),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
@@ -5793,7 +5793,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                 Text(
                   'الانتقال إلى صفحة',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: _TafsirTheme.ink(context),
@@ -5831,7 +5831,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                 ),
               ),
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 14,
                 color: _TafsirTheme.ink(context),
               ),
@@ -5843,7 +5843,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                       child: Text(
                         'لا توجد صفحة مطابقة',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           color: _TafsirTheme.muted(context),
                         ),
                       ),
@@ -5875,7 +5875,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                               child: Text(
                                 _toArabicDigits(page),
                                 style: TextStyle(
-                                  fontFamily: 'Cairo',
+                                  fontFamily: 'NotoSansArabic',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: isCurrent
@@ -5922,7 +5922,7 @@ class _JuzSelectionDialog extends StatelessWidget {
                 Text(
                   'الانتقال إلى جزء',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: _TafsirTheme.ink(context),
@@ -5964,7 +5964,7 @@ class _JuzSelectionDialog extends StatelessWidget {
                         child: Text(
                           'الجزء ${_toArabicDigits(juz)}',
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                             color: isCurrent
@@ -6048,7 +6048,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                 Text(
                   'الانتقال إلى سورة',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: _TafsirTheme.ink(context),
@@ -6085,7 +6085,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                 ),
               ),
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 14,
                 color: _TafsirTheme.ink(context),
               ),
@@ -6097,7 +6097,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                       child: Text(
                         'لا توجد سورة مطابقة',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           color: _TafsirTheme.muted(context),
                         ),
                       ),
@@ -6123,7 +6123,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                             title: Text(
                               name,
                               style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: _TafsirTheme.ink(context),
@@ -6132,7 +6132,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                             subtitle: Text(
                               'عدد الآيات: ${_toArabicDigits(verseCount)} • صفحة: ${_toArabicDigits(page)}',
                               style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 12,
                                 color: _TafsirTheme.muted(context),
                               ),

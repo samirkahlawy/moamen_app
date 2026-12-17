@@ -234,7 +234,7 @@ class _HadithAiChatScreenState extends State<HadithAiChatScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppThemeColors.text(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
@@ -269,7 +269,7 @@ class _HadithAiChatScreenState extends State<HadithAiChatScreen> {
               textInputAction: TextInputAction.newline,
               style: TextStyle(
                 color: AppThemeColors.text(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 13,
                 height: 1.45,
               ),
@@ -277,7 +277,7 @@ class _HadithAiChatScreenState extends State<HadithAiChatScreen> {
                 hintText: 'اسأل عن معنى، درس، أو تطبيق عملي...',
                 hintStyle: TextStyle(
                   color: AppThemeColors.muted(isDark),
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 12.5,
                 ),
                 filled: true,
@@ -368,7 +368,7 @@ class _HadithHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppThemeColors.text(isDark),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -384,7 +384,7 @@ class _HadithHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppThemeColors.muted(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -435,7 +435,7 @@ class _MessageBubble extends StatelessWidget {
               message.text,
               TextStyle(
                 color: isUser ? Colors.white : AppThemeColors.text(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: isUser ? 14.5 : 15.5,
                 height: 1.75,
                 fontWeight: isUser ? FontWeight.w700 : FontWeight.w600,
@@ -486,7 +486,7 @@ class _TypingBubble extends StatelessWidget {
               'بيبدأ يكتب...',
               style: TextStyle(
                 color: AppThemeColors.muted(isDark),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),

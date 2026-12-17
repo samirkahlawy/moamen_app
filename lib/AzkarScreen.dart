@@ -164,7 +164,7 @@ class _TopBar extends StatelessWidget {
                 Text(
                   'الأذكار والأدعية',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 24,
                     fontWeight: FontWeight.w300,
                     color: _C.ink(context),
@@ -193,7 +193,7 @@ class _Label extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        fontFamily: 'Cairo',
+        fontFamily: 'NotoSansArabic',
         fontSize: 16,
         fontWeight: FontWeight.w100,
         color: _C.ink(context),
@@ -242,7 +242,7 @@ class _PrimaryCategoryTile extends StatelessWidget {
                     Text(
                       category.title,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 16,
                         fontWeight: FontWeight.w200,
                         color: _C.ink(context),
@@ -252,7 +252,7 @@ class _PrimaryCategoryTile extends StatelessWidget {
                     Text(
                       '${category.count} ذكر',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 12,
                         fontWeight: FontWeight.w200,
                         color: _C.muted(context),
@@ -310,7 +310,7 @@ class _OtherCategoriesCard extends StatelessWidget {
                         Text(
                           '${cat.count}',
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontWeight: FontWeight.w100,
                             fontSize: 12,
                             color: cat.color,
@@ -324,7 +324,7 @@ class _OtherCategoriesCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 14,
                         height: 1.25,
                         fontWeight: FontWeight.w200,
@@ -537,7 +537,7 @@ class _CategoryTopBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
                         color: _C.ink(context),
@@ -547,7 +547,7 @@ class _CategoryTopBar extends StatelessWidget {
                     Text(
                       'محفوظ حتى نهاية اليوم',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 11.5,
                         fontWeight: FontWeight.w200,
                         color: _C.muted(context),
@@ -559,7 +559,7 @@ class _CategoryTopBar extends StatelessWidget {
               Text(
                 '${(progress * 100).round()}%',
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
                   color: color,
@@ -662,7 +662,7 @@ class _DhikrRow extends StatelessWidget {
                     Text(
                       '$current / ${item.repeat}',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         color: done ? accent : _C.muted(context),
@@ -791,7 +791,7 @@ class _DhikrAudioActionButtonsState extends State<_DhikrAudioActionButtons> {
                                           ? 'تم حفظ الملف الصوتي للذكر بنجاح 🎧'
                                           : 'فشل تحميل الملف الصوتي. يرجى التثبت من الاتصال بالإنترنت',
                                       style: const TextStyle(
-                                        fontFamily: 'Cairo',
+                                        fontFamily: 'NotoSansArabic',
                                         fontSize: 13,
                                       ),
                                     ),
@@ -855,7 +855,7 @@ class _NumberChip extends StatelessWidget {
           : Text(
               '$number',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
                 color: accent,
@@ -885,7 +885,7 @@ class _Chip extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 10,
           fontWeight: FontWeight.w700,
           color: muted ? _C.muted(context) : color,
@@ -1026,7 +1026,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                           cat.title,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                             color: _C.ink(context),
@@ -1036,7 +1036,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                       Text(
                         '${_page + 1}/${cat.items.length}',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                           color: cat.color,
@@ -1129,7 +1129,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                         Text(
                                           'الفضل',
                                           style: TextStyle(
-                                            fontFamily: 'Cairo',
+                                            fontFamily: 'NotoSansArabic',
                                             fontWeight: FontWeight.w800,
                                             color: _C.gold,
                                             fontSize: 13,
@@ -1142,7 +1142,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                       d.virtue!,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontFamily: 'Cairo',
+                                        fontFamily: 'NotoSansArabic',
                                         fontSize: 14,
                                         height: 1.6,
                                         color: _C.ink(context),
@@ -1157,7 +1157,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                               Text(
                                 d.source!,
                                 style: TextStyle(
-                                  fontFamily: 'Cairo',
+                                  fontFamily: 'NotoSansArabic',
                                   fontSize: 12,
                                   color: _C.muted(context),
                                   fontWeight: FontWeight.w600,
@@ -1241,7 +1241,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                           Text(
                                             '$current',
                                             style: const TextStyle(
-                                              fontFamily: 'Cairo',
+                                              fontFamily: 'NotoSansArabic',
                                               fontSize: 32,
                                               fontWeight: FontWeight.w900,
                                               color: Colors.white,
@@ -1251,7 +1251,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                           Text(
                                             '/ ${item.repeat}',
                                             style: TextStyle(
-                                              fontFamily: 'Cairo',
+                                              fontFamily: 'NotoSansArabic',
                                               fontSize: 13,
                                               color: Colors.white.withValues(
                                                 alpha: 0.85,
@@ -1279,7 +1279,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                       Text(
                         done ? 'تم — بارك الله فيك' : 'اضغط للعد',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: _C.muted(context),
@@ -1291,7 +1291,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                           child: Text(
                             'إعادة العد',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               color: _C.muted(context),
                             ),
                           ),

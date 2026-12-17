@@ -54,7 +54,7 @@ class _T {
 
   static Color accent(BuildContext c) => primaryTeal;
 
-  static const String _fontFamily = 'Cairo';
+  static const String _fontFamily = 'NotoSansArabic';
 
   static TextStyle title({
     double size = 16,
@@ -591,7 +591,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                   Text(
                     cat,
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                       color: sel ? Colors.white : _T.textSecondary(context),
@@ -654,7 +654,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                           const Text(
                             'خاطرة اليوم',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 11.5,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
@@ -759,7 +759,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                     child: Text(
                       '${_filtered.length}',
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
@@ -904,7 +904,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
       SnackBar(
         content: const Text(
           'تم نسخ الخاطرة',
-          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w700),
         ),
         backgroundColor: _T.primaryTeal,
         behavior: SnackBarBehavior.floating,
@@ -1029,7 +1029,7 @@ class _CategoryBadge extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 11,
               fontWeight: FontWeight.w900,
               color: config.color,
@@ -1480,7 +1480,7 @@ class _ReflectionDetailsScreenState extends State<ReflectionDetailsScreen> {
                                             content: const Text(
                                               'تم نسخ الخاطرة',
                                               style: TextStyle(
-                                                fontFamily: 'Cairo',
+                                                fontFamily: 'NotoSansArabic',
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -1565,7 +1565,7 @@ class _DetailActionBtn extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   color: color,

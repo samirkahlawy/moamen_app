@@ -37,6 +37,9 @@ class AppThemeController {
     final oldColor = oldDark
         ? AppThemeColors.darkBackground
         : AppThemeColors.lightBackground;
+    final glowColor = oldDark
+        ? AppThemeColors.goldSoft
+        : AppThemeColors.emeraldBright;
     final size = media.size;
     final radius = _maxRevealRadius(origin, size);
     final animation = ValueNotifier<double>(0);
@@ -45,12 +48,12 @@ class AppThemeController {
       builder: (_) => IgnorePointer(
         child: AnimatedBuilder(
           animation: animation,
-          builder: (_, __) => ClipPath(
-            clipper: _CircularRevealMaskClipper(
-              origin: origin,
-              radius: radius * animation.value,
-            ),
-            child: ColoredBox(color: oldColor, child: const SizedBox.expand()),
+          builder: (_, __) => _ThemeRevealOverlay(
+            progress: animation.value,
+            origin: origin,
+            radius: radius,
+            oldColor: oldColor,
+            glowColor: glowColor,
           ),
         ),
       ),
@@ -61,11 +64,11 @@ class AppThemeController {
 
     final controller = AnimationController(
       vsync: overlay,
-      duration: const Duration(milliseconds: 430),
+      duration: const Duration(milliseconds: 720),
     );
     final curved = CurvedAnimation(
       parent: controller,
-      curve: Curves.easeOutCubic,
+      curve: Curves.easeInOutCubicEmphasized,
     );
     void listener() => animation.value = curved.value;
     curved.addListener(listener);
@@ -177,7 +180,7 @@ class AppThemes {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
-      fontFamily: 'Cairo',
+      fontFamily: 'NotoSansArabic',
     );
   }
 
@@ -207,10 +210,10 @@ class AppThemes {
         backgroundColor: AppThemeColors.darkSurfaceAlt,
         contentTextStyle: TextStyle(
           color: AppThemeColors.darkText,
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
         ),
       ),
-      fontFamily: 'Cairo',
+      fontFamily: 'NotoSansArabic',
     );
   }
 }
@@ -236,4 +239,109 @@ class _CircularRevealMaskClipper extends CustomClipper<Path> {
   bool shouldReclip(_CircularRevealMaskClipper oldClipper) {
     return origin != oldClipper.origin || radius != oldClipper.radius;
   }
+}
+
+class _ThemeRevealOverlay extends StatelessWidget {
+  const _ThemeRevealOverlay({
+    required this.progress,
+    required this.origin,
+    required this.radius,
+    required this.oldColor,
+    required this.glowColor,
+  });
+
+  final double progress;
+  final Offset origin;
+  final double radius;
+  final Color oldColor;
+  final Color glowColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final revealRadius = radius * progress;
+    final ringSize = revealRadius * 2;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipPath(
+          clipper: _CircularRevealMaskClipper(
+            origin: origin,
+            radius: revealRadius,
+          ),
+          child: ColoredBox(color: oldColor),
+        ),
+        if (progress > 0)
+          Positioned(
+            left: origin.dx - revealRadius,
+            top: origin.dy - revealRadius,
+            width: ringSize,
+            height: ringSize,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.transparent,
+                    glowColor.withValues(alpha: 0.42 * (1 - progress)),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.86, 0.95, 1.0],
+                ),
+              ),
+            ),
+          ),
+        CustomPaint(
+          painter: _ThemeRevealSparkPainter(
+            origin: origin,
+            radius: revealRadius,
+            progress: progress,
+            color: glowColor,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ThemeRevealSparkPainter extends CustomPainter {
+  const _ThemeRevealSparkPainter({
+    required this.origin,
+    required this.radius,
+    required this.progress,
+    required this.color,
+  });
+
+  final Offset origin;
+  final double radius;
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0 || progress >= 0.96) return;
+    final paint = Paint()
+      ..color = color.withValues(alpha: (1 - progress) * 0.58)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final angle = (math.pi * 2 / 12) * i;
+      final start = radius + 8 + (i % 2) * 5;
+      final length = 8 + (1 - progress) * 20;
+      final from =
+          origin + Offset(math.cos(angle) * start, math.sin(angle) * start);
+      final to =
+          origin +
+          Offset(
+            math.cos(angle) * (start + length),
+            math.sin(angle) * (start + length),
+          );
+      canvas.drawLine(from, to, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ThemeRevealSparkPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.origin != origin;
 }

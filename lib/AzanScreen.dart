@@ -53,8 +53,7 @@ abstract final class _AzanPalette {
   static Color surface(BuildContext context) =>
       AppScreenColors.background(context);
   static Color ink(BuildContext context) => AppScreenColors.text(context);
-  static Color inkMuted(BuildContext context) =>
-      AppScreenColors.muted(context);
+  static Color inkMuted(BuildContext context) => AppScreenColors.muted(context);
   static Color card(BuildContext context) => AppScreenColors.surface(context);
   static Color shadow(BuildContext context) => AppScreenColors.shadow(context);
 }
@@ -87,8 +86,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       const Duration(seconds: 1),
       (_) => _tickPrayerCountdown(),
     );
-    // طلب صلاحيات التنبيهات والأذان في الخلفية يدوياً عند الفتح
-    unawaited(AzanSchedulerService.requestPermissions());
+    // نطلب صلاحية المنبّه الدقيق ثم نعيد الجدولة؛ فلا يبدأ الأذان قبل الصفر.
+    unawaited(
+      AzanSchedulerService.requestPermissions().then(
+        (_) => AzanSchedulerService.scheduleUpcomingAzans(),
+      ),
+    );
   }
 
   @override
@@ -386,7 +389,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: _AzanPalette.ink(context).withValues(alpha: 0.45),
+                            color: _AzanPalette.ink(
+                              context,
+                            ).withValues(alpha: 0.45),
                           ),
                         ),
                       ],
@@ -605,10 +610,7 @@ class _HeaderSection extends StatelessWidget {
                           color: Colors.transparent,
                           child: InkWell(
                             onTap: () {
-                              Navigator.of(
-                                context,
-                                rootNavigator: true,
-                              ).push(
+                              Navigator.of(context, rootNavigator: true).push(
                                 MaterialPageRoute(
                                   builder: (context) =>
                                       const HijriCalendarScreen(),
@@ -1186,9 +1188,7 @@ class _PrayerIconBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? bg.withValues(alpha: 0.22) : bg,
         borderRadius: BorderRadius.circular(size * 0.32),
-        border: isDark
-            ? Border.all(color: fg.withValues(alpha: 0.18))
-            : null,
+        border: isDark ? Border.all(color: fg.withValues(alpha: 0.18)) : null,
       ),
       child: Icon(icon, color: fg, size: iconSize),
     );
@@ -1416,7 +1416,9 @@ class _NavigationButton extends StatelessWidget {
                           end: Alignment.bottomRight,
                         ))
                 : null,
-            color: enabled ? null : _AzanPalette.card(context).withValues(alpha: 0.4),
+            color: enabled
+                ? null
+                : _AzanPalette.card(context).withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: enabled

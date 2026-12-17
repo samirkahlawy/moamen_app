@@ -54,7 +54,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
           title: Text(
             'تعرف على نبيك ﷺ',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w900,
               fontSize: 19,
               color: AppScreenColors.text(context),
@@ -76,12 +76,12 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                 dividerHeight: 0,
                 indicator: const BoxDecoration(),
                 labelStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontWeight: FontWeight.w900,
                   fontSize: 13.5,
                 ),
                 unselectedLabelStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -744,7 +744,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       title,
                       textAlign: TextAlign.start,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 21,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
@@ -756,7 +756,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       subtitle,
                       textAlign: TextAlign.start,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13.3,
                         fontWeight: FontWeight.w600,
                         color: Colors.white.withOpacity(0.75),
@@ -792,7 +792,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
               title,
               textAlign: TextAlign.start,
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 17,
                 fontWeight: FontWeight.w900,
                 color: AppScreenColors.text(context),
@@ -838,7 +838,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
               Text(
                 item.label,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   color: AppScreenColors.muted(context),
@@ -848,7 +848,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
               Text(
                 item.value,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
                   color: AppScreenColors.text(context),
@@ -890,7 +890,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   block.title,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 15.5,
                     fontWeight: FontWeight.w900,
                     color: AppScreenColors.text(context),
@@ -902,7 +902,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   block.text,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14.2,
                     fontWeight: FontWeight.w600,
                     color: AppScreenColors.muted(context),
@@ -992,7 +992,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       event.date,
                       textAlign: TextAlign.start,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 12.5,
                         fontWeight: FontWeight.w900,
                         color: _gold,
@@ -1003,7 +1003,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       event.title,
                       textAlign: TextAlign.start,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                         color: AppScreenColors.text(context),
@@ -1014,7 +1014,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       event.desc,
                       textAlign: TextAlign.start,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: AppScreenColors.muted(context),
@@ -1060,7 +1060,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                 child: Text(
                   '${index + 1}',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontWeight: FontWeight.w900,
                     fontSize: 12,
                     color: _gold,
@@ -1076,7 +1076,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       p.name,
                       textAlign: TextAlign.start,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                         color: AppScreenColors.text(context),
@@ -1088,7 +1088,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       p.desc,
                       textAlign: TextAlign.start,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13.4,
                         fontWeight: FontWeight.w600,
                         color: AppScreenColors.muted(context),
@@ -1127,7 +1127,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   title,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14.5,
                     fontWeight: FontWeight.w900,
                     color: AppScreenColors.text(context),
@@ -1138,7 +1138,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   text,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppScreenColors.muted(context),

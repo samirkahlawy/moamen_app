@@ -30,5 +30,19 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.samirkahlawy.moamenpro/silent_mode").setMethodCallHandler { call, result ->
+            val context = applicationContext
+            when (call.method) {
+                "hasDndPermission" -> result.success(PrayerSilentScheduler.hasDndPermission(context))
+                "openDndSettings" -> {
+                    PrayerSilentScheduler.openDndSettings(this)
+                    result.success(true)
+                }
+                "syncSilentSchedule" -> result.success(PrayerSilentScheduler.scheduleOrCancel(context))
+                "isSilentSessionActive" -> result.success(PrayerSilentScheduler.isSessionActive(context))
+                else -> result.notImplemented()
+            }
+        }
     }
 }

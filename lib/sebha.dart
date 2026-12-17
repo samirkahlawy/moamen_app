@@ -471,7 +471,7 @@ class _TasbihAppState extends State<TasbihApp>
       children: [
         Expanded(
           child: _buildMetricTile(
-            label: 'إجمالي اليوم',
+            label: 'الإجمالي',
             value: '$_dailyTotal',
             icon: Icons.today_rounded,
           ),

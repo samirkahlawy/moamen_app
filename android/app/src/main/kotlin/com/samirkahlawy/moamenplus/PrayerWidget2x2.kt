@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -23,6 +25,16 @@ class PrayerWidget2x2 : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         fun updateAppWidget(
             context: Context,
@@ -30,6 +42,8 @@ class PrayerWidget2x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_2x2)
+            var accentColor = Color.parseColor("#FFE08A")
+
             try {
                 val calculator = PrayerTimesCalculator(context)
                 val location = calculator.getStoredLocation()
@@ -44,10 +58,14 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                     val now = Date()
                     val prayerTimes = calculator.getPrayerTimesForDate(location, now)
                     val nextPrayer = calculator.getNextPrayer(prayerTimes, now, location)
+                    val palette = GlassWidgetRenderer.paletteForPrayer(nextPrayer.key)
+                    accentColor = palette.accentColor
 
                     views.setTextViewText(R.id.prayer_name, nextPrayer.name)
                     views.setTextViewText(R.id.prayer_time, nextPrayer.formattedTime)
-                    
+                    views.setTextColor(R.id.prayer_time, palette.accentColor)
+                    views.setInt(R.id.prayer_dot, "setColorFilter", palette.accentColor)
+
                     // Setup real-time countdown using Chronometer
                     val remainingMs = nextPrayer.time.time - System.currentTimeMillis()
                     val baseTime = android.os.SystemClock.elapsedRealtime() + remainingMs
@@ -76,6 +94,19 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
             }
 
+            // Render adaptive frosted-glass backdrop reflecting the home screen wallpaper
+            try {
+                val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
+                    context, appWidgetManager, appWidgetId, 176, 176
+                )
+                val backdrop = GlassWidgetRenderer.createGlassBackdropBitmap(
+                    context, pxW, pxH, accentColor
+                )
+                views.setImageViewBitmap(R.id.widget_glass_layer, backdrop)
+            } catch (e: Throwable) {
+                android.util.Log.w("PrayerWidget2x2", "Glass backdrop fallback to XML", e)
+            }
+
             // Click intent to open app
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
@@ -84,6 +115,7 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            views.setOnClickPendingIntent(android.R.id.background, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_content, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_empty, pendingIntent)
 

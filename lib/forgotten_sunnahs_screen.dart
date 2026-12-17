@@ -215,7 +215,7 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
           '🌿 كتب الله أجرك، أحيا الله من أحيا سنة نبيه ﷺ',
           textDirection: TextDirection.rtl,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -362,7 +362,7 @@ class _GemHeroHeader extends StatelessWidget {
                         'إحياء السنن النبوية',
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           fontSize: 11.5,
                           fontWeight: FontWeight.w900,
                           color: IslamicColors.goldLight,
@@ -377,7 +377,7 @@ class _GemHeroHeader extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 15,
                       fontWeight: FontWeight.w400,
                       color: Colors.white,
@@ -393,7 +393,7 @@ class _GemHeroHeader extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 12.5,
                       fontWeight: FontWeight.w200,
                       color: Colors.white.withValues(alpha: 0.82),
@@ -479,7 +479,7 @@ class _SearchGemBar extends StatelessWidget {
           controller: controller,
           textDirection: TextDirection.rtl,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 14.5,
             color: IslamicColors.text(context),
             fontWeight: FontWeight.w700,
@@ -487,7 +487,7 @@ class _SearchGemBar extends StatelessWidget {
           decoration: InputDecoration(
             hintText: 'ابحث في السنن النبوية...',
             hintStyle: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 13.5,
               color: IslamicColors.textMuted(context),
               fontWeight: FontWeight.w600,
@@ -623,7 +623,7 @@ class _CategoryGemStrip extends StatelessWidget {
                 child: Text(
                   cat,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 12.2,
                     fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
                     color: isSelected ? Colors.white : IslamicColors.textMuted(context),
@@ -657,7 +657,7 @@ class _ResultSummary extends StatelessWidget {
                   ? 'كل الجواهر النبوية'
                   : selectedCategory,
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15,
                 fontWeight: FontWeight.w900,
                 color: IslamicColors.text(context),
@@ -676,7 +676,7 @@ class _ResultSummary extends StatelessWidget {
             child: Text(
               '$count نتيجة',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 11.5,
                 fontWeight: FontWeight.w900,
                 color: isDark ? IslamicColors.goldLight : IslamicColors.goldDeep,
@@ -725,7 +725,7 @@ class _EmptyGemState extends StatelessWidget {
                 'لا توجد سنن مطابقة',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                   color: IslamicColors.text(context),
@@ -737,7 +737,7 @@ class _EmptyGemState extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: IslamicColors.textMuted(context),
@@ -870,7 +870,7 @@ class _SunnahCardState extends State<_SunnahCard>
                       widget.sunnah.title,
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 15.4,
                         fontWeight: FontWeight.w900,
                         color: IslamicColors.text(context),
@@ -949,7 +949,7 @@ class _SunnahCardState extends State<_SunnahCard>
                 widget.sunnah.description,
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13.2,
                   color: isDark ? AppThemeColors.darkText : const Color(0xFF34423D),
                   fontWeight: FontWeight.w600,
@@ -1008,7 +1008,7 @@ class _InfoBlock extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
                 color: IslamicColors.text(context),
@@ -1070,7 +1070,7 @@ class _HadithCard extends StatelessWidget {
                 'الدليل من السنة الشريفة',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 11.5,
                   fontWeight: FontWeight.w900,
                   color: goldColor,
@@ -1083,7 +1083,7 @@ class _HadithCard extends StatelessWidget {
             hadith,
             textDirection: TextDirection.rtl,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12.8,
               color: isDark ? AppThemeColors.darkText : const Color(0xFF56411B),
               height: 1.78,
@@ -1103,7 +1103,7 @@ class _HadithCard extends StatelessWidget {
                 '— $source',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 10.8,
                   color: goldColor.withValues(alpha: 0.86),
                   fontWeight: FontWeight.w800,
@@ -1188,7 +1188,7 @@ class _PracticeButton extends StatelessWidget {
                       : 'طبّقت هذه السنة اليوم',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
                     color: isPracticed
@@ -1249,7 +1249,7 @@ class _MiniChip extends StatelessWidget {
         text,
         textDirection: TextDirection.rtl,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 10.6,
           color: color,
           fontWeight: FontWeight.w900,
@@ -1365,7 +1365,7 @@ class _GemCounterPill extends StatelessWidget {
           Text(
             text,
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12,
               color: IslamicColors.goldLight,
               fontWeight: FontWeight.w900,

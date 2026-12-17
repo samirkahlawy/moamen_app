@@ -17,7 +17,6 @@ import 'safha_moshaf/safha_moshaf.dart';
 // ════════════════════════════════════════════════════════════════
 
 enum _SearchScope {
-  all('الكل', Icons.all_inclusive),
   quran('القرآن', Icons.menu_book_rounded),
   hadith('الحديث', Icons.auto_stories_rounded);
 
@@ -29,52 +28,33 @@ enum _SearchScope {
 extension _SearchScopeTheme on _SearchScope {
   List<Color> get gradient {
     switch (this) {
-      case _SearchScope.all:
-        return const [Color(0xFF1E7A58), Color(0xFF0D4D36)];
       case _SearchScope.quran:
-        return const [Color(0xFF1E88E5), Color(0xFF0D47A1)];
+        return const [Color(0xFF2F7D68), Color(0xFF164C40)];
       case _SearchScope.hadith:
-        return const [Color.fromARGB(221, 231, 59, 56), Color.fromARGB(238, 142, 0, 0)];
+        return const [Color(0xFF9B7140), Color(0xFF604323)];
     }
   }
 
   Color get primaryColor {
     switch (this) {
-      case _SearchScope.all:
-        return const Color(0xFF0D4D36);
       case _SearchScope.quran:
-        return const Color(0xFF0D47A1);
+        return const Color(0xFF164C40);
       case _SearchScope.hadith:
-        return const Color(0xFF8E0000);
-    }
-  }
-
-  Color get primaryLightColor {
-    switch (this) {
-      case _SearchScope.all:
-        return const Color(0xFF1E7A58);
-      case _SearchScope.quran:
-        return const Color(0xFF1E88E5);
-      case _SearchScope.hadith:
-        return const Color(0xFFE53935);
+        return const Color(0xFF604323);
     }
   }
 
   Color softBg(BuildContext context) {
     final isDark = AppScreenColors.isDark(context);
     switch (this) {
-      case _SearchScope.all:
-        return isDark
-            ? const Color(0xFF0D4D36).withValues(alpha: 0.30)
-            : const Color(0xFFE8F5E9);
       case _SearchScope.quran:
         return isDark
-            ? const Color(0xFF0D47A1).withValues(alpha: 0.30)
-            : const Color(0xFFE3F2FD);
+            ? const Color(0xFF2F7D68).withValues(alpha: 0.30)
+            : const Color(0xFFE8F3EF);
       case _SearchScope.hadith:
         return isDark
-            ? const Color(0xFF8E0000).withValues(alpha: 0.30)
-            : const Color(0xFFFFEBEE);
+            ? const Color(0xFF9B7140).withValues(alpha: 0.30)
+            : const Color(0xFFF7F0E6);
     }
   }
 }
@@ -108,7 +88,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
   // ── state ──────────────────────────────────────────────────────
   List<_QuranSearchEntry> _quranResults = [];
   List<SearchableHadith> _hadithResults = [];
-  _SearchScope _scope = _SearchScope.all;
+  _SearchScope _scope = _SearchScope.quran;
+  final Set<int> _selectedSurahs = <int>{};
+  final Set<String> _selectedBookPaths = <String>{};
   String _submittedQuery = '';
   bool _isSearching = false;
   int _searchSerial = 0;
@@ -191,6 +173,263 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
     });
   }
 
+  Future<void> _showFilters() async {
+    if (_scope == _SearchScope.quran) {
+      await _ensureQuranIndex();
+      if (!mounted) return;
+    }
+
+    final selected = _scope == _SearchScope.quran
+        ? Set<int>.from(_selectedSurahs)
+        : Set<String>.from(_selectedBookPaths);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final isQuran = _scope == _SearchScope.quran;
+          final surahs = (_cachedQuranIndex ?? const <_QuranSearchEntry>[])
+              .fold<Map<int, String>>({}, (names, entry) {
+                names[entry.surahNumber] = entry.surahName;
+                return names;
+              });
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Container(
+              height: MediaQuery.sizeOf(context).height * .72,
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+              decoration: BoxDecoration(
+                color: _IslamicTheme.surface(context),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(32),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .18),
+                    blurRadius: 24,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: _IslamicTheme.line(context),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: _scope.softBg(context),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          isQuran
+                              ? Icons.menu_book_rounded
+                              : Icons.auto_stories_rounded,
+                          color: _scope.primaryColor,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isQuran ? 'تحديد السور' : 'تحديد كتب الحديث',
+                              style: TextStyle(
+                                fontFamily: 'NotoSansArabic',
+                                fontWeight: FontWeight.w600,
+                                fontSize: 17,
+                                color: _IslamicTheme.ink(context),
+                              ),
+                            ),
+                            Text(
+                              selected.isEmpty
+                                  ? 'البحث في جميع المصادر'
+                                  : '${_ArabicDigits.convert(selected.length)} مصادر محددة',
+                              style: TextStyle(
+                                fontFamily: 'NotoSansArabic',
+                                fontWeight: FontWeight.w500,
+                                fontSize: 11,
+                                color: _IslamicTheme.muted(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (selected.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () => setSheetState(selected.clear),
+                          icon: const Icon(Icons.refresh_rounded, size: 16),
+                          label: const Text('الكل'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: _scope.primaryColor,
+                            textStyle: const TextStyle(
+                              fontFamily: 'NotoSansArabic',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Text(
+                    isQuran
+                        ? 'اترك القائمة دون اختيار للبحث في جميع السور.'
+                        : 'يمكنك اختيار كتاب واحد أو عدة كتب.',
+                    style: TextStyle(
+                      fontFamily: 'NotoSansArabic',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12,
+                      color: _IslamicTheme.muted(context),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      itemCount: isQuran ? surahs.length : _hadithBooks.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (_, index) {
+                        final number = index + 1;
+                        final title = isQuran
+                            ? 'سورة ${surahs[number] ?? _ArabicDigits.convert(number)}'
+                            : _hadithBooks[index]['title']!;
+                        final key = isQuran
+                            ? number
+                            : _hadithBooks[index]['jsonPath']!;
+                        final checked = selected.contains(key);
+                        return InkWell(
+                          onTap: () => setSheetState(
+                            () => checked
+                                ? selected.remove(key)
+                                : selected.add(key),
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: checked
+                                  ? _scope.softBg(context)
+                                  : _IslamicTheme.bg(context),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: checked
+                                    ? _scope.primaryColor.withValues(alpha: .55)
+                                    : _IslamicTheme.line(context),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: checked
+                                        ? _scope.primaryColor
+                                        : Colors.transparent,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: checked
+                                          ? _scope.primaryColor
+                                          : _IslamicTheme.line(context),
+                                    ),
+                                  ),
+                                  child: checked
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          color: Colors.white,
+                                          size: 17,
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    style: TextStyle(
+                                      fontFamily: 'NotoSansArabic',
+                                      fontWeight: FontWeight.w600,
+                                      color: _IslamicTheme.ink(context),
+                                    ),
+                                  ),
+                                ),
+                                if (isQuran)
+                                  Text(
+                                    _ArabicDigits.convert(number),
+                                    style: TextStyle(
+                                      fontFamily: 'NotoSansArabic',
+                                      fontWeight: FontWeight.w500,
+                                      color: _IslamicTheme.muted(context),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _scope.primaryColor,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          if (isQuran) {
+                            _selectedSurahs
+                              ..clear()
+                              ..addAll(selected.cast<int>());
+                          } else {
+                            _selectedBookPaths
+                              ..clear()
+                              ..addAll(selected.cast<String>());
+                          }
+                        });
+                        Navigator.pop(sheetContext);
+                        if (_searchController.text.trim().isNotEmpty) {
+                          _triggerSearch();
+                        }
+                      },
+                      child: Text(
+                        selected.isEmpty
+                            ? 'البحث في جميع المصادر'
+                            : 'تطبيق الفلتر (${_ArabicDigits.convert(selected.length)})',
+                        style: const TextStyle(
+                          fontFamily: 'NotoSansArabic',
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _triggerSearch() async {
     FocusScope.of(context).unfocus();
 
@@ -213,7 +452,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
         const SnackBar(
           content: Text(
             'يرجى كتابة حرفين على الأقل للبحث',
-            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+            style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w500),
           ),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
@@ -229,7 +468,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
     }
 
     // ── Local search branch ────────────────────────────────────────
-    final cacheKey = '${_scope.name}:${_normalizeArabicForSearch(query)}';
+    final surahKey = (_selectedSurahs.toList()..sort()).join(',');
+    final bookKey = (_selectedBookPaths.toList()..sort()).join(',');
+    final cacheKey =
+        '${_scope.name}:$surahKey:$bookKey:${_normalizeArabicForSearch(query)}';
     final cached = _cachedSearchResults[cacheKey];
     if (cached != null) {
       setState(() {
@@ -249,10 +491,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
     });
 
     try {
-      final shouldSearchQuran =
-          _scope == _SearchScope.all || _scope == _SearchScope.quran;
-      final shouldSearchHadith =
-          _scope == _SearchScope.all || _scope == _SearchScope.hadith;
+      final shouldSearchQuran = _scope == _SearchScope.quran;
+      final shouldSearchHadith = _scope == _SearchScope.hadith;
 
       final quranIndex = shouldSearchQuran
           ? await _ensureQuranIndex()
@@ -281,8 +521,20 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
       final results = await Future.wait([quranFuture, hadithFuture]);
       if (!mounted || serial != _searchSerial) return;
 
-      final quranResults = results[0] as List<_QuranSearchEntry>;
-      final hadithResults = results[1] as List<SearchableHadith>;
+      final quranResults = (results[0] as List<_QuranSearchEntry>)
+          .where(
+            (entry) =>
+                _selectedSurahs.isEmpty ||
+                _selectedSurahs.contains(entry.surahNumber),
+          )
+          .toList(growable: false);
+      final hadithResults = (results[1] as List<SearchableHadith>)
+          .where(
+            (entry) =>
+                _selectedBookPaths.isEmpty ||
+                _selectedBookPaths.contains(entry.jsonPath),
+          )
+          .toList(growable: false);
 
       _cachedSearchResults[cacheKey] = _CachedSearchResults(
         quranResults: quranResults,
@@ -336,23 +588,11 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
                 onClear: _clearSearch,
                 onSearch: _triggerSearch,
                 scope: _scope,
-                onScopeCycle: () => _changeScope(
-                  _SearchScope.values[(_SearchScope.values.indexOf(_scope) +
-                          1) %
-                      _SearchScope.values.length],
-                ),
-              ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                child: _isSearching
-                    ? SizedBox(
-                        height: 2.5,
-                        child: LinearProgressIndicator(
-                          color: _scope.primaryLightColor,
-                          backgroundColor: _IslamicTheme.line(context),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                onScopeChanged: _changeScope,
+                onOpenFilters: _showFilters,
+                filterCount: _scope == _SearchScope.quran
+                    ? _selectedSurahs.length
+                    : _selectedBookPaths.length,
               ),
               Expanded(
                 child: SafeArea(
@@ -453,7 +693,9 @@ class _Header extends StatelessWidget {
   final VoidCallback onClear;
   final VoidCallback onSearch;
   final _SearchScope scope;
-  final VoidCallback onScopeCycle;
+  final ValueChanged<_SearchScope> onScopeChanged;
+  final VoidCallback onOpenFilters;
+  final int filterCount;
 
   const _Header({
     required this.controller,
@@ -463,7 +705,9 @@ class _Header extends StatelessWidget {
     required this.onClear,
     required this.onSearch,
     required this.scope,
-    required this.onScopeCycle,
+    required this.onScopeChanged,
+    required this.onOpenFilters,
+    required this.filterCount,
   });
 
   @override
@@ -505,42 +749,46 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title row with scope cycling button
                   Row(
                     children: [
-                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'البحث الشامل',
+                              'البحث',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 21,
-                                fontWeight: FontWeight.w300,
-                                fontFamily: 'Cairo',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'NotoSansArabic',
                                 height: 1.2,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'في القرآن الكريم وكتب الحديث الشريف',
+                              'اختر القرآن أو الحديث ثم حدّد نطاق البحث',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.92),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w300,
-                                fontFamily: 'Cairo',
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'NotoSansArabic',
                               ),
                             ),
                           ],
                         ),
                       ),
-                      // Scope cycling button (top-left in RTL layout)
-                      _ScopeCycleButton(scope: scope, onTap: onScopeCycle),
+                      const SizedBox(width: 10),
+                      _FilterButton(
+                        scope: scope,
+                        count: filterCount,
+                        onTap: onOpenFilters,
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  _ScopeTabs(scope: scope, onChanged: onScopeChanged),
+                  const SizedBox(height: 12),
                   // Search field
                   _SearchField(
                     controller: controller,
@@ -561,80 +809,105 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _ScopeCycleButton extends StatelessWidget {
+class _ScopeTabs extends StatelessWidget {
   final _SearchScope scope;
-  final VoidCallback onTap;
-  const _ScopeCycleButton({required this.scope, required this.onTap});
-
-  IconData get _icon {
-    switch (scope) {
-      case _SearchScope.all:
-        return Icons.all_inclusive_rounded;
-      case _SearchScope.quran:
-        return Icons.menu_book_rounded;
-      case _SearchScope.hadith:
-        return Icons.auto_stories_rounded;
-    }
-  }
+  final ValueChanged<_SearchScope> onChanged;
+  const _ScopeTabs({required this.scope, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'تغيير نطاق البحث: ${scope.label}',
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOutCubic,
-          constraints: const BoxConstraints(minHeight: 42, maxHeight: 42),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(21),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                transitionBuilder: (child, animation) =>
-                    ScaleTransition(scale: animation, child: child),
-                child: Icon(
-                  _icon,
-                  key: ValueKey(scope),
-                  color: Colors.white,
-                  size: 18,
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: _SearchScope.values.map((item) {
+          final selected = item == scope;
+          return Expanded(
+            child: InkWell(
+              onTap: () => onChanged(item),
+              borderRadius: BorderRadius.circular(24),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      item.icon,
+                      size: 18,
+                      color: selected ? item.primaryColor : Colors.white,
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      item.label,
+                      style: TextStyle(
+                        fontFamily: 'NotoSansArabic',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: selected ? item.primaryColor : Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 6),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: Text(
-                  scope.label,
-                  key: ValueKey(scope),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
+}
+
+class _FilterButton extends StatelessWidget {
+  final _SearchScope scope;
+  final int count;
+  final VoidCallback onTap;
+  const _FilterButton({
+    required this.scope,
+    required this.count,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .14),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: Colors.white.withValues(alpha: .48)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .08),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: TextButton.icon(
+      onPressed: onTap,
+      icon: const Icon(Icons.ads_click_rounded, size: 18),
+      label: Text(
+        count == 0
+            ? (scope == _SearchScope.quran ? 'تحديد السور' : 'تحديد كتب الحديث')
+            : 'تم تحديد $count',
+        style: const TextStyle(
+          fontFamily: 'NotoSansArabic',
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        shape: const StadiumBorder(),
+      ),
+    ),
+  );
 }
 
 class _SearchField extends StatelessWidget {
@@ -679,16 +952,18 @@ class _SearchField extends StatelessWidget {
         style: TextStyle(
           color: _IslamicTheme.ink(context),
           fontSize: 14.5,
-          fontWeight: FontWeight.w300,
-          fontFamily: 'Cairo',
+          fontWeight: FontWeight.w500,
+          fontFamily: 'NotoSansArabic',
         ),
         decoration: InputDecoration(
-          hintText: 'اكتب كلمة, جزءا من آية أو من حديث',
+          hintText: scope == _SearchScope.quran
+              ? 'اكتب كلمة أو جزءًا من آية'
+              : 'اكتب كلمة أو جزءًا من حديث',
           hintStyle: TextStyle(
             color: _IslamicTheme.muted(context).withValues(alpha: 0.85),
             fontSize: 13,
-            fontWeight: FontWeight.w300,
-            fontFamily: 'Cairo',
+            fontWeight: FontWeight.w500,
+            fontFamily: 'NotoSansArabic',
           ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
@@ -764,15 +1039,13 @@ class _SearchButton extends StatelessWidget {
                   ),
                 ],
         ),
-        child: searching
-            ? const Padding(
-                padding: EdgeInsets.all(12),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : const Icon(Icons.search_rounded, color: Colors.white, size: 20),
+        // A single loading indicator is shown in the page body. Keeping the
+        // search icon here prevents the input from showing duplicate spinners.
+        child: Icon(
+          Icons.search_rounded,
+          color: searching ? _IslamicTheme.muted(context) : Colors.white,
+          size: 20,
+        ),
       ),
     );
   }
@@ -834,70 +1107,75 @@ class _ResultsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
+    final quranStart = quranResults.isEmpty ? -1 : 4;
+    final hadithStart = hadithResults.isEmpty
+        ? -1
+        : 1 + (quranResults.isEmpty ? 0 : quranResults.length + 3) + 3;
+    final itemCount =
+        1 +
+        (quranResults.isEmpty ? 0 : quranResults.length + 3) +
+        (hadithResults.isEmpty ? 0 : hadithResults.length + 3) +
+        (hadithResults.length >= HadithRepository.maxSearchResults ? 1 : 0);
+
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       physics: const BouncingScrollPhysics(),
-      children: [
-        _ResultsSummary(
-          total: total,
-          quranCount: quranResults.length,
-          hadithCount: hadithResults.length,
-        ),
-        if (quranResults.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          _SectionHeader(
-            title: 'القرآن الكريم',
-            count: quranResults.length,
-            icon: Icons.menu_book_rounded,
-            color: _IslamicTheme.primary,
-          ),
-          const SizedBox(height: 12),
-          ...quranResults.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final r = entry.value;
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return _ResultsSummary(
+            total: total,
+            quranCount: quranResults.length,
+            hadithCount: hadithResults.length,
+          );
+        }
+
+        if (quranStart != -1) {
+          if (index == 1) return const SizedBox(height: 20);
+          if (index == 2) {
+            return _SectionHeader(
+              title: 'القرآن الكريم',
+              count: quranResults.length,
+              icon: Icons.menu_book_rounded,
+              color: _IslamicTheme.primary,
+            );
+          }
+          if (index == 3) return const SizedBox(height: 12);
+          if (index >= quranStart && index < quranStart + quranResults.length) {
+            final result = quranResults[index - quranStart];
             return _QuranCard(
-                  result: r,
-                  query: query,
-                  onTap: () => onQuranTap(r),
-                )
-                .animate()
-                .fade(
-                  duration: 350.ms,
-                  delay: (idx < 5 ? idx * 50 : 250).ms,
-                  curve: Curves.easeOutCubic,
-                )
-                .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic);
-          }),
-        ],
-        if (hadithResults.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          _SectionHeader(
-            title: 'كتب الحديث الشريف',
-            count: hadithResults.length,
-            icon: Icons.auto_stories_rounded,
-            color: _IslamicTheme.gold,
-          ),
-          const SizedBox(height: 12),
-          ...hadithResults.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final r = entry.value;
+              result: result,
+              query: query,
+              onTap: () => onQuranTap(result),
+            );
+          }
+        }
+
+        if (hadithStart != -1) {
+          final headerStart = hadithStart - 3;
+          if (index == headerStart) return const SizedBox(height: 20);
+          if (index == headerStart + 1) {
+            return _SectionHeader(
+              title: 'كتب الحديث الشريف',
+              count: hadithResults.length,
+              icon: Icons.auto_stories_rounded,
+              color: _IslamicTheme.gold,
+            );
+          }
+          if (index == headerStart + 2) return const SizedBox(height: 12);
+          if (index >= hadithStart &&
+              index < hadithStart + hadithResults.length) {
+            final result = hadithResults[index - hadithStart];
             return _HadithCard(
-                  result: r,
-                  query: query,
-                  onTap: () => onHadithTap(r),
-                )
-                .animate()
-                .fade(
-                  duration: 350.ms,
-                  delay: (idx < 5 ? idx * 50 : 250).ms,
-                  curve: Curves.easeOutCubic,
-                )
-                .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic);
-          }),
-        ],
-        if (hadithResults.length >= HadithRepository.maxSearchResults)
-          const _CapNote(),
-      ],
+              result: result,
+              query: query,
+              onTap: () => onHadithTap(result),
+            );
+          }
+        }
+
+        return const _CapNote();
+      },
     );
   }
 }
@@ -998,8 +1276,8 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
               color: iconColor,
               fontSize: 14,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'Cairo',
+              fontWeight: FontWeight.w600,
+              fontFamily: 'NotoSansArabic',
             ),
           ),
           Text(
@@ -1007,8 +1285,8 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
               color: _IslamicTheme.muted(context),
               fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'Cairo',
+              fontWeight: FontWeight.w600,
+              fontFamily: 'NotoSansArabic',
             ),
           ),
         ],
@@ -1053,8 +1331,8 @@ class _SectionHeader extends StatelessWidget {
           style: TextStyle(
             color: _IslamicTheme.ink(context),
             fontSize: 15,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'Cairo',
+            fontWeight: FontWeight.w600,
+            fontFamily: 'NotoSansArabic',
           ),
         ),
         const Spacer(),
@@ -1069,8 +1347,8 @@ class _SectionHeader extends StatelessWidget {
             style: TextStyle(
               color: color,
               fontSize: 11.5,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'Cairo',
+              fontWeight: FontWeight.w600,
+              fontFamily: 'NotoSansArabic',
             ),
           ),
         ),
@@ -1136,7 +1414,7 @@ class _QuranCard extends StatelessWidget {
                     const SnackBar(
                       content: Text(
                         'تم نسخ الآية الكريمة إلى الحافظة.',
-                        style: TextStyle(fontFamily: 'Cairo'),
+                        style: TextStyle(fontFamily: 'NotoSansArabic'),
                       ),
                       backgroundColor: _IslamicTheme.primary,
                     ),
@@ -1180,7 +1458,7 @@ class _QuranCardDecor extends StatelessWidget {
                   color: _IslamicTheme.ink(context),
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                 ),
               ),
               const SizedBox(height: 4),
@@ -1229,8 +1507,8 @@ class _AyahSeal extends StatelessWidget {
             style: TextStyle(
               color: _IslamicTheme.primary,
               fontSize: 12,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'Cairo',
+              fontWeight: FontWeight.w600,
+              fontFamily: 'NotoSansArabic',
             ),
           ),
         ],
@@ -1271,7 +1549,7 @@ class _MetaChip extends StatelessWidget {
               color: _IslamicTheme.ink(context),
               fontSize: 10.5,
               fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
             ),
           ),
         ],
@@ -1337,7 +1615,7 @@ class _HadithCard extends StatelessWidget {
                     const SnackBar(
                       content: Text(
                         'تم نسخ الحديث الشريف إلى الحافظة.',
-                        style: TextStyle(fontFamily: 'Cairo'),
+                        style: TextStyle(fontFamily: 'NotoSansArabic'),
                       ),
                       backgroundColor: _IslamicTheme.gold,
                     ),
@@ -1397,7 +1675,7 @@ class _HadithCardDecor extends StatelessWidget {
                   color: _IslamicTheme.ink(context),
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                 ),
               ),
               const SizedBox(height: 3),
@@ -1409,7 +1687,7 @@ class _HadithCardDecor extends StatelessWidget {
                   color: _IslamicTheme.muted(context),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                 ),
               ),
             ],
@@ -1430,7 +1708,7 @@ class _HadithCardDecor extends StatelessWidget {
               color: _IslamicTheme.goldDark,
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
             ),
           ),
         ),
@@ -1543,7 +1821,7 @@ class _CardActionBtn extends StatelessWidget {
                   color: activeColor,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                 ),
               ),
             ],
@@ -1651,8 +1929,8 @@ class _StateView extends StatelessWidget {
                     children: [
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        width: 80,
-                        height: 80,
+                        width: 90,
+                        height: 60,
                         decoration: BoxDecoration(
                           color: iconBgColor,
                           borderRadius: BorderRadius.circular(28),
@@ -1680,9 +1958,9 @@ class _StateView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _IslamicTheme.ink(context),
-                          fontSize: 19,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'Cairo',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'NotoSansArabic',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -1691,9 +1969,9 @@ class _StateView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _IslamicTheme.muted(context),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Cairo',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: 'NotoSansArabic',
                           height: 1.6,
                         ),
                       ),
@@ -1769,8 +2047,8 @@ class _CapNote extends StatelessWidget {
               style: TextStyle(
                 color: _IslamicTheme.muted(context),
                 fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Cairo',
+                fontWeight: FontWeight.w600,
+                fontFamily: 'NotoSansArabic',
                 height: 1.5,
               ),
             ),
@@ -2035,7 +2313,7 @@ List<TextSpan> _highlightedSpans(
         text: text.substring(r.start, r.end),
         style: TextStyle(
           color: _IslamicTheme.ink(context),
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w600,
           backgroundColor: _IslamicTheme.highlight(context),
         ),
       ),

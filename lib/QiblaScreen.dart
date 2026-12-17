@@ -283,7 +283,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _QiblaColors.ink(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 24,
                     fontWeight: FontWeight.w300,
                     height: 1.1,
@@ -296,7 +296,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _QiblaColors.muted(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 12,
                     fontWeight: FontWeight.w300,
                   ),
@@ -373,7 +373,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: _QiblaColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 15,
               fontWeight: FontWeight.w300,
             ),
@@ -386,7 +386,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: _QiblaColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12,
               fontWeight: FontWeight.w300,
               height: 1.5,
@@ -481,7 +481,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             'مراجعة الدقة',
             style: TextStyle(
               color: _QiblaColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 15,
               fontWeight: FontWeight.w300,
             ),
@@ -582,7 +582,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   message,
                   style: TextStyle(
                     color: _QiblaColors.ink(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w300,
                     height: 1.55,
@@ -619,7 +619,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 textStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w300,
                 ),
@@ -720,7 +720,7 @@ class _QiblaCompassPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           color: bearing == 0 ? _QiblaColors.emeraldFor(isDark) : _QiblaColors.inkFor(isDark),
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 17,
           fontWeight: FontWeight.w300,
         ),
@@ -820,7 +820,7 @@ class _CompassCenter extends StatelessWidget {
             bearing == null ? '--' : _formatDegree(bearing!),
             style: TextStyle(
               color: Colors.white,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 18,
               fontWeight: FontWeight.w300,
               height: 1,
@@ -831,7 +831,7 @@ class _CompassCenter extends StatelessWidget {
             hasLiveHeading ? 'مباشر' : 'حساب',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.64),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 10,
               fontWeight: FontWeight.w300,
               height: 1,
@@ -900,7 +900,7 @@ class _StatusStrip extends StatelessWidget {
             text,
             style: TextStyle(
               color: color,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12,
               fontWeight: FontWeight.w300,
             ),
@@ -956,7 +956,7 @@ class _MetricTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _QiblaColors.muted(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 11,
                     fontWeight: FontWeight.w300,
                   ),
@@ -971,7 +971,7 @@ class _MetricTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _QiblaColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 18,
               fontWeight: FontWeight.w300,
               height: 1.15,
@@ -984,7 +984,7 @@ class _MetricTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _QiblaColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 10,
               fontWeight: FontWeight.w300,
             ),
@@ -1021,7 +1021,7 @@ class _AccuracyRow extends StatelessWidget {
             label,
             style: TextStyle(
               color: _QiblaColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12,
               fontWeight: FontWeight.w300,
             ),
@@ -1037,7 +1037,7 @@ class _AccuracyRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: color,
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 11,
               fontWeight: FontWeight.w300,
             ),

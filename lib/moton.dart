@@ -69,7 +69,7 @@ class _MotonScreenState extends State<MotonScreen> {
           title: Text(
             'المتون العلمية',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w100,
               color: _motonInk(context),
             ),
@@ -155,7 +155,7 @@ class _MotonSearchHeader extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: 'ابحث باسم المتن أو العلم...',
                 hintStyle: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 13,
                   color: _motonInk(context).withValues(alpha: 0.42),
                 ),
@@ -189,7 +189,7 @@ class _MotonSearchHeader extends StatelessWidget {
                 ),
               ),
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 14,
                 color: _motonInk(context),
                 fontWeight: FontWeight.w700,
@@ -255,7 +255,7 @@ class _CategoryChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: selected ? Colors.white : _motonInk(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12.5,
               fontWeight: FontWeight.w100,
             ),
@@ -319,7 +319,7 @@ class _MotonBookCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: _motonInk(context),
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 16,
                               fontWeight: FontWeight.w200,
                             ),
@@ -331,7 +331,7 @@ class _MotonBookCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: _motonMuted(context),
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 12,
                               fontWeight: FontWeight.w200,
                             ),
@@ -354,7 +354,7 @@ class _MotonBookCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _motonMuted(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 14,
                     fontWeight: FontWeight.w200,
                     height: 1.55,
@@ -405,7 +405,7 @@ class _InfoPill extends StatelessWidget {
           label,
           style: TextStyle(
             color: color,
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 14,
             fontWeight: FontWeight.w200,
           ),
@@ -444,7 +444,7 @@ class _MotonEmptyState extends StatelessWidget {
               'لا توجد متون مطابقة',
               style: TextStyle(
                 color: _motonInk(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
               ),
@@ -623,7 +623,7 @@ class _MotonReaderScreenState extends State<_MotonReaderScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontWeight: FontWeight.w200,
               color: _motonInk(context),
             ),
@@ -810,7 +810,7 @@ class _MotonTopicsSheetState extends State<_MotonTopicsSheet> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: _motonInk(context),
-                                      fontFamily: 'Cairo',
+                                      fontFamily: 'NotoSansArabic',
                                       fontSize: 18,
                                       fontWeight: FontWeight.w300,
                                       height: 1.15,
@@ -821,7 +821,7 @@ class _MotonTopicsSheetState extends State<_MotonTopicsSheet> {
                                     '${widget.content.sections.length} عنوان • اضغط للانتقال مباشرة',
                                     style: TextStyle(
                                       color: _motonMuted(context),
-                                      fontFamily: 'Cairo',
+                                      fontFamily: 'NotoSansArabic',
                                       fontSize: 12,
                                       fontWeight: FontWeight.w200,
                                       height: 1.2,
@@ -845,7 +845,7 @@ class _MotonTopicsSheetState extends State<_MotonTopicsSheet> {
                           decoration: InputDecoration(
                             hintText: 'ابحث داخل العناوين...',
                             hintStyle: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 12.5,
                               color: _motonInk(context).withValues(alpha: 0.38),
                             ),
@@ -878,7 +878,7 @@ class _MotonTopicsSheetState extends State<_MotonTopicsSheet> {
                           ),
                           style: TextStyle(
                             color: _motonInk(context),
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 13.5,
                             fontWeight: FontWeight.normal,
                           ),
@@ -986,7 +986,7 @@ class _MotonTopicTile extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
                       color: accent,
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w200,
                     ),
@@ -1002,7 +1002,7 @@ class _MotonTopicTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _motonInk(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 14.2,
                       fontWeight: FontWeight.w200,
                       height: 1.35,
@@ -1068,7 +1068,7 @@ class _MotonTopicsEmptyState extends StatelessWidget {
               'لا توجد عناوين مطابقة',
               style: TextStyle(
                 color: _motonInk(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 15,
                 fontWeight: FontWeight.w200,
               ),
@@ -1127,7 +1127,7 @@ class _ReaderHero extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: _motonInk(context),
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 18,
                               fontWeight: FontWeight.w200,
                               height: 1.35,
@@ -1140,7 +1140,7 @@ class _ReaderHero extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: _motonMuted(context),
-                              fontFamily: 'Cairo',
+                              fontFamily: 'NotoSansArabic',
                               fontSize: 12.5,
                               fontWeight: FontWeight.w200,
                             ),
@@ -1155,7 +1155,7 @@ class _ReaderHero extends StatelessWidget {
                   book.description,
                   style: TextStyle(
                     color: _motonMuted(context),
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 13,
                     fontWeight: FontWeight.w200,
                     height: 1.65,
@@ -1186,7 +1186,7 @@ class _ReaderHero extends StatelessWidget {
                     label: const Text(
                       'موضوعات المتن',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13,
                         fontWeight: FontWeight.w200,
                       ),
@@ -1250,7 +1250,7 @@ class _MotonTextSection extends StatelessWidget {
                     section.title,
                     style: TextStyle(
                       color: _motonInk(context),
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                       fontSize: 17,
                       fontWeight: FontWeight.w200,
                     ),
@@ -1265,7 +1265,7 @@ class _MotonTextSection extends StatelessWidget {
               textAlign: isVerse ? TextAlign.center : TextAlign.start,
               style: TextStyle(
                 color: _motonInk(context),
-                fontFamily: isVerse ? 'Amiri' : 'Cairo',
+                fontFamily: isVerse ? 'Amiri' : 'NotoSansArabic',
                 fontSize: isVerse ? 22 : 15,
                 fontWeight: isVerse ? FontWeight.normal : FontWeight.w600,
                 height: isVerse ? 2.25 : 1.9,

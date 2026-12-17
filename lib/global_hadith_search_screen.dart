@@ -80,7 +80,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
         const SnackBar(
           content: Text(
             'يرجى كتابة ٣ أحرف على الأقل للبحث',
-            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+            style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w700),
           ),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
@@ -212,7 +212,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _SearchColors.ink(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 13.5,
                 fontWeight: FontWeight.w100,
               ),
@@ -241,7 +241,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
           cursorColor: _SearchColors.gold,
           style: TextStyle(
             color: _SearchColors.ink(context),
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -251,7 +251,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
                 : 'ابحث عن حديث (٣ أحرف على الأقل)...',
             hintStyle: TextStyle(
               color: _SearchColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -406,7 +406,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _SearchColors.ink(context),
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -418,7 +418,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _SearchColors.muted(context),
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -440,7 +440,7 @@ class _GlobalHadithSearchScreenState extends State<GlobalHadithSearchScreen> {
                           'حديث ${_ArabicDigits.convert(result.number)}',
                           style: const TextStyle(
                             color: _SearchColors.fab,
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                           ),
@@ -499,7 +499,7 @@ class _ResultsHeader extends StatelessWidget {
             capped ? 'أول النتائج' : 'نتائج البحث',
             style: TextStyle(
               color: _SearchColors.ink(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
@@ -515,7 +515,7 @@ class _ResultsHeader extends StatelessWidget {
               _ArabicDigits.convert(count),
               style: const TextStyle(
                 color: _SearchColors.fab,
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 10.5,
                 fontWeight: FontWeight.w900,
               ),
@@ -539,7 +539,7 @@ class _CappedResultsNote extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: _SearchColors.muted(context),
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 11,
           fontWeight: FontWeight.w600,
           height: 1.5,
@@ -573,7 +573,7 @@ class _LoadingDatabaseState extends StatelessWidget {
             'جاري تهيئة ${_ArabicDigits.convert(bookCount)} كتب للبحث...',
             style: TextStyle(
               color: _SearchColors.muted(context),
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
@@ -594,7 +594,7 @@ class _SearchingState extends StatelessWidget {
         'جاري البحث...',
         style: TextStyle(
           color: _SearchColors.muted(context),
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -621,7 +621,7 @@ class _IdleState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _SearchColors.muted(context),
-                fontFamily: 'Cairo',
+                fontFamily: 'NotoSansArabic',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 height: 1.6,
@@ -644,7 +644,7 @@ class _NoResultsState extends StatelessWidget {
         'لا توجد نتائج مطابقة',
         style: TextStyle(
           color: _SearchColors.muted(context),
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),

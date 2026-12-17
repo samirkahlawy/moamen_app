@@ -1,90 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_2x2"
-    android:padding="16dp">
+    android:background="@drawable/widget_glass_base"
+    android:clipToOutline="true">
 
-    <!-- Content State -->
-    <LinearLayout
-        android:id="@+id/widget_content"
+    <!-- Frosted wallpaper-reflecting glass backdrop -->
+    <ImageView
+        android:id="@+id/widget_glass_layer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="visible">
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/widget_glass_sheen" />
 
-        <TextView
-            android:id="@+id/app_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="الصلاة القادمة"
-            android:textColor="#8CA89E"
-            android:textSize="12sp"
-            android:fontFamily="@font/cairo_regular" />
-
-        <TextView
-            android:id="@+id/prayer_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textColor="#FFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/cairo_bold"
-            android:layout_marginTop="2dp" />
-
-        <TextView
-            android:id="@+id/prayer_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textColor="#CDA036"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/cairo_bold"
-            android:layout_marginTop="2dp" />
-
-        <Chronometer
-            android:id="@+id/prayer_remaining_chronometer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#E0E0E0"
-            android:textSize="11sp"
-            android:fontFamily="@font/cairo_regular"
-            android:countDown="true"
-            android:layout_marginTop="4dp" />
-
-    </LinearLayout>
-
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/widget_empty"
+    <!-- Specular glass rim + content container -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="gone">
+        android:background="@drawable/widget_glass_rim"
+        android:padding="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="تطبيق مؤمن"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/cairo_bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="يرجى فتح التطبيق لتحديد الموقع"
-            android:textColor="#8CA89E"
-            android:textSize="12sp"
+        <!-- Content State -->
+        <LinearLayout
+            android:id="@+id/widget_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center"
-            android:fontFamily="@font/cairo_regular"
-            android:layout_marginTop="8dp" />
+            android:layoutDirection="rtl"
+            android:orientation="vertical"
+            android:visibility="visible">
 
-    </LinearLayout>
+            <!-- Top frosted status pill -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_glass_pill_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp">
 
-</RelativeLayout>
+                <ImageView
+                    android:id="@+id/prayer_dot"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/widget_glass_dot"
+                    android:tint="#FFBA69" />
+
+                <TextView
+                    android:id="@+id/app_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/noto_sans_arabic_bold"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#B3000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:text="الصلاة القادمة"
+                    android:textColor="#F2FAF7"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <!-- Next prayer name -->
+            <TextView
+                android:id="@+id/prayer_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:fontFamily="@font/noto_sans_arabic_bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:shadowColor="#C4000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="5"
+                android:text="العصر"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <!-- Next prayer time -->
+            <TextView
+                android:id="@+id/prayer_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/noto_sans_arabic_bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:shadowColor="#BF000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="4"
+                android:text="3:18 م"
+                android:textColor="#FFBA69"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Remaining countdown pill -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/widget_glass_pill_bg"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp">
+
+                <Chronometer
+                    android:id="@+id/prayer_remaining_chronometer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:countDown="true"
+                    android:fontFamily="@font/noto_sans_arabic_bold"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:shadowColor="#B3000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:textColor="#F4FAF8"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Empty State -->
+        <LinearLayout
+            android:id="@+id/widget_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:layoutDirection="rtl"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/noto_sans_arabic_bold"
+                android:includeFontPadding="false"
+                android:shadowColor="#B3000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="4"
+                android:text="تطبيق مؤمن"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/noto_sans_arabic_regular"
+                android:gravity="center"
+                android:shadowColor="#B3000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="3"
+                android:text="يرجى فتح التطبيق لتحديد الموقع"
+                android:textColor="#E6F2EE"
+                android:textSize="11.5sp" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+</FrameLayout>

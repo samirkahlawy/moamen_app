@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -23,6 +25,16 @@ class PrayerWidget4x2 : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         fun updateAppWidget(
             context: Context,
@@ -30,6 +42,8 @@ class PrayerWidget4x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_4x2)
+            var accentColor = Color.parseColor("#FFE08A")
+
             try {
                 val calculator = PrayerTimesCalculator(context)
                 val location = calculator.getStoredLocation()
@@ -44,11 +58,18 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                     val now = Date()
                     val prayerTimes = calculator.getPrayerTimesForDate(location, now)
                     val nextPrayer = calculator.getNextPrayer(prayerTimes, now, location)
+                    val nextPalette = GlassWidgetRenderer.paletteForPrayer(nextPrayer.key)
+                    accentColor = nextPalette.accentColor
 
                     views.setTextViewText(R.id.widget_gregorian_date, calculator.getGregorianDateText())
                     views.setTextViewText(R.id.widget_hijri_date, calculator.getHijriDateText())
+                    views.setTextViewText(
+                        R.id.widget_next_summary,
+                        "القادمة: ${nextPrayer.name} • ${nextPrayer.formattedTime}"
+                    )
+                    views.setTextColor(R.id.widget_next_summary, nextPalette.accentColor)
 
-                    // List of prayers
+                    // List of prayers with realistic sky-inspired colors
                     val prayers = calculator.getPrayerList(prayerTimes, nextPrayer.key)
 
                     prayers.forEach { prayer ->
@@ -62,17 +83,18 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                             else -> Triple(R.id.fajr_layout, R.id.fajr_name, R.id.fajr_time)
                         }
 
+                        val prayerPalette = GlassWidgetRenderer.paletteForPrayer(prayer.key)
                         views.setTextViewText(nameId, prayer.name)
                         views.setTextViewText(timeId, prayer.formattedTime)
 
                         if (prayer.isNext) {
-                            views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_active_bg)
-                            views.setTextColor(nameId, android.graphics.Color.parseColor("#CDA036"))
-                            views.setTextColor(timeId, android.graphics.Color.parseColor("#FFFFFF"))
+                            views.setInt(layoutId, "setBackgroundResource", prayerPalette.activeBgRes)
+                            views.setTextColor(nameId, Color.WHITE)
+                            views.setTextColor(timeId, Color.WHITE)
                         } else {
                             views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
-                            views.setTextColor(nameId, android.graphics.Color.parseColor("#8CA89E"))
-                            views.setTextColor(timeId, android.graphics.Color.parseColor("#FFFFFF"))
+                            views.setTextColor(nameId, prayerPalette.nameTintColor)
+                            views.setTextColor(timeId, Color.WHITE)
                         }
                     }
 
@@ -94,6 +116,19 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
             }
 
+            // Render adaptive frosted-glass backdrop reflecting the home screen wallpaper
+            try {
+                val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
+                    context, appWidgetManager, appWidgetId, 320, 148
+                )
+                val backdrop = GlassWidgetRenderer.createGlassBackdropBitmap(
+                    context, pxW, pxH, accentColor
+                )
+                views.setImageViewBitmap(R.id.widget_glass_layer, backdrop)
+            } catch (e: Throwable) {
+                android.util.Log.w("PrayerWidget4x2", "Glass backdrop fallback to XML", e)
+            }
+
             // Click intent to open app
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
@@ -102,6 +137,7 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            views.setOnClickPendingIntent(android.R.id.background, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_content, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_empty, pendingIntent)
 

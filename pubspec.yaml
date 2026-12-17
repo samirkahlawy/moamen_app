@@ -20,7 +20,7 @@ dependencies:
 
   # --- UI & Design Utilities ---
   cupertino_icons: ^1.0.8
-  google_fonts: ^6.2.1        # للحصول على خطوط احترافية (Cairo للمحتوى, Amiri للقرآن)
+  google_fonts: ^6.2.1        # للحصول على خطوط احترافية (Noto Sans Arabic للمحتوى, Amiri للقرآن)
   flutter_animate: ^4.5.0     # لإضافة أنيميشن ألترا مودرن بسهولة
   flutter_svg: ^2.0.10        # لفتح أيقونات ونقوش إسلامية بصيغة SVG (أعلى جودة)
   shared_preferences: ^2.2.2
@@ -44,6 +44,7 @@ dependencies:
   timezone: ^0.11.0
   syncfusion_flutter_pdfviewer: ^33.2.12
   flutter_native_splash: ^2.4.1
+  file_picker: ^10.3.10
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -77,12 +78,14 @@ flutter:
   # تعريف الخطوط (إذا أردت تحميلها محلياً ليعمل التطبيق بدون إنترنت)
   # ==========================================
   fonts:
-    - family: Cairo
+    - family: NotoSansArabic
       fonts:
-        - asset: assets/fonts/Cairo/static/Cairo-Regular.ttf
-        - asset: assets/fonts/Cairo/static/Cairo-Bold.ttf
+        - asset: assets/fonts/Noto_Sans_Arabic/static/NotoSansArabic-Regular.ttf
+        - asset: assets/fonts/Noto_Sans_Arabic/static/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Noto_Sans_Arabic/static/NotoSansArabic-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Cairo/static/Cairo-Black.ttf
+        - asset: assets/fonts/Noto_Sans_Arabic/static/NotoSansArabic-Black.ttf
           weight: 900
     - family: Amiri
       fonts:
@@ -92,13 +95,10 @@ flutter:
     - family: Uthmani
       fonts:
         - asset: assets/fonts/KFGQPC Uthmanic Script HAFS.otf
-    - family: Uthmanic
-      fonts:
-        - asset: assets/fonts/KFGQPC Uthmanic Script HAFS.otf
     - family: hadis
       fonts:
         - asset: assets/fonts/hadis.ttf
     - family: normal
       fonts:
-        - asset: assets/fonts/Amiri,Cairo,Noto_Naskh_Arabic/Noto_Naskh_Arabic/NotoNaskhArabic-VariableFont_wght.ttf
+        - asset: assets/fonts/Amiri_Noto_Naskh_Arabic/Noto_Naskh_Arabic/NotoNaskhArabic-VariableFont_wght.ttf
 

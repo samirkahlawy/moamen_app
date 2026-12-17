@@ -237,8 +237,8 @@ class _CalendarHero extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -272,7 +272,7 @@ class _CalendarHero extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 48,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w500,
                           height: 1,
                         ),
                       ),
@@ -283,8 +283,8 @@ class _CalendarHero extends StatelessWidget {
                     _weekdayName(today.weekday),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.76),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -294,7 +294,7 @@ class _CalendarHero extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       height: 1.25,
                     ),
                   ),
@@ -303,8 +303,8 @@ class _CalendarHero extends StatelessWidget {
                     _formatGregorianDate(today),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.76),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -406,8 +406,8 @@ class _HeroPill extends StatelessWidget {
             label,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -485,7 +485,7 @@ class _WeekdayLabel extends StatelessWidget {
         style: TextStyle(
           color: _CalendarColors.muted(context).withValues(alpha: 0.82),
           fontSize: 10.5,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -540,7 +540,7 @@ class _DayCell extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 15,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 height: 1,
               ),
             ),
@@ -626,7 +626,7 @@ class _RamadanAndEidCard extends StatelessWidget {
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -708,7 +708,7 @@ class _SpotlightDate extends StatelessWidget {
             style: TextStyle(
               color: Colors.white,
               fontSize: 12,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 5),
@@ -722,7 +722,7 @@ class _SpotlightDate extends StatelessWidget {
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.78),
               fontSize: 10.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.25,
             ),
           ),
@@ -796,7 +796,7 @@ class _EventTile extends StatelessWidget {
                   style: TextStyle(
                     color: _CalendarColors.ink(context),
                     fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -807,7 +807,7 @@ class _EventTile extends StatelessWidget {
                   style: TextStyle(
                     color: _CalendarColors.muted(context),
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -841,7 +841,7 @@ class _EventTile extends StatelessWidget {
               style: TextStyle(
                 color: event.spec.color,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -877,7 +877,7 @@ class _CalendarNote extends StatelessWidget {
               style: TextStyle(
                 color: _CalendarColors.ink(context).withValues(alpha: 0.72),
                 fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 height: 1.45,
               ),
             ),
@@ -953,7 +953,7 @@ class _SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   color: _CalendarColors.ink(context),
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
@@ -964,7 +964,7 @@ class _SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   color: _CalendarColors.muted(context),
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

@@ -39,20 +39,21 @@ class AzanSchedulerService {
 
     const DarwinInitializationSettings initializationSettingsDarwin =
         DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        );
 
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsDarwin,
-      windows: WindowsInitializationSettings(
-        appName: 'مؤمن',
-        appUserModelId: 'com.samirkahlawy.moamenpro',
-        guid: 'b7260725-946e-44ab-a315-d1a1012c6cec',
-      ),
-    );
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: initializationSettingsAndroid,
+          iOS: initializationSettingsDarwin,
+          windows: WindowsInitializationSettings(
+            appName: 'مؤمن',
+            appUserModelId: 'com.samirkahlawy.moamenpro',
+            guid: 'b7260725-946e-44ab-a315-d1a1012c6cec',
+          ),
+        );
 
     await _notificationsPlugin.initialize(
       settings: initializationSettings,
@@ -67,7 +68,8 @@ class AzanSchedulerService {
     // 3. إنشاء قناة الأذان المخصصة لأندرويد بصوت الأذان
     final androidImplementation = _notificationsPlugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidImplementation != null) {
       const AndroidNotificationChannel azanChannel = AndroidNotificationChannel(
         _azanChannelId,
@@ -85,23 +87,33 @@ class AzanSchedulerService {
   /// طلب صلاحيات التنبيهات والجدولة الدقيقة
   static Future<bool> requestPermissions() async {
     bool androidNotifGranted = false;
+    bool androidExactAlarmGranted = true;
     bool iosGranted = false;
 
     // أندرويد
     final androidImplementation = _notificationsPlugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidImplementation != null) {
       androidNotifGranted =
           await androidImplementation.requestNotificationsPermission() ?? false;
+      final canScheduleExactly =
+          await androidImplementation.canScheduleExactNotifications() ?? false;
+      if (!canScheduleExactly) {
+        androidExactAlarmGranted =
+            await androidImplementation.requestExactAlarmsPermission() ?? false;
+      }
     }
 
     // iOS
     final iosImplementation = _notificationsPlugin
         .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
+          IOSFlutterLocalNotificationsPlugin
+        >();
     if (iosImplementation != null) {
-      iosGranted = await iosImplementation.requestPermissions(
+      iosGranted =
+          await iosImplementation.requestPermissions(
             alert: true,
             badge: true,
             sound: true,
@@ -109,7 +121,7 @@ class AzanSchedulerService {
           false;
     }
 
-    return androidNotifGranted || iosGranted;
+    return (androidNotifGranted && androidExactAlarmGranted) || iosGranted;
   }
 
   /// جدولة مواقيت الصلاة للأيام الـ 7 القادمة بناءً على الإعدادات والموقع الجغرافي
@@ -134,12 +146,27 @@ class AzanSchedulerService {
       alarmSettings[type] = prefs.getBool(key) ?? defaultEnabled;
     }
 
+    // تنبيه الأذان لا يقبل الجدولة التقريبية: قد يطلقها Android قبل الموعد.
+    // ننتظر صلاحية المنبّه الدقيق بدلاً من التضحية بوقت دخول الصلاة.
+    final androidImplementation = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (androidImplementation != null &&
+        !(await androidImplementation.canScheduleExactNotifications() ??
+            false)) {
+      return;
+    }
+
     final now = DateTime.now();
 
     // 4. جدولة التنبيهات للأيام الـ 7 القادمة (اليوم + 6 أيام قادمة)
     for (int dayIndex = 0; dayIndex < 7; dayIndex++) {
       final date = now.add(Duration(days: dayIndex));
-      final dailyTimes = PrayerTimesService.buildForLocation(location, now: date);
+      final dailyTimes = PrayerTimesService.buildForLocation(
+        location,
+        now: date,
+      );
 
       for (final item in dailyTimes.items) {
         // الشروق ليس صلاة مفروضة ولا يؤذن لها بالخلفية
@@ -156,20 +183,24 @@ class AzanSchedulerService {
         final int notificationId = (dayIndex * 10) + item.type.index;
 
         // تحويل وقت الصلاة إلى المنطقة الزمنية المحلية المجدولة
-        final tz.TZDateTime scheduledDate = tz.TZDateTime.from(item.time, tz.local);
+        final tz.TZDateTime scheduledDate = tz.TZDateTime.from(
+          item.time,
+          tz.local,
+        );
 
         // إعدادات التنبيه لأندرويد
-        final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-          _azanChannelId,
-          _azanChannelName,
-          channelDescription: _azanChannelDesc,
-          importance: Importance.max,
-          priority: Priority.high,
-          sound: const RawResourceAndroidNotificationSound('d'),
-          playSound: true,
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-          ticker: 'حان وقت صلاة ${item.nameAr}',
-        );
+        final AndroidNotificationDetails androidDetails =
+            AndroidNotificationDetails(
+              _azanChannelId,
+              _azanChannelName,
+              channelDescription: _azanChannelDesc,
+              importance: Importance.max,
+              priority: Priority.high,
+              sound: const RawResourceAndroidNotificationSound('d'),
+              playSound: true,
+              audioAttributesUsage: AudioAttributesUsage.alarm,
+              ticker: 'حان وقت صلاة ${item.nameAr}',
+            );
 
         // إعدادات التنبيه لـ iOS
         const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -183,26 +214,19 @@ class AzanSchedulerService {
           iOS: iosDetails,
         );
 
-        // جدولة التنبيه بدقة بالغة
+        // جدولة التنبيه عند ثانية الصفر من وقت الصلاة فقط.
         try {
           await _notificationsPlugin.zonedSchedule(
             id: notificationId,
             title: 'حان الآن موعد صلاة ${item.nameAr}',
-            body: 'أرحنا بها يا بلال.. دخل الآن وقت صلاة ${item.nameAr} حسب توقيتك المحلي.',
+            body:
+                'أرحنا بها يا بلال.. دخل الآن وقت صلاة ${item.nameAr} حسب توقيتك المحلي.',
             scheduledDate: scheduledDate,
             notificationDetails: platformDetails,
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           );
         } catch (_) {
-          // الرجوع للجدولة غير الدقيقة إذا لم تتوفر صلاحية المنبهات الدقيقة
-          await _notificationsPlugin.zonedSchedule(
-            id: notificationId,
-            title: 'حان الآن موعد صلاة ${item.nameAr}',
-            body: 'أرحنا بها يا بلال.. دخل الآن وقت صلاة ${item.nameAr} حسب توقيتك المحلي.',
-            scheduledDate: scheduledDate,
-            notificationDetails: platformDetails,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          );
+          // لا نستخدم جدولة تقريبية للأذان؛ الدقة أولى من تنبيه مبكر.
         }
       }
     }
@@ -212,7 +236,11 @@ class AzanSchedulerService {
   static Future<void> _cancelAzanNotificationIds() async {
     final ids = <int>[];
     for (int dayIndex = 0; dayIndex < 7; dayIndex++) {
-      for (int typeIndex = 0; typeIndex < PrayerTimeType.values.length; typeIndex++) {
+      for (
+        int typeIndex = 0;
+        typeIndex < PrayerTimeType.values.length;
+        typeIndex++
+      ) {
         ids.add((dayIndex * 10) + typeIndex);
       }
     }

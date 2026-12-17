@@ -169,7 +169,7 @@ class _TopBar extends StatelessWidget {
                 Text(
                   ' تعرف على ربك',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 20,
                     fontWeight: FontWeight.w300,
                     color: _C.ink(context),
@@ -263,7 +263,7 @@ class _SummaryBanner extends StatelessWidget {
                         child: const Text(
                           'رحلة معرفة وتدبر',
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             color: _C.goldLight,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w300,
@@ -288,7 +288,7 @@ class _SummaryBanner extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: 'NotoSansArabic',
                           color: Colors.white.withValues(alpha: 0.86),
                           fontSize: 13,
                           fontWeight: FontWeight.w300,
@@ -330,7 +330,7 @@ class _SearchField extends StatelessWidget {
       child: TextField(
         controller: controller,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: 'NotoSansArabic',
           fontSize: 15,
           fontWeight: FontWeight.w400,
           color: _C.ink(context),
@@ -338,7 +338,7 @@ class _SearchField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: 'ابحث بالاسم أو المعنى...',
           hintStyle: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: 'NotoSansArabic',
             color: _C.muted(context),
             fontWeight: FontWeight.w400,
           ),
@@ -413,7 +413,7 @@ class _EmptySearch extends StatelessWidget {
                 'لا توجد نتائج لهذا البحث',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: _C.muted(context),
@@ -479,7 +479,7 @@ class _NameTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: 'NotoSansArabic',
                         fontSize: 13.2,
                         fontWeight: FontWeight.w500,
                         color: _C.muted(context),
@@ -551,7 +551,7 @@ class _AllahDetailScreenState extends State<AllahDetailScreen> {
       SnackBar(
         content: const Text(
           'تم نسخ المثال',
-          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w700),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: _C.greenDark,
@@ -606,7 +606,7 @@ class _AllahDetailScreenState extends State<AllahDetailScreen> {
                                 '${entry.id} / ${widget.allEntries.length}',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontFamily: 'Cairo',
+                                  fontFamily: 'NotoSansArabic',
                                   fontWeight: FontWeight.w600,
                                   fontSize: 12.5,
                                   color: _C.ink(context),
@@ -645,7 +645,7 @@ class _AllahDetailScreenState extends State<AllahDetailScreen> {
                             child: Text(
                               entry.explanation,
                               style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: 'NotoSansArabic',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w400,
                                 color: _C.ink(context),
@@ -761,7 +761,7 @@ class _DetailHero extends StatelessWidget {
                   entry.meaning,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: 'NotoSansArabic',
                     fontSize: 15.5,
                     fontWeight: FontWeight.w400,
                     color: Colors.white.withValues(alpha: 0.90),
@@ -794,7 +794,7 @@ class _DetailHero extends StatelessWidget {
                         Text(
                           entry.quranRef!,
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: 'NotoSansArabic',
                             fontSize: 13,
                             fontWeight: FontWeight.w300,
                             color: Colors.white,
@@ -868,7 +868,7 @@ class _SectionCard extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: 'NotoSansArabic',
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                   color: _C.ink(context),
@@ -1007,7 +1007,7 @@ class _NumberSeal extends StatelessWidget {
           child: Text(
             '$number',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: 'NotoSansArabic',
               fontSize: large ? 15 : 13,
               fontWeight: FontWeight.w400,
               color: _C.greenDark,

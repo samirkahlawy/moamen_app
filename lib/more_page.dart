@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moamen_app/about_app_screen.dart';
 import 'package:moamen_app/app_theme.dart';
+import 'package:moamen_app/fajr_alarm_screen.dart';
 import 'package:moamen_app/forgotten_sunnahs_screen.dart';
 import 'package:moamen_app/prophet_info_screen.dart';
 import 'package:moamen_app/reflections_screen.dart';
@@ -52,37 +53,11 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildSectionHeader(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'المزيد',
-                style: TextStyle(
-                  color: AppThemeColors.text(isDark),
-                  fontSize: 19,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                'خدمات ومميزات إضافية',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppThemeColors.muted(isDark),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
+        const Expanded(child: _FajrAlarmShortcut()),
+        const SizedBox(width: 12),
         const _ThemeRevealButton(),
       ],
     );
@@ -266,9 +241,9 @@ class SettingsPage extends StatelessWidget {
                     style: TextStyle(
                       color: isDark ? _brighten(accent) : accent,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       height: 1.2,
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                     ),
                   ),
                 ),
@@ -288,7 +263,7 @@ class SettingsPage extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       height: 1.2,
-                      fontFamily: 'Cairo',
+                      fontFamily: 'NotoSansArabic',
                     ),
                   ),
                 ),
@@ -305,17 +280,85 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+class _FajrAlarmShortcut extends StatelessWidget {
+  const _FajrAlarmShortcut();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute(builder: (_) => const FajrAlarmScreen())),
+        child: Ink(
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: isDark
+                ? AppThemeColors.emerald.withValues(alpha: 0.16)
+                : const Color(0xFFEAF5F0),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppThemeColors.emerald.withValues(
+                alpha: isDark ? 0.38 : 0.24,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppThemeColors.emerald.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset('assets/icons_2/fasting_4224429.png'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'منبّه الفجر',
+                  style: TextStyle(
+                    color: AppThemeColors.text(isDark),
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppThemeColors.emerald,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ThemeRevealButton extends StatelessWidget {
   const _ThemeRevealButton();
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppThemeColors.gold : AppThemeColors.emerald;
 
     return Material(
       color: Colors.transparent,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        customBorder: const CircleBorder(),
         onTap: () async {
           final box = context.findRenderObject() as RenderBox?;
           final origin =
@@ -324,33 +367,38 @@ class _ThemeRevealButton extends StatelessWidget {
           await AppThemeController.toggleWithReveal(context, origin: origin);
         },
         child: Ink(
-          width: 34,
-          height: 34,
+          width: 54,
+          height: 54,
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF142725) : Colors.white,
-            borderRadius: BorderRadius.circular(30),
+            shape: BoxShape.circle,
             border: Border.all(
-              color: (isDark ? AppThemeColors.gold : AppThemeColors.emerald)
-                  .withValues(alpha: isDark ? 0.34 : 0.26),
+              color: accent.withValues(alpha: isDark ? 0.54 : 0.36),
+              width: 1.25,
             ),
             boxShadow: [
               BoxShadow(
-                color: (isDark ? Colors.black : AppThemeColors.emerald)
-                    .withValues(alpha: isDark ? 0.28 : 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
+                color: accent.withValues(alpha: isDark ? 0.22 : 0.16),
+                blurRadius: 18,
+                offset: const Offset(0, 7),
               ),
             ],
           ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            child: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              key: ValueKey<bool>(isDark),
-              color: isDark
-                  ? AppThemeColors.goldSoft
-                  : const Color.fromARGB(255, 22, 62, 108),
-              size: 18,
+          child: Center(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 360),
+              transitionBuilder: (child, animation) => RotationTransition(
+                turns: Tween<double>(begin: 0.72, end: 1).animate(animation),
+                child: ScaleTransition(scale: animation, child: child),
+              ),
+              child: Icon(
+                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                key: ValueKey<bool>(isDark),
+                color: isDark
+                    ? AppThemeColors.goldSoft
+                    : const Color(0xFF176B55),
+                size: 23,
+              ),
             ),
           ),
         ),

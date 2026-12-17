@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:moamen_app/app_theme.dart';
@@ -122,11 +124,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     curve: Curves.easeOutCubic,
                     height: 540,
                     decoration: BoxDecoration(
-                      // تدرج لوني من الأخضر الفاتح للأخضر الغامق
+                      // تدرج السماء الواقعي من الأعلى للأفق
                       gradient: LinearGradient(
                         colors: skyTheme.gradientColors,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                        stops: const [0.0, 0.55, 1.0],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
                       ),
                     ),
                     child: Stack(
@@ -137,17 +140,35 @@ class _HomeScreenState extends State<HomeScreen> {
                             curve: Curves.easeOutCubic,
                             alignment: skyTheme.glowAlignment,
                             child: Container(
-                              width: 210,
-                              height: 210,
+                              width: 240,
+                              height: 240,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: RadialGradient(
                                   colors: [
-                                    skyTheme.glowColor.withValues(alpha: 0.42),
-                                    skyTheme.glowColor.withValues(alpha: 0.14),
+                                    skyTheme.glowColor.withValues(alpha: 0.48),
+                                    skyTheme.glowColor.withValues(alpha: 0.16),
                                     Colors.transparent,
                                   ],
                                 ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 165,
+                          left: -30,
+                          child: Container(
+                            width: 190,
+                            height: 190,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [
+                                  skyTheme.accentColor.withValues(alpha: 0.24),
+                                  skyTheme.accentColor.withValues(alpha: 0.06),
+                                  Colors.transparent,
+                                ],
                               ),
                             ),
                           ),
@@ -161,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.10),
+                                color: Colors.white.withValues(alpha: 0.12),
                               ),
                             ),
                           ),
@@ -174,55 +195,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 168,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.055),
+                              color: Colors.white.withValues(alpha: 0.07),
                             ),
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ),
-                // زرار القرآن الدائري العائم في النص
-                Positioned(
-                  bottom: 47,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.of(context, rootNavigator: true).push(
-                          MaterialPageRoute(
-                            builder: (context) => const AsmaaAllahApp(),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              skyTheme.accentColor,
-                              skyTheme.gradientColors.last,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
                     ),
                   ),
                 ),
@@ -306,65 +283,117 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'السلام عليك',
+                                    'السلام عليكم',
                                     style: TextStyle(
                                       color: Colors.white.withValues(
                                         alpha: 0.78,
                                       ),
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                   const SizedBox(height: 3),
                                 ],
                               ),
                             ),
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                ),
-                              ),
-                              child: Icon(
-                                skyTheme.icon,
-                                color: Colors.white,
-                                size: 23,
-                              ),
-                            ),
+                            
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 25),
                         // مواقيت الصلاة مباشرة على الخلفية الخضراء
                         _buildPrayerTimesCard(context, skyTheme),
-                        const SizedBox(height: 22),
+                        
                       ],
+                    ),
+                  ),
+                ),
+                // زرار المعين العائم في المنتصف تماماً على الحد الفاصل
+                Positioned(
+                  top: 540 - 30,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (context) => const AsmaaAllahApp(),
+                          ),
+                        );
+                      },
+                      child: SizedBox(
+                        width: 60,
+                        height: 60,
+                        child: Center(
+                          child: Transform.rotate(
+                            angle: math.pi / 4,
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    skyTheme.accentColor,
+                                    skyTheme.gradientColors[1],
+                                    skyTheme.gradientColors.first,
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.42),
+                                  width: 1.3,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: skyTheme.accentColor.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.28),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Transform.rotate(
+                                  angle: -math.pi / 4,
+                                  child: const Icon(
+                                    Icons.auto_awesome_rounded,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
 
-            Transform.translate(
-              offset: const Offset(0, -34),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSectionHeader(
-                      'الخدمات',
-                      'كل ما تحتاجه في مكان واحد',
-                      skyTheme,
-                    ),
-                    const SizedBox(height: 14),
-                    _buildFeaturesGrid(context),
-                    const SizedBox(height: 20),
-                  ],
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 0.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildSectionHeader(
+                    'الخدمات',
+                    'كل ما تحتاجه في مكان واحد',
+                    skyTheme,
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFeaturesGrid(context),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
           ],
@@ -394,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: textColor,
                   fontSize: 19,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 3),
@@ -405,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: mutedColor,
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -418,7 +447,10 @@ class _HomeScreenState extends State<HomeScreen> {
             color: AppThemeColors.surface(isDark),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: skyTheme.accentColor.withValues(alpha: 0.26),
+              color: (isDark
+                      ? skyTheme.accentColor
+                      : skyTheme.gradientColors.first)
+                  .withValues(alpha: 0.26),
             ),
             boxShadow: [
               BoxShadow(
@@ -430,7 +462,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Icon(
             Icons.grid_view_rounded,
-            color: skyTheme.accentColor,
+            color: isDark ? skyTheme.accentColor : skyTheme.gradientColors.first,
             size: 18,
           ),
         ),
@@ -546,25 +578,63 @@ class _HomeScreenState extends State<HomeScreen> {
     return _buildPrayerTimesContent(prayerTimes, skyTheme);
   }
 
-  Widget _buildPrayerTimesLoading(_HomeSkyTheme skyTheme) {
+  Widget _buildGlassPrayerCard({
+    required _HomeSkyTheme skyTheme,
+    required Widget child,
+    double? height,
+  }) {
+    final borderRadius = BorderRadius.circular(30);
     return Container(
       width: double.infinity,
-      height: 350,
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      height: height,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: skyTheme.isDark ? 0.095 : 0.12),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
-              alpha: skyTheme.isDark ? 0.20 : 0.10,
+              alpha: skyTheme.isDark ? 0.24 : 0.14,
             ),
             blurRadius: 30,
             offset: const Offset(0, 16),
           ),
         ],
       ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: skyTheme.isDark ? 0.15 : 0.20),
+                  Colors.white.withValues(alpha: skyTheme.isDark ? 0.04 : 0.06),
+                  Colors.white.withValues(alpha: skyTheme.isDark ? 0.09 : 0.12),
+                ],
+                stops: const [0.0, 0.52, 1.0],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(
+                  alpha: skyTheme.isDark ? 0.22 : 0.30,
+                ),
+                width: 1.1,
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrayerTimesLoading(_HomeSkyTheme skyTheme) {
+    return _buildGlassPrayerCard(
+      skyTheme: skyTheme,
+      height: 350,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -603,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 17,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -644,6 +714,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _HomeSkyTheme skyTheme,
   ) {
     final nextPrayer = prayerTimes.nextPrayer;
+    final nextPrayerColor = _colorForPrayer(nextPrayer.type);
 
     return _TappableCard(
       onTap: () {
@@ -652,31 +723,16 @@ class _HomeScreenState extends State<HomeScreen> {
           rootNavigator: true,
         ).push(MaterialPageRoute(builder: (context) => const PrayerApp()));
       },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: skyTheme.isDark ? 0.095 : 0.12),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: skyTheme.isDark ? 0.20 : 0.10,
-              ),
-              blurRadius: 30,
-              offset: const Offset(0, 16),
-            ),
-          ],
-        ),
+      child: _buildGlassPrayerCard(
+        skyTheme: skyTheme,
         child: Column(
           children: [
             Text(
               'الصلاة القادمة',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.76),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.78),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 7),
@@ -687,8 +743,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   nextPrayer.nameAr,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -696,11 +752,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: skyTheme.accentColor.withValues(alpha: 0.24),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        nextPrayerColor.withValues(alpha: 0.36),
+                        Colors.white.withValues(alpha: 0.12),
+                      ],
                     ),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: nextPrayerColor.withValues(alpha: 0.65),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: nextPrayerColor.withValues(alpha: 0.25),
+                        blurRadius: 12,
+                      ),
+                    ],
                   ),
                   child: Icon(
                     _iconForPrayer(nextPrayer.type),
@@ -716,14 +785,14 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 52,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w500,
                 height: 1,
               ),
             ),
             const SizedBox(height: 12),
             _LivePrayerCountdownWidget(
               initialPrayerTimes: prayerTimes,
-              accentColor: skyTheme.accentColor,
+              accentColor: nextPrayerColor,
             ),
             const SizedBox(height: 12),
             Row(
@@ -752,7 +821,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 20),
             Divider(
               height: 1,
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Colors.white.withValues(alpha: 0.18),
               indent: 8,
               endIndent: 8,
             ),
@@ -768,8 +837,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       item.nameAr,
                       PrayerTimesService.formatTime(item.time),
                       _iconForPrayer(item.type),
+                      _colorForPrayer(item.type),
                       item.type == nextPrayer.type,
-                      skyTheme,
                     ),
                   );
                 }).toList(),
@@ -798,61 +867,111 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Color _colorForPrayer(PrayerTimeType type) {
+    switch (type) {
+      case PrayerTimeType.fajr:
+        // زرقة الفجر الهادئة قبل الشروق
+        return const Color(0xFF7FA8FF);
+      case PrayerTimeType.sunrise:
+        // شفق الشروق الدافئ المائل للخوخي
+        return const Color(0xFFFF9671);
+      case PrayerTimeType.dhuhr:
+        // صفاء سماء الظهيرة السماوي
+        return const Color(0xFF5AC8FA);
+      case PrayerTimeType.asr:
+        // ضوء العصر الكهرماني الدافئ
+        return const Color(0xFFEF9A53);
+      case PrayerTimeType.maghrib:
+        // حمرة الغروب عند الأفق
+        return const Color(0xFFFF6B6B);
+      case PrayerTimeType.isha:
+        // زرقة الليل الهادئة وضوء القمر
+        return const Color(0xFF8E9EFF);
+    }
+  }
+
   Widget _buildPrayerTimeItem(
     String name,
     String time,
     IconData icon,
+    Color prayerColor,
     bool isActive,
-    _HomeSkyTheme skyTheme,
   ) {
-    return Container(
-      width: 55,
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: isActive
-            ? skyTheme.accentColor.withValues(alpha: 0.28)
-            : Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isActive
-              ? skyTheme.accentColor.withValues(alpha: 0.55)
-              : Colors.white.withValues(alpha: 0.08),
+    final borderRadius = BorderRadius.circular(18);
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: 55,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: borderRadius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isActive
+                  ? [
+                      prayerColor.withValues(alpha: 0.34),
+                      prayerColor.withValues(alpha: 0.14),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.12),
+                      Colors.white.withValues(alpha: 0.03),
+                    ],
+            ),
+            border: Border.all(
+              color: isActive
+                  ? prayerColor.withValues(alpha: 0.78)
+                  : Colors.white.withValues(alpha: 0.16),
+              width: isActive ? 1.2 : 0.9,
+            ),
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
+                      color: prayerColor.withValues(alpha: 0.22),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: isActive
+                    ? Colors.white
+                    : prayerColor.withValues(alpha: 0.92),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: isActive
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.78),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                time,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: isActive
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.90),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: isActive
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.66),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-              color: isActive
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.72),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            time,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: isActive
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.86),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -936,7 +1055,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     color: titleColor,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
@@ -972,6 +1091,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final fajr = prayerTimes.itemFor(PrayerTimeType.fajr).time;
     final sunrise = prayerTimes.itemFor(PrayerTimeType.sunrise).time;
+    final dhuhr = prayerTimes.itemFor(PrayerTimeType.dhuhr).time;
     final asr = prayerTimes.itemFor(PrayerTimeType.asr).time;
     final maghrib = prayerTimes.itemFor(PrayerTimeType.maghrib).time;
     final isha = prayerTimes.itemFor(PrayerTimeType.isha).time;
@@ -982,6 +1102,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_isBetween(now, fajr, sunrise)) {
       return _HomeSkyTheme.dawn(_progressBetween(now, fajr, sunrise));
+    }
+
+    if (_isBetween(now, sunrise, dhuhr)) {
+      return _HomeSkyTheme.morning(_progressBetween(now, sunrise, dhuhr));
+    }
+
+    if (_isBetween(now, dhuhr, asr)) {
+      return _HomeSkyTheme.midday(_progressBetween(now, dhuhr, asr));
     }
 
     if (_isBetween(now, asr, maghrib)) {
@@ -996,25 +1124,32 @@ class _HomeScreenState extends State<HomeScreen> {
       return _HomeSkyTheme.isha();
     }
 
-    return _HomeSkyTheme.day();
+    return _HomeSkyTheme.midday(0.5);
   }
 
   _HomeSkyTheme _fallbackSkyTheme(DateTime now) {
     final hour = now.hour + (now.minute / 60);
 
-    if (hour >= 3.5 && hour < 5.8) {
-      return _HomeSkyTheme.dawn(((hour - 3.5) / 2.3).clamp(0.0, 1.0));
+    if (hour >= 4.0 && hour < 6.0) {
+      return _HomeSkyTheme.dawn(((hour - 4.0) / 2.0).clamp(0.0, 1.0));
     }
-    if (hour >= 5.8 && hour < 15.25) return _HomeSkyTheme.day();
-    if (hour >= 15.25 && hour < 18) {
+    if (hour >= 6.0 && hour < 12.0) {
+      return _HomeSkyTheme.morning(((hour - 6.0) / 6.0).clamp(0.0, 1.0));
+    }
+    if (hour >= 12.0 && hour < 15.25) {
+      return _HomeSkyTheme.midday(((hour - 12.0) / 3.25).clamp(0.0, 1.0));
+    }
+    if (hour >= 15.25 && hour < 18.0) {
       return _HomeSkyTheme.asrToMaghrib(
         ((hour - 15.25) / 2.75).clamp(0.0, 1.0),
       );
     }
-    if (hour >= 18 && hour < 20) {
-      return _HomeSkyTheme.maghribToIsha(((hour - 18) / 2.0).clamp(0.0, 1.0));
+    if (hour >= 18.0 && hour < 19.75) {
+      return _HomeSkyTheme.maghribToIsha(
+        ((hour - 18.0) / 1.75).clamp(0.0, 1.0),
+      );
     }
-    if (hour >= 20 || hour < 1.5) return _HomeSkyTheme.isha();
+    if (hour >= 19.75 || hour < 1.5) return _HomeSkyTheme.isha();
 
     return _HomeSkyTheme.preFajr();
   }
@@ -1070,115 +1205,160 @@ class _HomeSkyTheme {
   final IconData icon;
   final bool isDark;
 
-  static _HomeSkyTheme day() {
-    return const _HomeSkyTheme(
-      gradientColors: [Color(0xFF1E8B6F), Color(0xFF14765E), Color(0xFF0D5B47)],
-      accentColor: Color(0xFFCDA036),
-      glowColor: Color(0xFFFFE7A8),
-      pageBackground: Color(0xFFFFFFFF),
-      glowAlignment: Alignment(0.82, -0.78),
+  /// الصباح (من الشروق إلى الظهر): سماء صافية منعشة تميل للدفء عند الأفق
+  static _HomeSkyTheme morning(double progress) {
+    final t = progress.clamp(0.0, 1.0).toDouble();
+    return _HomeSkyTheme(
+      gradientColors: [
+        Color.lerp(const Color(0xFF163F73), const Color(0xFF0D3B6E), t)!,
+        Color.lerp(const Color(0xFF2B5E8E), const Color(0xFF155994), t)!,
+        Color.lerp(const Color(0xFFB06A5E), const Color(0xFF2274B0), t)!,
+      ],
+      accentColor: Color.lerp(
+        const Color(0xFFFF9671),
+        const Color(0xFF5AC8FA),
+        t,
+      )!,
+      glowColor: Color.lerp(
+        const Color(0xFFFFC19E),
+        const Color(0xFFA8E1FF),
+        t,
+      )!,
+      pageBackground: const Color(0xFFE9EFF3),
+      glowAlignment: Alignment(0.78 - (t * 0.55), 0.10 - (t * 0.85)),
       icon: Icons.wb_sunny_outlined,
       isDark: false,
     );
   }
 
+  /// الظهيرة (من الظهر إلى العصر): سماء زرقاء صافية وإضاءة نهارية واضحة
+  static _HomeSkyTheme midday(double progress) {
+    final t = progress.clamp(0.0, 1.0).toDouble();
+    return _HomeSkyTheme(
+      gradientColors: [
+        Color.lerp(const Color(0xFF0D3B6E), const Color(0xFF0F3D6E), t)!,
+        Color.lerp(const Color(0xFF155994), const Color(0xFF1F5B8C), t)!,
+        Color.lerp(const Color(0xFF2274B0), const Color(0xFF6B6A6E), t)!,
+      ],
+      accentColor: Color.lerp(
+        const Color(0xFF5AC8FA),
+        const Color(0xFF7DD3FC),
+        t,
+      )!,
+      glowColor: Color.lerp(
+        const Color(0xFFA8E1FF),
+        const Color(0xFFFFDBA8),
+        t,
+      )!,
+      pageBackground: const Color(0xFFE7EEF2),
+      glowAlignment: Alignment(0.20 - (t * 0.72), -0.82 + (t * 0.28)),
+      icon: Icons.wb_sunny_outlined,
+      isDark: false,
+    );
+  }
+
+  /// العصر إلى المغرب: انتقال واقعي من ضوء العصر الدافئ إلى شفق الغروب
   static _HomeSkyTheme asrToMaghrib(double progress) {
     final t = progress.clamp(0.0, 1.0).toDouble();
     return _HomeSkyTheme(
       gradientColors: [
-        Color.lerp(const Color(0xFFE5A65D), const Color(0xFFE05C46), t)!,
-        Color.lerp(const Color(0xFFC87B57), const Color(0xFF9E3D4C), t)!,
-        Color.lerp(const Color(0xFF3B5D60), const Color(0xFF1D2D44), t)!,
+        Color.lerp(const Color(0xFF0F3D6E), const Color(0xFF1D284D), t)!,
+        Color.lerp(const Color(0xFF1F5B8C), const Color(0xFF633358), t)!,
+        Color.lerp(const Color(0xFF8E6E58), const Color(0xFFC45646), t)!,
       ],
       accentColor: Color.lerp(
-        const Color(0xFFFFC85A),
-        const Color(0xFFFF9A63),
+        const Color(0xFFEF9A53),
+        const Color(0xFFFF6B6B),
         t,
       )!,
       glowColor: Color.lerp(
-        const Color(0xFFFFCF6A),
-        const Color(0xFFFF7048),
+        const Color(0xFFFFCA8A),
+        const Color(0xFFFF8364),
         t,
       )!,
-      pageBackground: const Color(0xFFFFFFFF),
-      glowAlignment: Alignment(-0.86 - 0.06 * t, 0.08 + 0.10 * t),
+      pageBackground: const Color(0xFFEEEAE6),
+      glowAlignment: Alignment(-0.55 - 0.32 * t, -0.35 + 0.58 * t),
       icon: t < 0.5 ? Icons.wb_cloudy_outlined : Icons.wb_twilight,
       isDark: false,
     );
   }
 
+  /// المغرب إلى العشاء: تلاشي الشفق نحو سماء الليل الهادئة
   static _HomeSkyTheme maghribToIsha(double progress) {
     final t = progress.clamp(0.0, 1.0).toDouble();
     return _HomeSkyTheme(
       gradientColors: [
-        Color.lerp(const Color(0xFFE05C46), const Color(0xFF1B2B42), t)!,
-        Color.lerp(const Color(0xFF9E3D4C), const Color(0xFF102033), t)!,
-        Color.lerp(const Color(0xFF1D2D44), const Color(0xFF07111F), t)!,
+        Color.lerp(const Color(0xFF1D284D), const Color(0xFF081126), t)!,
+        Color.lerp(const Color(0xFF633358), const Color(0xFF0F1E3D), t)!,
+        Color.lerp(const Color(0xFFC45646), const Color(0xFF192E54), t)!,
       ],
       accentColor: Color.lerp(
-        const Color(0xFFFF9A63),
-        const Color(0xFF9EC5FF),
+        const Color(0xFFFF6B6B),
+        const Color(0xFF8E9EFF),
         t,
       )!,
       glowColor: Color.lerp(
-        const Color(0xFFFF7048),
-        const Color(0xFF7EB1FF),
+        const Color(0xFFFF8364),
+        const Color(0xFF8FB4FF),
         t,
       )!,
-      pageBackground: const Color(0xFFFFFFFF),
-      glowAlignment: Alignment(-0.92 + 1.70 * t, 0.18 - 0.80 * t),
+      pageBackground: const Color(0xFFE8ECF2),
+      glowAlignment: Alignment(-0.88 + 1.66 * t, 0.22 - 0.86 * t),
       icon: t < 0.5 ? Icons.wb_twilight : Icons.nightlight_outlined,
-      isDark: t >= 0.5,
+      isDark: t >= 0.45,
     );
   }
 
+  /// العشاء والليل: زرقة السماء الليلية وضوء القمر الهادئ
   static _HomeSkyTheme isha() {
     return const _HomeSkyTheme(
-      gradientColors: [Color(0xFF1B2B42), Color(0xFF102033), Color(0xFF07111F)],
-      accentColor: Color(0xFF9EC5FF),
-      glowColor: Color(0xFF7EB1FF),
-      pageBackground: Color(0xFFFFFFFF),
-      glowAlignment: Alignment(0.78, -0.62),
+      gradientColors: [Color(0xFF081126), Color(0xFF0F1E3D), Color(0xFF192E54)],
+      accentColor: Color(0xFF8E9EFF),
+      glowColor: Color(0xFF9EC0FF),
+      pageBackground: Color(0xFFE8ECF2),
+      glowAlignment: Alignment(0.78, -0.64),
       icon: Icons.nightlight_outlined,
       isDark: true,
     );
   }
 
+  /// الثلث الأخير من الليل (السحر قبل الفجر): سكون عميق داكن
   static _HomeSkyTheme preFajr() {
     return const _HomeSkyTheme(
-      gradientColors: [Color(0xFF10152B), Color(0xFF0A1022), Color(0xFF030814)],
-      accentColor: Color(0xFFB9C7FF),
-      glowColor: Color(0xFF9BAEFF),
-      pageBackground: Color(0xFFFFFFFF),
+      gradientColors: [Color(0xFF050A18), Color(0xFF0A132B), Color(0xFF122042)],
+      accentColor: Color(0xFF9CB4FF),
+      glowColor: Color(0xFF7D9BFF),
+      pageBackground: Color(0xFFE8ECF2),
       glowAlignment: Alignment(0.80, -0.72),
       icon: Icons.cloud_outlined,
       isDark: true,
     );
   }
 
+  /// الفجر إلى الشروق: تدرج السماء من الغبش الأزرق إلى نور الصبح الدافئ عند الأفق
   static _HomeSkyTheme dawn(double progress) {
     final t = progress.clamp(0.0, 1.0).toDouble();
 
     return _HomeSkyTheme(
       gradientColors: [
-        Color.lerp(const Color(0xFF10152B), const Color(0xFFCF714C), t)!,
-        Color.lerp(const Color(0xFF132340), const Color(0xFFE69A55), t)!,
-        Color.lerp(const Color(0xFF1A3F55), const Color(0xFF2C826D), t)!,
+        Color.lerp(const Color(0xFF0B1430), const Color(0xFF163F73), t)!,
+        Color.lerp(const Color(0xFF1A2B56), const Color(0xFF2B5E8E), t)!,
+        Color.lerp(const Color(0xFF3C3D6E), const Color(0xFFB06A5E), t)!,
       ],
       accentColor: Color.lerp(
-        const Color(0xFFB9C7FF),
-        const Color(0xFFFFC56A),
+        const Color(0xFF7FA8FF),
+        const Color(0xFFFF9671),
         t,
       )!,
       glowColor: Color.lerp(
-        const Color(0xFF9BAEFF),
-        const Color(0xFFFFD08A),
+        const Color(0xFF8EB2FF),
+        const Color(0xFFFFC19E),
         t,
       )!,
-      pageBackground: const Color(0xFFFFFFFF),
-      glowAlignment: Alignment(-0.72 + (t * 1.40), -0.02 - (t * 0.66)),
+      pageBackground: const Color(0xFFE9EFF3),
+      glowAlignment: Alignment(0.65 + (t * 0.13), 0.38 - (t * 0.28)),
       icon: Icons.wb_twilight,
-      isDark: t < 0.35,
+      isDark: t < 0.45,
     );
   }
 }
@@ -1280,18 +1460,35 @@ class _LivePrayerCountdownWidgetState
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.13),
-            borderRadius: BorderRadius.circular(99),
-          ),
-          child: Text(
-            'الموعد التالي بعد ${PrayerTimesService.formatDurationClock(_current.remainingToNext)}',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.18),
+                    Colors.white.withValues(alpha: 0.06),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.24),
+                  width: 0.9,
+                ),
+              ),
+              child: Text(
+                'الموعد التالي بعد ${PrayerTimesService.formatDurationClock(_current.remainingToNext)}',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.94),
+                  fontSize: 13.4,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ),
         ),
@@ -1301,7 +1498,7 @@ class _LivePrayerCountdownWidgetState
           child: LinearProgressIndicator(
             minHeight: 5,
             value: _current.progressToNext,
-            backgroundColor: Colors.white.withValues(alpha: 0.13),
+            backgroundColor: Colors.white.withValues(alpha: 0.14),
             valueColor: AlwaysStoppedAnimation<Color>(
               widget.accentColor.withValues(alpha: 0.95),
             ),

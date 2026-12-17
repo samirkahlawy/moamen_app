@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:moamen_app/MainNavigationScreen.dart';
 import 'package:moamen_app/location_allow.dart';
 import 'package:moamen_app/azan_scheduler_service.dart';
+import 'package:moamen_app/fajr_alarm_service.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 import 'package:moamen_app/settings.dart';
 import 'package:moamen_app/widget_update_service.dart';
@@ -101,8 +102,7 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
       await SettingsNotificationBootstrap.restoreScheduledReminders();
 
       _setLoadingText('تجهيز التنبيهات...');
-
-     
+      await FajrAlarmService.scheduleAlarms();
 
       _setLoadingText('تحديث عناصر الواجهة...');
       unawaited(WidgetUpdateService.updateWidgets());
@@ -116,8 +116,6 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
       await _goToHomeSmoothly();
     }
   }
-
-
 
   void _setLoadingText(String value) {
     if (!mounted || _loadingText == value) return;
@@ -155,154 +153,152 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: Stack(
-                children: [
-                  const Positioned.fill(
+          children: [
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(0.22, -0.34),
+                    radius: 1.25,
+                    colors: [
+                      Color(0xFF16836B),
+                      Color(0xFF073B34),
+                      Color(0xFF031914),
+                    ],
+                    stops: [0.0, 0.48, 1.0],
+                  ),
+                ),
+              ),
+            ),
+            const Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _IslamicPatternPainter()),
+              ),
+            ),
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                return Positioned.fill(
+                  child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: RadialGradient(
-                          center: Alignment(0.22, -0.34),
-                          radius: 1.25,
+                          center: const Alignment(0, -0.16),
+                          radius: 0.72 + (_glowPulse.value * 0.08),
                           colors: [
-                            Color(0xFF16836B),
-                            Color(0xFF073B34),
-                            Color(0xFF031914),
+                            const Color(0xFFFFE9A8).withValues(
+                              alpha: 0.11 + (_glowPulse.value * 0.04),
+                            ),
+                            Colors.transparent,
                           ],
-                          stops: [0.0, 0.48, 1.0],
                         ),
                       ),
                     ),
                   ),
-                  const Positioned.fill(
-                    child: RepaintBoundary(
-                      child: CustomPaint(painter: _IslamicPatternPainter()),
-                    ),
-                  ),
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) {
-                      return Positioned.fill(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: const Alignment(0, -0.16),
-                                radius: 0.72 + (_glowPulse.value * 0.08),
-                                colors: [
-                                  const Color(0xFFFFE9A8).withValues(
-                                    alpha: 0.11 + (_glowPulse.value * 0.04),
-                                  ),
-                                  Colors.transparent,
-                                ],
+                );
+              },
+            ),
+            Center(
+              child: FadeTransition(
+                opacity: _fade,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) {
+                    return Transform.translate(
+                      offset: Offset(0, _contentSlide.value),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Transform.translate(
+                            offset: Offset(0, _logoFloat.value),
+                            child: ScaleTransition(
+                              scale: _logoScale,
+                              child: const _PremiumLogo(),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          const Text(
+                            'مُؤمِن',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'NotoSansArabic',
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              height: 1,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 11),
+                          Text(
+                            'صديقك الصدوق للتقرب إلى الله',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'NotoSansArabic',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withValues(alpha: 0.78),
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 34),
+                          const _SoftLoader(),
+                          const SizedBox(height: 18),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 320),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.18),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: Text(
+                              _loadingText,
+                              key: ValueKey(_loadingText),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'NotoSansArabic',
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white.withValues(alpha: 0.66),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                  Center(
-                    child: FadeTransition(
-                      opacity: _fade,
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          return Transform.translate(
-                            offset: Offset(0, _contentSlide.value),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Transform.translate(
-                                  offset: Offset(0, _logoFloat.value),
-                                  child: ScaleTransition(
-                                    scale: _logoScale,
-                                    child: const _PremiumLogo(),
-                                  ),
-                                ),
-                                const SizedBox(height: 28),
-                                const Text(
-                                  'مُؤمِن',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Cairo',
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    height: 1,
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                                const SizedBox(height: 11),
-                                Text(
-                                  'صديقك الصدوق للتقرب إلى الله',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Cairo',
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white.withValues(alpha: 0.78),
-                                    height: 1.4,
-                                  ),
-                                ),
-                                const SizedBox(height: 34),
-                                const _SoftLoader(),
-                                const SizedBox(height: 18),
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 320),
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeInCubic,
-                                  transitionBuilder: (child, animation) {
-                                    return FadeTransition(
-                                      opacity: animation,
-                                      child: SlideTransition(
-                                        position: Tween<Offset>(
-                                          begin: const Offset(0, 0.18),
-                                          end: Offset.zero,
-                                        ).animate(animation),
-                                        child: child,
-                                      ),
-                                    );
-                                  },
-                                  child: Text(
-                                    _loadingText,
-                                    key: ValueKey(_loadingText),
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: 'Cairo',
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.66,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                        ],
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: bottomPadding + 26,
-                    left: 0,
-                    right: 0,
-                    child: FadeTransition(
-                      opacity: _fade,
-                      child: Text(
-                        'اللهم اجعله علمًا نافعًا',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.52),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                    );
+                  },
+                ),
               ),
+            ),
+            Positioned(
+              bottom: bottomPadding + 26,
+              left: 0,
+              right: 0,
+              child: FadeTransition(
+                opacity: _fade,
+                child: Text(
+                  'اللهم اجعله علمًا نافعًا',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white.withValues(alpha: 0.52),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
