@@ -1326,51 +1326,6 @@ Future<_MotonLoadedContent> _loadMotonContent(_MotonBook book) async {
   return _MotonLoadedContent(sections: book.sections);
 }
 
-List<_MotonSection> _parseNumberedPoem(String text) {
-  final sections = <_MotonSection>[];
-  final currentText = <String>[];
-  var currentTitle = 'المقدمة';
-  var expectingVerseCompletion = false;
-  final numberedVerse = RegExp(r'^\d+\s*[-–]');
-
-  void saveCurrent() {
-    final joined = currentText.join('\n').trim();
-    if (joined.isEmpty) return;
-    sections.add(
-      _MotonSection(
-        title: currentTitle,
-        icon: Icons.format_quote_rounded,
-        kind: _MotonSectionKind.verse,
-        text: joined,
-      ),
-    );
-    currentText.clear();
-  }
-
-  for (final rawLine in text.split('\n')) {
-    final line = rawLine.trim();
-    if (line.isEmpty || _isMotonMetadataLine(line)) continue;
-    if (line == 'متن ألفية ابن مالك') continue;
-
-    if (numberedVerse.hasMatch(line)) {
-      currentText.add(line);
-      expectingVerseCompletion = true;
-      continue;
-    }
-
-    if (expectingVerseCompletion) {
-      currentText.add(line);
-      expectingVerseCompletion = false;
-      continue;
-    }
-
-    saveCurrent();
-    currentTitle = line;
-  }
-
-  saveCurrent();
-  return sections;
-}
 
 List<_MotonSection> _parsePoemByHeadings(String text) {
   final sections = <_MotonSection>[];

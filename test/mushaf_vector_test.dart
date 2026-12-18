@@ -136,25 +136,23 @@ void main() {
     final state = tester.state<QvpPageViewState>(find.byType(QvpPageView));
     final tapPoint = _wordCenterInWidget(tester, state, 2, 2, 1);
 
-    // Tap word -> highlight + tafsir sheet opens
+    // Tap word -> engine highlight + tafsir sheet opens
     await tester.tapAt(tapPoint);
     await tester.pump(const Duration(milliseconds: 350));
-    await _pumpUntilFound(tester, find.byType(CustomPaint));
-    final highlightWidgets = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .where((w) => w.painter.runtimeType.toString() == '_AyahHighlightPainter')
-        .toList();
-    expect(highlightWidgets, isNotEmpty);
-
     await _pumpUntilFound(tester, find.text('تفسير الميسر'));
     await tester.pump(const Duration(milliseconds: 200));
+
+    final activeHandles = state.page.highlightHandles();
+    expect(activeHandles, hasLength(1));
+    expect(state.page.highlightBoxesView(), isNotEmpty);
 
     expect(find.text('تفسير الميسر'), findsOneWidget);
     expect(find.textContaining('البقرة'), findsWidgets);
 
-    // Dismiss tafsir sheet
+    // Dismiss tafsir sheet -> highlight removed
     Navigator.of(tester.element(find.text('تفسير الميسر'))).pop();
     await tester.pumpAndSettle();
+    expect(state.page.highlightHandles(), isEmpty);
 
     // Long-press word -> tafsir sheet opens
     await tester.longPressAt(tapPoint);
@@ -163,8 +161,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('تفسير الميسر'), findsOneWidget);
+    expect(state.page.highlightHandles(), hasLength(1));
     Navigator.of(tester.element(find.text('تفسير الميسر'))).pop();
     await tester.pumpAndSettle();
+    expect(state.page.highlightHandles(), isEmpty);
 
     // Landscape + dark mode + bookmark persistence + juz boundary swipe
     await tester.binding.setSurfaceSize(const Size(915, 412));

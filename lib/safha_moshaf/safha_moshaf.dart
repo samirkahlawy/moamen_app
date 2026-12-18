@@ -22,6 +22,13 @@ const Color _mushafPaperLight = Color(0xFFFFFFFF);
 const Color _mushafPaperDark = Color(0xFF000000);
 const Color _inkColor = Color.fromARGB(255, 0, 0, 0);
 const Color _mutedOlive = Color(0xFF6B6848);
+const Map<String, Color> _mushafStyleColors = {
+  'ayahMark': Color(0xFF8B6F3E),
+  'numeral': Color(0xFF8B6F3E),
+  'headers': Color(0xFF6B5B3E),
+  'highlightBand': Color(0xFFF0E6C2),
+  'highlightBandDark': Color(0xFF3E351B),
+};
 const QvpViewLayout _mushafVectorLayout = QvpViewLayout(
   padTop: 8,
   padBottom: 12,
@@ -716,6 +723,14 @@ class _QvpMushafStore {
         page.dispose();
         throw StateError('_QvpMushafStore is disposed');
       }
+
+      page.theme(
+        QvpTheme(
+          ayahMark: _mushafStyleColors['ayahMark'],
+          numeral: _mushafStyleColors['numeral'],
+          headers: _mushafStyleColors['headers'],
+        ),
+      );
 
       _pages.remove(normalized);
       _pages[normalized] = page;
@@ -1994,9 +2009,7 @@ class _MushafPageViewState extends State<_MushafPageView> {
   final QvpViewController _viewController = QvpViewController();
   late Future<QvpPage> _qvpPageFuture;
   QvpPage? _qvpPage;
-  (int, int)? _highlightedAyahKey;
-  List<Path>? _highlightedPaths;
-  Size _lastSize = Size.zero;
+  int? _highlightHandle;
   bool _openingTafsir = false;
 
   @override
@@ -2007,6 +2020,7 @@ class _MushafPageViewState extends State<_MushafPageView> {
 
   @override
   void dispose() {
+    _clearActiveHighlight();
     _viewController.dispose();
     super.dispose();
   }
@@ -2016,10 +2030,18 @@ class _MushafPageViewState extends State<_MushafPageView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.page.number != widget.page.number ||
         oldWidget.qvpStore != widget.qvpStore) {
-      _highlightedAyahKey = null;
-      _highlightedPaths = null;
+      _clearActiveHighlight();
       _qvpPage = null;
       _loadQvpPage();
+    }
+  }
+
+  void _clearActiveHighlight() {
+    final handle = _highlightHandle;
+    _highlightHandle = null;
+    final qvpPage = _qvpPage;
+    if (handle != null && qvpPage != null && !qvpPage.isDisposed) {
+      qvpPage.removeHighlight(handle);
     }
   }
 
@@ -2048,31 +2070,6 @@ class _MushafPageViewState extends State<_MushafPageView> {
       }
     }
     return widget.resolveAyah(surah, ayah);
-  }
-
-  List<Path> _buildEngineHighlightPaths(int surah, int ayah) {
-    final qvpPage = _qvpPage;
-    if (qvpPage == null || qvpPage.isDisposed || qvpPage.currentLayout == null) {
-      return const [];
-    }
-    final wordIndices = qvpPage.targetWords('$surah:$ayah');
-    if (wordIndices.isEmpty) return const [];
-    final boxes = qvpPage.wordBandsView(wordIndices);
-    if (boxes.isEmpty) return const [];
-    final scale = _viewController.scale;
-    final ox = _viewController.offsetX;
-    final oy = _viewController.offsetY;
-    return boxes
-        .map((box) {
-          final rect = Rect.fromLTRB(
-            ox + box.x0 * scale,
-            oy + box.y0 * scale,
-            ox + box.x1 * scale,
-            oy + box.y1 * scale,
-          );
-          return Path()..addRect(rect);
-        })
-        .toList(growable: false);
   }
 
   void _onWordTap(QvpWordInfo word, QvpHit _) {
@@ -2141,11 +2138,25 @@ class _MushafPageViewState extends State<_MushafPageView> {
         return;
       }
 
-      final paths = _buildEngineHighlightPaths(surah, ayah);
-      setState(() {
-        _highlightedAyahKey = (surah, ayah);
-        _highlightedPaths = paths;
-      });
+      final target = '$surah:$ayah';
+      final bandColor = _TafsirTheme.isDark(context)
+          ? _mushafStyleColors['highlightBandDark']!
+          : _mushafStyleColors['highlightBand']!;
+      final style = QvpHighlightStyle(
+        mode: 'band',
+        band: bandColor,
+        radius: 2,
+        ms: 160,
+      );
+      final qvpPage = _qvpPage;
+      if (qvpPage != null && !qvpPage.isDisposed) {
+        final handle = _highlightHandle;
+        if (handle != null && qvpPage.highlightHandles().contains(handle)) {
+          qvpPage.moveHighlight(handle, target);
+        } else {
+          _highlightHandle = qvpPage.highlight(target, style);
+        }
+      }
       HapticFeedback.lightImpact();
 
       await Future<void>.delayed(const Duration(milliseconds: 90));
@@ -2153,25 +2164,12 @@ class _MushafPageViewState extends State<_MushafPageView> {
 
       await widget.onAyahLongPress(mushafAyah);
       if (!mounted) return;
-      setState(() {
-        _highlightedAyahKey = null;
-        _highlightedPaths = null;
-      });
+      _clearActiveHighlight();
     } finally {
       Future<void>.delayed(const Duration(milliseconds: 250), () {
         if (mounted) _openingTafsir = false;
       });
     }
-  }
-
-  void _syncHighlightAfterRelayout() {
-    final key = _highlightedAyahKey;
-    if (key == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _highlightedAyahKey != key) return;
-      final refreshed = _buildEngineHighlightPaths(key.$1, key.$2);
-      setState(() => _highlightedPaths = refreshed);
-    });
   }
 
   @override
@@ -2195,13 +2193,7 @@ class _MushafPageViewState extends State<_MushafPageView> {
                           viewportConstraints.maxWidth,
                           viewportConstraints.maxHeight,
                         );
-                        if (size != _lastSize) {
-                          _lastSize = size;
-                          widget.qvpStore.updateRenderContext(size, inkColor);
-                          _syncHighlightAfterRelayout();
-                        } else {
-                          widget.qvpStore.updateRenderContext(size, inkColor);
-                        }
+                        widget.qvpStore.updateRenderContext(size, inkColor);
 
                         return _MushafVectorPageSurface(
                           pageNumber: widget.page.number,
@@ -2219,17 +2211,6 @@ class _MushafPageViewState extends State<_MushafPageView> {
                       },
                     ),
                   ),
-                  if (_highlightedPaths != null &&
-                      _highlightedPaths!.isNotEmpty)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: CustomPaint(
-                          painter: _AyahHighlightPainter(
-                            paths: _highlightedPaths!,
-                          ),
-                        ),
-                      ),
-                    ),
                   if (widget.isBookmarked)
                     Positioned(
                       top: 0,
@@ -2347,40 +2328,6 @@ class _MushafVectorPageSurface extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-/// Painter that draws a semi-transparent amber highlight over ayah word paths.
-class _AyahHighlightPainter extends CustomPainter {
-  final List<Path> paths;
-
-  const _AyahHighlightPainter({required this.paths});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (paths.isEmpty) return;
-
-    final paint = Paint()
-      ..color = const Color(0xFFD6A326).withValues(alpha: 0.24)
-      ..style = PaintingStyle.fill;
-
-    final borderPaint = Paint()
-      ..color = const Color(0xFFD6A326).withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25;
-
-    Path unionPath = Path();
-    for (final path in paths) {
-      unionPath = Path.combine(PathOperation.union, unionPath, path);
-    }
-
-    canvas.drawPath(unionPath, paint);
-    canvas.drawPath(unionPath, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _AyahHighlightPainter oldDelegate) {
-    return oldDelegate.paths != paths;
   }
 }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-
+import 'mushaf_passage_card.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1393,6 +1393,30 @@ class _QuranCard extends StatelessWidget {
                 fontWeight: FontWeight.normal,
               ),
               children: _highlightedSpans(context, result.text, query),
+            ),
+          ),
+          MushafPassageCard(
+            page: result.page,
+            surah: result.surahNumber,
+            ayah: result.numberInSurah,
+            ink: _IslamicTheme.ink(context),
+            highlight: _IslamicTheme.highlight(context),
+            query: query,
+            scale: 1.0,
+            lineSpacing: 1.35,
+            fallback: RichText(
+              textAlign: TextAlign.justify,
+              textDirection: TextDirection.rtl,
+              text: TextSpan(
+                style: TextStyle(
+                  color: _IslamicTheme.ink(context),
+                  fontFamily: 'Uthmani',
+                  fontSize: 21,
+                  height: 2.2,
+                  fontWeight: FontWeight.normal,
+                ),
+                children: _highlightedSpans(context, result.text, query),
+              ),
             ),
           ),
           const SizedBox(height: 16),
