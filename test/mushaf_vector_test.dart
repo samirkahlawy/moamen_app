@@ -134,6 +134,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     final state = tester.state<QvpPageViewState>(find.byType(QvpPageView));
+    final dressInfo = state.page.dressInfo();
+    expect(dressInfo, isNotNull);
+    expect(dressInfo!.surahHeader, isNotNull);
+    expect(dressInfo.ayahMark, isNotNull);
+    expect(dressInfo.pageFrame, isNull);
     final tapPoint = _wordCenterInWidget(tester, state, 2, 2, 1);
 
     // Tap word -> engine highlight + tafsir sheet opens
@@ -183,6 +188,20 @@ void main() {
     await _pumpUntilFound(tester, find.byType(QvpPageView));
     await tester.pump(const Duration(milliseconds: 100));
 
+    // Top bar starts hidden on open
+    double barOpacity() => tester
+        .widget<AnimatedOpacity>(find.byType(AnimatedOpacity))
+        .opacity;
+    expect(barOpacity(), 0);
+
+    // Tap empty corner of the QvpPageView to reveal the top bar
+    // (wait past kDoubleTapTimeout so the GestureDetector resolves single tap)
+    final viewRect = tester.getRect(find.byType(QvpPageView));
+    await tester.tapAt(viewRect.topLeft + const Offset(12, 12));
+    await tester.pump(const Duration(milliseconds: 450)); // resolve tap arena
+    await tester.pump(const Duration(milliseconds: 300)); // finish slide/fade
+    expect(barOpacity(), 1);
+
     expect(find.text('جزء ١'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
     await tester.pump(const Duration(milliseconds: 200));
@@ -193,5 +212,10 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(500, 0));
     await _pumpUntilFound(tester, find.text('جزء ٢'));
     expect(find.text('جزء ٢'), findsOneWidget);
+    // Bar stays visible until its 4s auto-hide timer fires
+    expect(barOpacity(), 1);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(barOpacity(), 0);
   });
 }

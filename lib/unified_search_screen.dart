@@ -1381,20 +1381,7 @@ class _QuranCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RichText(
-            textAlign: TextAlign.justify,
-            textDirection: TextDirection.rtl,
-            text: TextSpan(
-              style: TextStyle(
-                color: _IslamicTheme.ink(context),
-                fontFamily: 'Uthmani',
-                fontSize: 21,
-                height: 2.2,
-                fontWeight: FontWeight.normal,
-              ),
-              children: _highlightedSpans(context, result.text, query),
-            ),
-          ),
+          
           MushafPassageCard(
             page: result.page,
             surah: result.surahNumber,

@@ -22,6 +22,18 @@ const Color _mushafPaperLight = Color(0xFFFFFFFF);
 const Color _mushafPaperDark = Color(0xFF000000);
 const Color _inkColor = Color.fromARGB(255, 0, 0, 0);
 const Color _mutedOlive = Color(0xFF6B6848);
+/// Ornament style from `ornaments.qvo` (surah header band + ayah medallion).
+/// Available full mushaf styles:
+/// - `'mushaf-hafs-madinah-mumtaza'` (Hafs 'an 'Asim — Madinah, mumtaza)
+/// - `'mushaf-hafs-madinah-kabir'` (Hafs 'an 'Asim — Madinah, large)
+/// - `'mushaf-hafs-adi'` (Hafs 'an 'Asim — al-'Adi)
+/// - `'mushaf-douri'` (al-Duri 'an Abi 'Amr)
+/// - `'mushaf-qalon'` (Qalun 'an Nafi')
+/// - `'mushaf-shubah'` (Shu'bah 'an 'Asim)
+/// - `'mushaf-sousi'` (al-Susi 'an Abi 'Amr)
+/// - `'mushaf-warsh'` (Warsh 'an Nafi')
+const String kMushafOrnamentStyle = 'mushaf-hafs-adi';
+
 const Map<String, Color> _mushafStyleColors = {
   'ayahMark': Color(0xFF8B6F3E),
   'numeral': Color(0xFF8B6F3E),
@@ -30,9 +42,10 @@ const Map<String, Color> _mushafStyleColors = {
   'highlightBandDark': Color(0xFF3E351B),
 };
 const QvpViewLayout _mushafVectorLayout = QvpViewLayout(
-  padTop: 8,
-  padBottom: 12,
+  padTop: 10,
+  padBottom: 14,
   padSide: 10,
+  fillHeight: true,
 );
 const Color _tafsirSurface = Color(0xFFFAFAF7);
 const Color _tafsirSurfaceAlt = Color(0xFFF1F5F0);
@@ -628,6 +641,8 @@ class _QvpMushafStore {
 
   QvpEngine? _engine;
   QvpAtlas? _atlas;
+  QvpOrnaments? _ornaments;
+  QvpOrnaments? get ornaments => _ornaments;
   Future<void>? _initFuture;
   bool _disposed = false;
   int _activePage = 1;
@@ -680,6 +695,18 @@ class _QvpMushafStore {
       } catch (_) {
         // Atlas is optional at runtime; surah/juz navigation also uses package:quran.
       }
+      try {
+        final ornamentsData = await rootBundle.load('$_assetsDir/ornaments.qvo');
+        if (_disposed) return;
+        final ornamentsBytes = ornamentsData.buffer.asUint8List(
+          ornamentsData.offsetInBytes,
+          ornamentsData.lengthInBytes,
+        );
+        _ornaments = engine.loadOrnaments(ornamentsBytes);
+      } catch (e) {
+        debugPrint('QVP ornaments.qvo load failed (stop & full rebuild after adding asset): $e');
+        // Without ornaments, pages keep their printed surah headers and ayah marks.
+      }
     }();
   }
 
@@ -722,6 +749,22 @@ class _QvpMushafStore {
       if (_disposed) {
         page.dispose();
         throw StateError('_QvpMushafStore is disposed');
+      }
+
+      final ornaments = _ornaments;
+      if (ornaments != null && !ornaments.isDisposed) {
+        try {
+          page.dress(
+            ornaments,
+            const QvpDressSpec(
+              surahHeader: kMushafOrnamentStyle,
+              ayahMark: kMushafOrnamentStyle,
+            ),
+          );
+        } catch (e) {
+          debugPrint('QVP dress($kMushafOrnamentStyle) failed on page $normalized: $e');
+          // If the style is unavailable, keep the printed page decorations.
+        }
       }
 
       page.theme(
@@ -787,6 +830,8 @@ class _QvpMushafStore {
     }
     _pages.clear();
     _inFlight.clear();
+    _ornaments?.dispose();
+    _ornaments = null;
     _atlas?.dispose();
     _atlas = null;
     _engine?.dispose();
@@ -820,6 +865,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   int _currentPage = 1;
   final Set<int> _bookmarkedPages = {};
   bool _bookmarksLoaded = false;
+  bool _chromeVisible = false;
+  Timer? _chromeHideTimer;
 
   @override
   void initState() {
@@ -836,9 +883,21 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   void dispose() {
+    _chromeHideTimer?.cancel();
     _qvpStore.dispose();
     _pageController.dispose();
     super.dispose();
+  }
+
+  /// Shows the top bar for 4 seconds, or hides it immediately if visible.
+  void _toggleChrome() {
+    _chromeHideTimer?.cancel();
+    setState(() => _chromeVisible = !_chromeVisible);
+    if (!_chromeVisible) return;
+    _chromeHideTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      setState(() => _chromeVisible = false);
+    });
   }
 
   Future<_MushafPage> _ensurePageLoaded(int pageNumber) {
@@ -1243,79 +1302,102 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   }
 
   Widget _buildBody() {
-    return Column(
+    return Stack(
       children: [
-        _MushafTopBar(
-          onBack: () => Navigator.pop(context),
-          title: _pagesByNumber[_currentPage]?.displayTitle ?? 'المصحف',
-          juz: _pagesByNumber[_currentPage]?.juz ?? 1,
-          isBookmarked: _bookmarkedPages.contains(_currentPage),
-          isBookmarksReady: _bookmarksLoaded,
-          onBookmarkToggle: () => _togglePageBookmark(_currentPage),
-          onOpenBookmarks: _bookmarksLoaded ? _openBookmarksSheet : null,
-          onTitleTap: _showSurahSelectionDialog,
-          onJuzTap: _showJuzSelectionDialog,
-        ),
-        Expanded(
-          child: PageView.builder(
-            controller: _pageController,
-            physics: const _SmoothMushafPagePhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            allowImplicitScrolling: true,
-            itemCount: _mushafPageCount,
-            onPageChanged: (index) {
-              final pageNumber = index + 1;
-              setState(() => _currentPage = pageNumber);
-              _ensurePageLoaded(pageNumber);
-              _preloadNearbyPages(pageNumber);
-            },
-            itemBuilder: (context, index) {
-              final pageNumber = index + 1;
-              final page = _pagesByNumber[pageNumber];
-              if (page != null) {
-                return _MushafPageView(
-                  page: page,
-                  qvpStore: _qvpStore,
-                  resolveAyah: (surah, ayah) =>
-                      _resolveMushafAyah(pageNumber, surah, ayah),
-                  onAyahLongPress: _onAyahLongPress,
-                  isBookmarked: _bookmarkedPages.contains(pageNumber),
-                  onBookmarkToggle: () => _togglePageBookmark(pageNumber),
-                  onPageNumberTap: _showPageSelectionDialog,
-                );
-              }
-
-              return FutureBuilder<_MushafPage>(
-                future: _ensurePageLoaded(pageNumber),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return _ErrorState(
-                      message:
-                          'تعذر تحميل صفحة ${_toArabicDigits(pageNumber)} من المصحف',
-                    );
-                  }
-
-                  final loadedPage = snapshot.data;
-                  if (loadedPage != null) {
-                    return _MushafPageView(
-                      page: loadedPage,
-                      qvpStore: _qvpStore,
-                      resolveAyah: (surah, ayah) =>
-                          _resolveMushafAyah(pageNumber, surah, ayah),
-                      onAyahLongPress: _onAyahLongPress,
-                      isBookmarked: _bookmarkedPages.contains(pageNumber),
-                      onBookmarkToggle: () => _togglePageBookmark(pageNumber),
-                      onPageNumberTap: _showPageSelectionDialog,
-                    );
-                  }
-
-                  return const Center(
-                    child: CircularProgressIndicator(color: _mutedOlive),
+        Positioned.fill(
+          child: SafeArea(
+            top: true,
+            bottom: false,
+            child: PageView.builder(
+              controller: _pageController,
+              physics: const _SmoothMushafPagePhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              allowImplicitScrolling: true,
+              itemCount: _mushafPageCount,
+              onPageChanged: (index) {
+                final pageNumber = index + 1;
+                setState(() => _currentPage = pageNumber);
+                _ensurePageLoaded(pageNumber);
+                _preloadNearbyPages(pageNumber);
+              },
+              itemBuilder: (context, index) {
+                final pageNumber = index + 1;
+                final page = _pagesByNumber[pageNumber];
+                if (page != null) {
+                  return _MushafPageView(
+                    page: page,
+                    qvpStore: _qvpStore,
+                    resolveAyah: (surah, ayah) =>
+                        _resolveMushafAyah(pageNumber, surah, ayah),
+                    onAyahLongPress: _onAyahLongPress,
+                    isBookmarked: _bookmarkedPages.contains(pageNumber),
+                    onBookmarkToggle: () => _togglePageBookmark(pageNumber),
+                    onPageNumberTap: _showPageSelectionDialog,
+                    onEmptyTap: _toggleChrome,
                   );
-                },
-              );
-            },
+                }
+
+                return FutureBuilder<_MushafPage>(
+                  future: _ensurePageLoaded(pageNumber),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return _ErrorState(
+                        message:
+                            'تعذر تحميل صفحة ${_toArabicDigits(pageNumber)} من المصحف',
+                      );
+                    }
+
+                    final loadedPage = snapshot.data;
+                    if (loadedPage != null) {
+                      return _MushafPageView(
+                        page: loadedPage,
+                        qvpStore: _qvpStore,
+                        resolveAyah: (surah, ayah) =>
+                            _resolveMushafAyah(pageNumber, surah, ayah),
+                        onAyahLongPress: _onAyahLongPress,
+                        isBookmarked: _bookmarkedPages.contains(pageNumber),
+                        onBookmarkToggle: () => _togglePageBookmark(pageNumber),
+                        onPageNumberTap: _showPageSelectionDialog,
+                        onEmptyTap: _toggleChrome,
+                      );
+                    }
+
+                    return const Center(
+                      child: CircularProgressIndicator(color: _mutedOlive),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            ignoring: !_chromeVisible,
+            child: AnimatedSlide(
+              offset: _chromeVisible ? Offset.zero : const Offset(0, -1),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: AnimatedOpacity(
+                opacity: _chromeVisible ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: _MushafTopBar(
+                  onBack: () => Navigator.pop(context),
+                  title: _pagesByNumber[_currentPage]?.displayTitle ?? 'المصحف',
+                  juz: _pagesByNumber[_currentPage]?.juz ?? 1,
+                  isBookmarked: _bookmarkedPages.contains(_currentPage),
+                  isBookmarksReady: _bookmarksLoaded,
+                  onBookmarkToggle: () => _togglePageBookmark(_currentPage),
+                  onOpenBookmarks: _bookmarksLoaded ? _openBookmarksSheet : null,
+                  onTitleTap: _showSurahSelectionDialog,
+                  onJuzTap: _showJuzSelectionDialog,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -1990,6 +2072,7 @@ class _MushafPageView extends StatefulWidget {
   final bool isBookmarked;
   final VoidCallback onBookmarkToggle;
   final VoidCallback? onPageNumberTap;
+  final VoidCallback? onEmptyTap;
 
   const _MushafPageView({
     required this.page,
@@ -1999,6 +2082,7 @@ class _MushafPageView extends StatefulWidget {
     required this.isBookmarked,
     required this.onBookmarkToggle,
     this.onPageNumberTap,
+    this.onEmptyTap,
   });
 
   @override
@@ -2084,6 +2168,11 @@ class _MushafPageViewState extends State<_MushafPageView> {
 
   void _onEmptyTap() {
     if (!mounted) return;
+    final handler = widget.onEmptyTap;
+    if (handler != null) {
+      handler();
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('اضغط مباشرة على إحدى كلمات الآية'),
@@ -2183,6 +2272,11 @@ class _MushafPageViewState extends State<_MushafPageView> {
         padding: const EdgeInsets.fromLTRB(0, 1, 0, 8),
         child: Column(
           children: [
+            _MushafRunningHeader(
+              juz: widget.page.juz,
+              surahTitle: widget.page.displayTitle,
+              onTap: widget.onEmptyTap,
+            ),
             Expanded(
               child: Stack(
                 children: [
@@ -2327,6 +2421,105 @@ class _MushafVectorPageSurface extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MushafRunningHeader extends StatelessWidget {
+  final int juz;
+  final String surahTitle;
+  final VoidCallback? onTap;
+
+  const _MushafRunningHeader({
+    required this.juz,
+    required this.surahTitle,
+    this.onTap,
+  });
+
+  static const List<String> _juzOrdinals = [
+    '',
+    'الأول',
+    'الثاني',
+    'الثالث',
+    'الرابع',
+    'الخامس',
+    'السادس',
+    'السابع',
+    'الثامن',
+    'التاسع',
+    'العاشر',
+    'الحادي عشر',
+    'الثاني عشر',
+    'الثالث عشر',
+    'الرابع عشر',
+    'الخامس عشر',
+    'السادس عشر',
+    'السابع عشر',
+    'الثامن عشر',
+    'التاسع عشر',
+    'العشرون',
+    'الحادي والعشرون',
+    'الثاني والعشرون',
+    'الثالث والعشرون',
+    'الرابع والعشرون',
+    'الخامس والعشرون',
+    'السادس والعشرون',
+    'السابع والعشرون',
+    'الثامن والعشرون',
+    'التاسع والعشرون',
+    'الثلاثون',
+  ];
+
+  String get _juzLabel {
+    if (juz >= 1 && juz < _juzOrdinals.length) {
+      return 'الجزء ${_juzOrdinals[juz]}';
+    }
+    return 'الجزء ${_toArabicDigits(juz)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = _TafsirTheme.isDark(context);
+    final textColor = isDark
+        ? const Color(0xFFB7B9B2)
+        : const Color(0xFF7D7E79);
+    final style = TextStyle(
+      color: textColor,
+      fontFamily: 'NotoSansArabic',
+      fontSize: 12.5,
+      fontWeight: FontWeight.w500,
+      height: 1.2,
+    );
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                _juzLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                surahTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.left,
+                style: style,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
