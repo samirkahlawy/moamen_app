@@ -134,33 +134,34 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val triggerAtMillis = targetTime.time + 1500L
 
             try {
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                     if (alarmManager.canScheduleExactAlarms()) {
                         alarmManager.setExactAndAllowWhileIdle(
                             AlarmManager.RTC_WAKEUP,
-                            targetTime.time,
+                            triggerAtMillis,
                             pendingIntent
                         )
                     } else {
                         alarmManager.setAndAllowWhileIdle(
                             AlarmManager.RTC_WAKEUP,
-                            targetTime.time,
+                            triggerAtMillis,
                             pendingIntent
                         )
                     }
                 } else {
                     alarmManager.setExactAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
-                        targetTime.time,
+                        triggerAtMillis,
                         pendingIntent
                     )
                 }
             } catch (e: Exception) {
                 alarmManager.set(
                     AlarmManager.RTC_WAKEUP,
-                    targetTime.time,
+                    triggerAtMillis,
                     pendingIntent
                 )
             }

@@ -17,6 +17,7 @@ import 'package:moamen_app/moton.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 import 'package:moamen_app/sebha.dart';
 import 'package:moamen_app/asmaa_allah.dart';
+import 'package:moamen_app/widget_update_service.dart';
 import 'QiblaScreen.dart';
 
 class QuranAppUI extends StatelessWidget {
@@ -38,33 +39,49 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // الألوان الأساسية
   final Color primaryGreen = const Color(0xFF1E8B6F);
   final Color cardWhite = Colors.white;
   DailyPrayerTimes? _dailyPrayerTimes;
   bool _isLoadingPrayerTimes = true;
   Timer? _prayerTimesTimer;
+  Timer? _exactTransitionTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final cachedTimes = PrayerTimesService.getCachedToday();
     if (cachedTimes != null) {
       _dailyPrayerTimes = cachedTimes;
       _isLoadingPrayerTimes = false;
+      _scheduleExactTransitionTimer(cachedTimes);
     }
     _loadPrayerTimes();
     _prayerTimesTimer = Timer.periodic(
       const Duration(seconds: 30),
-      (_) => _checkPrayerTransition(),
+      (_) => _syncPrayerTimesAndTheme(),
     );
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _prayerTimesTimer?.cancel();
+    _exactTransitionTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_dailyPrayerTimes == null) {
+        _loadPrayerTimes();
+      } else {
+        _syncPrayerTimesAndTheme();
+      }
+    }
   }
 
   Future<void> _loadPrayerTimes() async {
@@ -75,9 +92,27 @@ class _HomeScreenState extends State<HomeScreen> {
       _dailyPrayerTimes = prayerTimes;
       _isLoadingPrayerTimes = false;
     });
+    _scheduleExactTransitionTimer(prayerTimes);
   }
 
-  void _checkPrayerTransition() {
+  void _scheduleExactTransitionTimer(DailyPrayerTimes? prayerTimes) {
+    _exactTransitionTimer?.cancel();
+    if (prayerTimes == null) return;
+
+    final delay =
+        prayerTimes.nextPrayer.time.difference(DateTime.now()) +
+        const Duration(milliseconds: 250);
+    final safeDelay = delay.isNegative
+        ? const Duration(milliseconds: 250)
+        : delay;
+
+    _exactTransitionTimer = Timer(safeDelay, () {
+      if (!mounted) return;
+      _syncPrayerTimesAndTheme();
+    });
+  }
+
+  void _syncPrayerTimesAndTheme() {
     final currentPrayerTimes = _dailyPrayerTimes;
     if (!mounted || currentPrayerTimes == null) return;
 
@@ -85,10 +120,18 @@ class _HomeScreenState extends State<HomeScreen> {
       currentPrayerTimes.location,
       now: DateTime.now(),
     );
-    if (updated.nextPrayer.type != currentPrayerTimes.nextPrayer.type) {
-      setState(() {
-        _dailyPrayerTimes = updated;
-      });
+    final prayerChanged =
+        updated.nextPrayer.type != currentPrayerTimes.nextPrayer.type ||
+        updated.nextPrayer.time != currentPrayerTimes.nextPrayer.time ||
+        updated.date.day != currentPrayerTimes.date.day;
+
+    setState(() {
+      _dailyPrayerTimes = updated;
+    });
+
+    if (prayerChanged) {
+      _scheduleExactTransitionTimer(updated);
+      unawaited(WidgetUpdateService.updateWidgets());
     }
   }
 
@@ -793,6 +836,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _LivePrayerCountdownWidget(
               initialPrayerTimes: prayerTimes,
               accentColor: nextPrayerColor,
+              onPrayerTransition: _syncPrayerTimesAndTheme,
             ),
             const SizedBox(height: 12),
             Row(
@@ -1410,10 +1454,12 @@ class _TappableCardState extends State<_TappableCard>
 class _LivePrayerCountdownWidget extends StatefulWidget {
   final DailyPrayerTimes initialPrayerTimes;
   final Color accentColor;
+  final VoidCallback? onPrayerTransition;
 
   const _LivePrayerCountdownWidget({
     required this.initialPrayerTimes,
     required this.accentColor,
+    this.onPrayerTransition,
   });
 
   @override
@@ -1432,12 +1478,21 @@ class _LivePrayerCountdownWidgetState
     _current = widget.initialPrayerTimes;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      final updated = PrayerTimesService.buildForLocation(
+        _current.location,
+        now: DateTime.now(),
+      );
+      final transitioned =
+          updated.nextPrayer.type != _current.nextPrayer.type ||
+          updated.nextPrayer.time != _current.nextPrayer.time;
       setState(() {
-        _current = PrayerTimesService.buildForLocation(
-          _current.location,
-          now: DateTime.now(),
-        );
+        _current = updated;
       });
+      if (transitioned) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onPrayerTransition?.call();
+        });
+      }
     });
   }
 

@@ -76,32 +76,38 @@ class PrayerTimesService {
 
   static DailyPrayerTimes? getCachedToday({DateTime? now}) {
     final referenceTime = now ?? DateTime.now();
-    if (_cachedTodayTimes != null) {
-      final cached = _cachedTodayTimes!;
-      if (cached.date.year == referenceTime.year &&
+    final cached = _cachedTodayTimes;
+    if (cached != null) {
+      final isSameDay =
+          cached.date.year == referenceTime.year &&
           cached.date.month == referenceTime.month &&
-          cached.date.day == referenceTime.day) {
+          cached.date.day == referenceTime.day;
+      final isBeforeNextPrayer = referenceTime.isBefore(cached.nextPrayer.time);
+      final isFresh =
+          referenceTime.difference(cached.date).inSeconds.abs() < 2;
+      if (isSameDay && isBeforeNextPrayer && isFresh) {
         return cached;
       }
     }
     final location = _cachedLocation;
     if (location != null) {
       final times = buildForLocation(location, now: referenceTime);
-      _cachedTodayTimes = times;
+      if (now == null) {
+        _cachedTodayTimes = times;
+      }
       return times;
     }
     return null;
   }
 
   static Future<DailyPrayerTimes?> loadToday({DateTime? now}) async {
-    final cached = getCachedToday(now: now);
-    if (cached != null) return cached;
-
     final location = await loadStoredLocation();
     if (location == null) return null;
 
     final times = buildForLocation(location, now: now);
-    _cachedTodayTimes = times;
+    if (now == null) {
+      _cachedTodayTimes = times;
+    }
     return times;
   }
 

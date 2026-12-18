@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -61,16 +62,29 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                     val nextPalette = GlassWidgetRenderer.paletteForPrayer(nextPrayer.key)
                     accentColor = nextPalette.accentColor
 
-                    views.setTextViewText(R.id.widget_gregorian_date, calculator.getGregorianDateText())
-                    views.setTextViewText(R.id.widget_hijri_date, calculator.getHijriDateText())
-                    views.setTextViewText(
-                        R.id.widget_next_summary,
-                        "القادمة: ${nextPrayer.name} • ${nextPrayer.formattedTime}"
-                    )
-                    views.setTextColor(R.id.widget_next_summary, nextPalette.accentColor)
+                    // Hero Next-Prayer Card
+                    views.setTextViewText(R.id.hero_prayer_name, nextPrayer.name)
+                    views.setTextViewText(R.id.hero_prayer_time, nextPrayer.formattedTime)
+                    views.setTextColor(R.id.hero_prayer_time, nextPalette.accentColor)
+                    views.setInt(R.id.hero_prayer_dot, "setColorFilter", nextPalette.accentColor)
 
-                    // List of prayers with realistic sky-inspired colors
+                    val remainingMs = nextPrayer.time.time - System.currentTimeMillis()
+                    val baseTime = SystemClock.elapsedRealtime() + remainingMs
+                    views.setChronometer(
+                        R.id.widget_countdown_chronometer,
+                        baseTime,
+                        "متبقي %s",
+                        true
+                    )
+
+                    // Compact single-line Hijri & Gregorian dates
+                    views.setTextViewText(R.id.widget_hijri_date, calculator.getShortHijriDateText())
+                    views.setTextViewText(R.id.widget_gregorian_date, calculator.getShortGregorianDateText())
+
+                    // 3x2 prayer matrix with past / upcoming / active visual states
                     val prayers = calculator.getPrayerList(prayerTimes, nextPrayer.key)
+                    val pastNameColor = Color.parseColor("#8CFFFFFF")
+                    val pastTimeColor = Color.parseColor("#B3FFFFFF")
 
                     prayers.forEach { prayer ->
                         val (layoutId, nameId, timeId) = when (prayer.key) {
@@ -87,18 +101,26 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                         views.setTextViewText(nameId, prayer.name)
                         views.setTextViewText(timeId, prayer.formattedTime)
 
-                        if (prayer.isNext) {
-                            views.setInt(layoutId, "setBackgroundResource", prayerPalette.activeBgRes)
-                            views.setTextColor(nameId, Color.WHITE)
-                            views.setTextColor(timeId, Color.WHITE)
-                        } else {
-                            views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
-                            views.setTextColor(nameId, prayerPalette.nameTintColor)
-                            views.setTextColor(timeId, Color.WHITE)
+                        when {
+                            prayer.isNext -> {
+                                views.setInt(layoutId, "setBackgroundResource", prayerPalette.activeBgRes)
+                                views.setTextColor(nameId, Color.WHITE)
+                                views.setTextColor(timeId, Color.WHITE)
+                            }
+                            prayer.time.before(now) -> {
+                                views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_past_bg)
+                                views.setTextColor(nameId, pastNameColor)
+                                views.setTextColor(timeId, pastTimeColor)
+                            }
+                            else -> {
+                                views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
+                                views.setTextColor(nameId, prayerPalette.nameTintColor)
+                                views.setTextColor(timeId, Color.WHITE)
+                            }
                         }
                     }
 
-                    // Calculate next update time (either next prayer time or midnight to refresh calendar date)
+                    // Schedule next update at next prayer time or midnight (whichever comes first)
                     val midnight = Calendar.getInstance().apply {
                         add(Calendar.DAY_OF_YEAR, 1)
                         set(Calendar.HOUR_OF_DAY, 0)
@@ -116,7 +138,7 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
             }
 
-            // Render adaptive frosted-glass backdrop reflecting the home screen wallpaper
+            // Render iOS-inspired frosted & blurred backdrop
             try {
                 val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
                     context, appWidgetManager, appWidgetId, 320, 148
@@ -156,33 +178,34 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val triggerAtMillis = targetTime.time + 1500L
 
             try {
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                     if (alarmManager.canScheduleExactAlarms()) {
                         alarmManager.setExactAndAllowWhileIdle(
                             AlarmManager.RTC_WAKEUP,
-                            targetTime.time,
+                            triggerAtMillis,
                             pendingIntent
                         )
                     } else {
                         alarmManager.setAndAllowWhileIdle(
                             AlarmManager.RTC_WAKEUP,
-                            targetTime.time,
+                            triggerAtMillis,
                             pendingIntent
                         )
                     }
                 } else {
                     alarmManager.setExactAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
-                        targetTime.time,
+                        triggerAtMillis,
                         pendingIntent
                     )
                 }
             } catch (e: Exception) {
                 alarmManager.set(
                     AlarmManager.RTC_WAKEUP,
-                    targetTime.time,
+                    triggerAtMillis,
                     pendingIntent
                 )
             }

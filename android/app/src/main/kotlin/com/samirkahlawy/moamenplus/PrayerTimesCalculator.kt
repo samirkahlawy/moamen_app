@@ -153,9 +153,25 @@ class PrayerTimesCalculator(private val context: Context) {
         }
     }
 
+    fun getShortHijriDateText(): String {
+        return try {
+            val hijrahDate = HijrahDate.now()
+            val formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ar"))
+            formatter.format(hijrahDate)
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
     fun getGregorianDateText(): String {
         val date = Date()
         val format = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("ar"))
+        return format.format(date)
+    }
+
+    fun getShortGregorianDateText(): String {
+        val date = Date()
+        val format = SimpleDateFormat("EEEE، d MMMM", Locale("ar"))
         return format.format(date)
     }
 }
