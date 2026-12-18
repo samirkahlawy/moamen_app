@@ -24,6 +24,9 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
   NisabBasis _nisabBasis = NisabBasis.gold;
 
+  // إجابة سؤال الحول: null = لسه ما اتجاوبش، ومفيش حكم زكاة قبل الإجابة.
+  bool? _hawlCompleted;
+
   final TextEditingController _gold24PriceController = TextEditingController();
   final TextEditingController _silverPriceController = TextEditingController();
 
@@ -526,6 +529,136 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
     );
   }
 
+  Widget _hawlQuestionCard() {
+    final answered = _hawlCompleted;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppScreenColors.surface(context),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _primary.withOpacity(0.13)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _smallIconCircle(
+                Icons.hourglass_bottom_rounded,
+                _primary,
+                _primary.withOpacity(0.10),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'هل مرّ حول هجري كامل على هذا المال؟',
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    color: AppScreenColors.text(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'تجب إذا بلغ المال النصاب المختار ومرّ عليه حول هجري كامل.',
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontFamily: 'NotoSansArabic',
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppScreenColors.muted(context),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _hawlChip(
+                  label: 'نعم، مرّ الحول',
+                  selected: answered == true,
+                  onTap: () => setState(() => _hawlCompleted = true),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _hawlChip(
+                  label: 'لا، لم يكتمل',
+                  selected: answered == false,
+                  onTap: () => setState(() => _hawlCompleted = false),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hawlChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Ink(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? _primary.withOpacity(0.08)
+                : AppScreenColors.surfaceAlt(context),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? _primary.withOpacity(0.35)
+                  : AppScreenColors.border(context),
+              width: selected ? 1.3 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                color: selected ? _primary : AppScreenColors.muted(context),
+                size: 17,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w900,
+                    color: selected
+                        ? _primary
+                        : AppScreenColors.text(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildNisabSelector() {
     final goldValue = _goldNisabValue;
     final silverValue = _silverNisabValue;
@@ -640,6 +773,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
     return _tabScroll(
       children: [
+        _hawlQuestionCard(),
         _explanationCard(
           title: 'زكاة المال والمدخرات',
           points: [
@@ -709,6 +843,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
     return _tabScroll(
       children: [
+        _hawlQuestionCard(),
         _explanationCard(
           title: 'زكاة الذهب',
           points: [
@@ -825,6 +960,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
     return _tabScroll(
       children: [
+        _hawlQuestionCard(),
         _explanationCard(
           title: 'زكاة الفضة',
           points: [
@@ -881,6 +1017,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
     return _tabScroll(
       children: [
+        _hawlQuestionCard(),
         _explanationCard(
           title: 'زكاة عروض التجارة',
           points: [
@@ -942,6 +1079,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
 
     return _tabScroll(
       children: [
+        _hawlQuestionCard(),
         _explanationCard(
           title: 'زكاة الأسهم والاستثمارات',
           points: [
@@ -1601,10 +1739,22 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
       );
     }
 
+    // بلغ النصاب لكن لسه ما اتجاوبش على سؤال الحول: بنسأل بدل ما نحكم.
+    if (isDue && _hawlCompleted == null) {
+      return _warningCard(
+        'لسه محتاج تجاوب على سؤال الحول بالأعلى: هل مرّ حول هجري كامل على هذا المال؟ تجب الزكاة إذا بلغ المال النصاب ومرّ عليه حول هجري كامل.',
+      );
+    }
+
+    final hawlPending = isDue && _hawlCompleted == false;
+    final isActuallyDue = isDue && _hawlCompleted == true;
+
     return _simpleResultCard(
       title: title,
-      badge: isDue ? 'تجب الزكاة' : 'لا تجب',
-      badgeColor: isDue ? _primary : Colors.grey,
+      badge: hawlPending
+          ? 'لم يكتمل الحول'
+          : (isActuallyDue ? 'تجب الزكاة' : 'لا تجب'),
+      badgeColor: isActuallyDue ? _primary : Colors.grey,
       rows: [
         _ResultRowData(
           'صافي الوعاء الزكوي:',
@@ -1615,15 +1765,19 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
           '${_formatCurrency(_selectedNisabValue)} عملة محلية',
         ),
         _ResultRowData('النسبة:', '2.5%'),
-        _ResultRowData(
-          'مقدار الزكاة:',
-          '${_formatCurrency(zakatAmount)} عملة محلية',
-        ),
+        // المقدار ما بيتعرضش كمستحق غير لما الحول يكون كامل.
+        if (!hawlPending)
+          _ResultRowData(
+            'مقدار الزكاة:',
+            '${_formatCurrency(zakatAmount)} عملة محلية',
+          ),
       ],
-      highlightedValue: isDue
+      highlightedValue: isActuallyDue
           ? '${_formatCurrency(zakatAmount)} عملة محلية'
-          : '0.00',
-      note: isDue
+          : (hawlPending ? 'لسه مش واجبة' : '0.00'),
+      note: hawlPending
+          ? 'بلغ المال النصاب، بس الحول الهجري لسه ما كملش. تجب الزكاة بعد مرور حول هجري كامل على المال الزائد عن الحاجة.'
+          : isActuallyDue
           ? 'تأكد من مرور حول هجري كامل على المال الزائد عن الحاجة.'
           : 'لم يبلغ المال النصاب المختار أو لم تكتمل الشروط.',
     );
@@ -1640,29 +1794,45 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
     required double zakatCash,
     String? priceMissingMessage,
   }) {
+    // بلغ النصاب لكن لسه ما اتجاوبش على سؤال الحول: بنسأل بدل ما نحكم.
+    if (isDue && _hawlCompleted == null) {
+      return _warningCard(
+        'لسه محتاج تجاوب على سؤال الحول بالأعلى: هل مرّ حول هجري كامل على هذا المال؟ تجب الزكاة إذا بلغ المال النصاب ومرّ عليه حول هجري كامل.',
+      );
+    }
+
+    final hawlPending = isDue && _hawlCompleted == false;
+    final isActuallyDue = isDue && _hawlCompleted == true;
+
     return _simpleResultCard(
       title: title,
-      badge: isDue ? 'بلغ النصاب' : 'لم يبلغ',
-      badgeColor: isDue ? _primary : Colors.grey,
+      badge: hawlPending
+          ? 'لم يكتمل الحول'
+          : (isDue ? 'بلغ النصاب' : 'لم يبلغ'),
+      badgeColor: isActuallyDue ? _primary : Colors.grey,
       rows: [
         _ResultRowData('$weightLabel:', '${weight.toStringAsFixed(2)} $unit'),
         _ResultRowData('النصاب:', '${nisab.toStringAsFixed(0)} $unit'),
         _ResultRowData('النسبة:', '2.5%'),
-        _ResultRowData(
-          'الواجب عينًا:',
-          '${zakatWeight.toStringAsFixed(3)} $unit',
-        ),
-        if (zakatCash > 0)
+        // المقدار ما بيتعرضش كمستحق غير لما الحول يكون كامل.
+        if (!hawlPending)
+          _ResultRowData(
+            'الواجب عينًا:',
+            '${zakatWeight.toStringAsFixed(3)} $unit',
+          ),
+        if (!hawlPending && zakatCash > 0)
           _ResultRowData(
             'القيمة النقدية:',
             '${_formatCurrency(zakatCash)} عملة محلية',
           ),
       ],
-      highlightedValue: isDue
+      highlightedValue: isActuallyDue
           ? '${zakatWeight.toStringAsFixed(3)} $unit'
-          : '0.000 $unit',
+          : (hawlPending ? 'لسه مش واجبة' : '0.000 $unit'),
       note: !isDue
           ? 'الوزن المدخل أقل من النصاب.'
+          : hawlPending
+          ? 'بلغ الوزن النصاب، بس الحول الهجري لسه ما كملش. تجب الزكاة بعد مرور حول هجري كامل.'
           : priceMissingMessage ??
                 'يمكن إخراجها عينًا أو بقيمتها حسب ما تعتمده.',
     );

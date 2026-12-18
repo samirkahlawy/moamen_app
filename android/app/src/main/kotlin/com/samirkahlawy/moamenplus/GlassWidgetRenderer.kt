@@ -18,10 +18,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Renders an iOS-inspired frosted-glass backdrop bitmap with high blur/frost
- * density (~85% diffusion so raw wallpaper details do not bleed through)
- * paired with soft wallpaper-derived ambient color clouds and sky-inspired
- * accents for each prayer time.
+ * Renders a bright, milky-white glassmorphism backdrop inspired by modern
+ * frosted acrylic UI cards: soft vibrant color blooms from the wallpaper and
+ * upcoming prayer glow gently through a smooth milky-white frosted layer.
  */
 object GlassWidgetRenderer {
 
@@ -38,45 +37,44 @@ object GlassWidgetRenderer {
         val isLightWallpaper: Boolean
     )
 
-    // Cache the tiny 64x64 frosted micro-grain pattern across widget updates.
     @Volatile
     private var cachedNoiseBitmap: Bitmap? = null
 
     fun paletteForPrayer(key: String): PrayerPalette {
         return when (key) {
             "fajr" -> PrayerPalette(
-                accentColor = Color.parseColor("#93B8FF"),
-                nameTintColor = Color.parseColor("#B5CEFF"),
+                accentColor = Color.parseColor("#2563EB"),
+                nameTintColor = Color.parseColor("#1D4ED8"),
                 activeBgRes = R.drawable.widget_prayer_active_fajr
             )
             "sunrise" -> PrayerPalette(
-                accentColor = Color.parseColor("#FFAB85"),
-                nameTintColor = Color.parseColor("#FFC4A6"),
+                accentColor = Color.parseColor("#EA580C"),
+                nameTintColor = Color.parseColor("#C2410C"),
                 activeBgRes = R.drawable.widget_prayer_active_sunrise
             )
             "dhuhr" -> PrayerPalette(
-                accentColor = Color.parseColor("#6FD4FF"),
-                nameTintColor = Color.parseColor("#9EE2FF"),
+                accentColor = Color.parseColor("#0284C7"),
+                nameTintColor = Color.parseColor("#0369A1"),
                 activeBgRes = R.drawable.widget_prayer_active_dhuhr
             )
             "asr" -> PrayerPalette(
-                accentColor = Color.parseColor("#FFBA69"),
-                nameTintColor = Color.parseColor("#FFD094"),
+                accentColor = Color.parseColor("#D97706"),
+                nameTintColor = Color.parseColor("#B45309"),
                 activeBgRes = R.drawable.widget_prayer_active_asr
             )
             "maghrib" -> PrayerPalette(
-                accentColor = Color.parseColor("#FF8585"),
-                nameTintColor = Color.parseColor("#FFA8A8"),
+                accentColor = Color.parseColor("#E11D48"),
+                nameTintColor = Color.parseColor("#BE123C"),
                 activeBgRes = R.drawable.widget_prayer_active_maghrib
             )
             "isha" -> PrayerPalette(
-                accentColor = Color.parseColor("#A8B4FF"),
-                nameTintColor = Color.parseColor("#C4CCFF"),
+                accentColor = Color.parseColor("#4F46E5"),
+                nameTintColor = Color.parseColor("#4338CA"),
                 activeBgRes = R.drawable.widget_prayer_active_isha
             )
             else -> PrayerPalette(
-                accentColor = Color.parseColor("#FFE08A"),
-                nameTintColor = Color.parseColor("#FFE9A7"),
+                accentColor = Color.parseColor("#0F766E"),
+                nameTintColor = Color.parseColor("#115E59"),
                 activeBgRes = R.drawable.widget_prayer_item_active_bg
             )
         }
@@ -104,7 +102,6 @@ object GlassWidgetRenderer {
         var pxW = (widthDp * density).roundToInt().coerceAtLeast(160)
         var pxH = (heightDp * density).roundToInt().coerceAtLeast(120)
 
-        // Cap bitmap dimensions so RemoteViews Binder IPC stays lightweight & fast.
         val maxEdge = 420f
         val scale = min(1f, maxEdge / max(pxW, pxH).toFloat())
         pxW = (pxW * scale).roundToInt().coerceAtLeast(140)
@@ -124,30 +121,22 @@ object GlassWidgetRenderer {
         val canvas = Canvas(bitmap)
 
         val wallpaper = readWallpaperTheme(context)
+        val primaryPastel = vibrantPastelForGlass(wallpaper.primaryColor, prayerAccentColor)
+        val secondaryPastel = vibrantPastelForGlass(wallpaper.secondaryColor, prayerAccentColor)
+        val prayerPastel = vibrantPastelForGlass(prayerAccentColor, prayerAccentColor)
 
-        // 1. High-density frosted base (~83%–88% opacity) so the wallpaper feels
-        // softly blurred behind iOS-like dark frosted glass instead of showing
-        // sharp background details through the widget.
-        val baseTopAlpha = if (wallpaper.isLightWallpaper) 224 else 214
-        val baseBottomAlpha = if (wallpaper.isLightWallpaper) 212 else 202
-
-        val deepFrostA = blendColor(
-            Color.parseColor("#111926"),
-            darkenForGlass(wallpaper.primaryColor),
-            0.36f
-        )
-        val deepFrostB = blendColor(
-            Color.parseColor("#16212E"),
-            darkenForGlass(wallpaper.secondaryColor),
-            0.32f
-        )
+        // 1. Soft translucent milky base so the glass stays bright and airy
+        // while keeping ~14–22% ambient translucency on the home screen.
+        val baseAlpha = if (wallpaper.isLightWallpaper) 186 else 208
+        val baseTintA = blendColor(Color.parseColor("#FFFFFF"), primaryPastel, 0.14f)
+        val baseTintB = blendColor(Color.parseColor("#F5F8FC"), secondaryPastel, 0.16f)
 
         val basePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, w.toFloat(), h.toFloat(),
                 intArrayOf(
-                    withAlpha(deepFrostA, baseTopAlpha),
-                    withAlpha(deepFrostB, baseBottomAlpha)
+                    withAlpha(baseTintA, baseAlpha),
+                    withAlpha(baseTintB, (baseAlpha - 10).coerceAtLeast(170))
                 ),
                 floatArrayOf(0f, 1f),
                 Shader.TileMode.CLAMP
@@ -155,106 +144,103 @@ object GlassWidgetRenderer {
         }
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), basePaint)
 
-        // 2. Soft heavily-blurred wallpaper color blooms (mimics Gaussian-blurred
-        // background light bleeding gently through frosted glass).
-        val primaryGlow = lightenForReflection(wallpaper.primaryColor)
-        val glow1Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // 2. Dreamy blurred color blooms glowing gently inside the glass
+        // (matching vibrant blurred blobs behind milky frosted acrylic).
+        val centerBloomPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = RadialGradient(
-                w * 0.84f, h * 0.14f, max(w, h) * 0.82f,
+                w * 0.36f, h * 0.54f, max(w, h) * 0.68f,
                 intArrayOf(
-                    withAlpha(primaryGlow, if (wallpaper.isLightWallpaper) 56 else 72),
-                    withAlpha(primaryGlow, 22),
-                    Color.TRANSPARENT
-                ),
-                floatArrayOf(0f, 0.52f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), glow1Paint)
-
-        val secondaryGlow = lightenForReflection(wallpaper.secondaryColor)
-        val glow2Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(
-                w * 0.14f, h * 0.88f, max(w, h) * 0.78f,
-                intArrayOf(
-                    withAlpha(secondaryGlow, if (wallpaper.isLightWallpaper) 48 else 64),
-                    withAlpha(secondaryGlow, 18),
+                    withAlpha(prayerPastel, 118),
+                    withAlpha(prayerPastel, 54),
                     Color.TRANSPARENT
                 ),
                 floatArrayOf(0f, 0.54f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), glow2Paint)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), centerBloomPaint)
 
-        val tertiaryGlow = lightenForReflection(wallpaper.tertiaryColor)
-        val glow3Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val secondaryBloomPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = RadialGradient(
-                w * 0.52f, h * 0.52f, max(w, h) * 0.70f,
+                w * 0.78f, h * 0.30f, max(w, h) * 0.64f,
                 intArrayOf(
-                    withAlpha(tertiaryGlow, 26),
+                    withAlpha(primaryPastel, 92),
+                    withAlpha(primaryPastel, 32),
                     Color.TRANSPARENT
                 ),
-                floatArrayOf(0f, 1f),
+                floatArrayOf(0f, 0.52f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), glow3Paint)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), secondaryBloomPaint)
 
-        // 3. Upcoming-prayer sky aura (subtle warm/cool tint on the hero side)
-        val prayerGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val accentBloomPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = RadialGradient(
-                w * 0.78f, h * 0.42f, max(w, h) * 0.62f,
+                w * 0.16f, h * 0.78f, max(w, h) * 0.56f,
                 intArrayOf(
-                    withAlpha(prayerAccentColor, 48),
-                    withAlpha(prayerAccentColor, 14),
+                    withAlpha(secondaryPastel, 84),
+                    withAlpha(secondaryPastel, 24),
                     Color.TRANSPARENT
                 ),
                 floatArrayOf(0f, 0.55f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), prayerGlowPaint)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), accentBloomPaint)
 
-        // 4. Milky frosted diffusion veil ("polar/blur" haze on top of color blooms)
-        val frostVeilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, 0f, w * 0.85f, h.toFloat(),
+        // 3. Corner-weighted milky-white frost veil (bright frosted corners +
+        // softer translucent middle so color blooms glow cleanly through).
+        val topLeftFrostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(
+                w * 0.10f, h * 0.06f, max(w, h) * 0.58f,
                 intArrayOf(
-                    Color.argb(44, 240, 246, 255),
-                    Color.argb(20, 224, 236, 252),
-                    Color.argb(12, 180, 200, 225),
-                    Color.argb(28, 12, 18, 28)
+                    Color.argb(176, 255, 255, 255),
+                    Color.argb(72, 255, 255, 255),
+                    Color.TRANSPARENT
                 ),
-                floatArrayOf(0f, 0.30f, 0.68f, 1f),
+                floatArrayOf(0f, 0.48f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), frostVeilPaint)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), topLeftFrostPaint)
 
-        // 5. Soft top specular edge highlight (iOS glass light catch)
-        val topHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, 0f, 0f, h * 0.28f,
+        val bottomRightFrostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(
+                w * 0.94f, h * 0.92f, max(w, h) * 0.54f,
                 intArrayOf(
-                    Color.argb(38, 255, 255, 255),
-                    Color.argb(10, 255, 255, 255),
+                    Color.argb(190, 255, 255, 255),
+                    Color.argb(82, 255, 255, 255),
                     Color.TRANSPARENT
                 ),
                 floatArrayOf(0f, 0.45f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(0f, 0f, w.toFloat(), h * 0.28f, topHighlightPaint)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bottomRightFrostPaint)
 
-        // 6. Fine frosted micro-grain texture for realistic etched Apple glass feel
+        // 4. Overall soft milky haze so all edges look smoothly frosted
+        val milkyWashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, 0f, w.toFloat(), h.toFloat(),
+                intArrayOf(
+                    Color.argb(68, 255, 255, 255),
+                    Color.argb(34, 255, 255, 255),
+                    Color.argb(74, 255, 255, 255)
+                ),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), milkyWashPaint)
+
+        // 5. Silky micro-grain for tactile frosted-acrylic finish
         val noisePaint = Paint().apply {
             shader = BitmapShader(
                 getOrCreateNoiseBitmap(),
                 Shader.TileMode.REPEAT,
                 Shader.TileMode.REPEAT
             )
-            alpha = 24
+            alpha = 12
         }
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), noisePaint)
 
@@ -262,9 +248,9 @@ object GlassWidgetRenderer {
     }
 
     private fun readWallpaperTheme(context: Context): WallpaperThemeInfo {
-        val fallbackPrimary = Color.parseColor("#1E8B6F")
-        val fallbackSecondary = Color.parseColor("#3B6FA8")
-        val fallbackTertiary = Color.parseColor("#D4AF37")
+        val fallbackPrimary = Color.parseColor("#FF7594")
+        val fallbackSecondary = Color.parseColor("#7DD3FC")
+        val fallbackTertiary = Color.parseColor("#FDE68A")
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             try {
@@ -287,7 +273,7 @@ object GlassWidgetRenderer {
                     )
                 }
             } catch (_: Throwable) {
-                // Fall back to Material You system tokens or default glass palette.
+                // Fall back to Material You tokens or pastel fallback.
             }
         }
 
@@ -315,7 +301,7 @@ object GlassWidgetRenderer {
             primaryColor = fallbackPrimary,
             secondaryColor = fallbackSecondary,
             tertiaryColor = fallbackTertiary,
-            isLightWallpaper = false
+            isLightWallpaper = true
         )
     }
 
@@ -342,19 +328,18 @@ object GlassWidgetRenderer {
             0.114f * Color.blue(color)) / 255f
     }
 
-    private fun darkenForGlass(color: Int): Int {
+    /**
+     * Lifts dark or desaturated wallpaper colors into luminous pastels so the
+     * frosted white card always glows softly rather than turning muddy grey.
+     */
+    private fun vibrantPastelForGlass(color: Int, fallbackTint: Int): Int {
         val hsv = FloatArray(3)
         Color.colorToHSV(color, hsv)
-        hsv[1] = (hsv[1] * 0.68f).coerceIn(0.10f, 0.60f)
-        hsv[2] = hsv[2].coerceIn(0.14f, 0.30f)
-        return Color.HSVToColor(hsv)
-    }
-
-    private fun lightenForReflection(color: Int): Int {
-        val hsv = FloatArray(3)
-        Color.colorToHSV(color, hsv)
-        hsv[1] = (hsv[1] * 0.78f).coerceIn(0.18f, 0.78f)
-        hsv[2] = hsv[2].coerceIn(0.62f, 0.92f)
+        if (hsv[1] < 0.14f) {
+            return vibrantPastelForGlass(fallbackTint, fallbackTint)
+        }
+        hsv[1] = hsv[1].coerceIn(0.35f, 0.78f)
+        hsv[2] = hsv[2].coerceIn(0.82f, 0.98f)
         return Color.HSVToColor(hsv)
     }
 
@@ -367,8 +352,8 @@ object GlassWidgetRenderer {
         for (i in pixels.indices) {
             seed = (seed * 0x5DEECE66DL + 0xBL) and ((1L shl 48) - 1)
             val v = ((seed ushr 40) and 0xFFL).toInt()
-            val lum = if (v > 128) 255 else 0
-            val a = ((v and 0x3F) + 18).coerceAtMost(96)
+            val lum = if (v > 128) 255 else 220
+            val a = ((v and 0x2F) + 12).coerceAtMost(72)
             pixels[i] = Color.argb(a, lum, lum, lum)
         }
         noise.setPixels(pixels, 0, size, 0, 0, size, size)

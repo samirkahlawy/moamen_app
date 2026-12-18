@@ -3200,10 +3200,17 @@ class _IslamicAvatar extends StatelessWidget {
                 reciter.photoUrl!,
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.high,
+                // فك الصورة بمقاس الصورة المصغّرة بدل مقاسها الأصلي.
+                cacheWidth: _cacheWidth(context),
                 errorBuilder: (_, __, ___) => _initials(),
               ),
       ),
     );
+  }
+
+  int? _cacheWidth(BuildContext context) {
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return pixels > 0 ? pixels : null;
   }
 
   Widget _initials() => Center(

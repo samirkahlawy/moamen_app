@@ -8,11 +8,25 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keystoreProperties = Properties()
+// توقيع الإصدار بيتقرا من android/key.properties، والملف ده مستثنى في android/.gitignore.
+// مفيش أي بيانات توقيع مكتوبة هنا. لو الملف مش موجود أو ناقصه مفتاح،
+// بناء الـ release بيفشل برسالة واضحة بدل ما يطلع APK متوقّع بمفتاح غلط.
+// بناء الـ debug مش بيتأثر، لأنه مش بيمر على الـ signing config ده.
 val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+val keystoreProperties = Properties()
+val hasKeystoreProperties = keystorePropertiesFile.exists()
+if (hasKeystoreProperties) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
+
+val requiredSigningProperties =
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val missingSigningProperties = if (hasKeystoreProperties) {
+    requiredSigningProperties.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+} else {
+    requiredSigningProperties
+}
+val releaseSigningConfigured = missingSigningProperties.isEmpty()
 
 android {
     namespace = "com.samirkahlawy.moamenpro"
@@ -38,19 +52,30 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias") ?: "upload"
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: "MoamenAppKey2026"
-            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) } ?: file("upload-keystore.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: "MoamenAppKey2026"
+        if (releaseSigningConfigured) {
+            val releaseStoreFile = keystoreProperties.getProperty("storeFile")!!
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")!!
+                keyPassword = keystoreProperties.getProperty("keyPassword")!!
+                storePassword = keystoreProperties.getProperty("storePassword")!!
+                // مسار نسبي بيبقى من android/app/ ، والمسار المطلق بيشتغل زي ما هو.
+                storeFile = file(releaseStoreFile)
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            // R8 + تقليص الموارد: بيشيل الكود والملفات غير المستخدمة من نسخة الإصدار.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 
@@ -64,6 +89,30 @@ android {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("com.batoulapps.adhan:adhan:1.2.1")
+}
+
+// الفشل ده بيتفعّل بس لو فيه task بتاع release في خطة البناء،
+// فـ flutter run / flutter build apk --debug مش بيتأثر خالص.
+if (!releaseSigningConfigured) {
+    val appProjectPath = project.path
+    gradle.taskGraph.whenReady {
+        val releaseTask = allTasks.firstOrNull { task ->
+            task.path.startsWith("$appProjectPath:") && task.name.endsWith("Release")
+        }
+        if (releaseTask != null) {
+            val reason = if (!hasKeystoreProperties) {
+                "ملف android/key.properties مش موجود"
+            } else {
+                "android/key.properties ناقصه: ${missingSigningProperties.joinToString(", ")}"
+            }
+            throw GradleException(
+                "$reason. التوقيع مطلوب لبناء ${releaseTask.path}، " +
+                    "ومفيش أي مفتاح بديل مضمّن في المشروع. " +
+                    "اعمل الملف بالمفاتيح storeFile و storePassword و keyAlias و keyPassword، " +
+                    "أو ابني نسخة debug للاختبار.",
+            )
+        }
+    }
 }
 
 flutter {

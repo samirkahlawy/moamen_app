@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -1707,6 +1708,12 @@ class _EmptySearch extends StatelessWidget {
   }
 }
 
+// بيتنفذ في isolate تاني عن طريق compute، عشان فك ملف كبير
+// ما يجمّدش الواجهة.
+Map<String, dynamic> _decodeBidayaJson(String raw) {
+  return jsonDecode(raw) as Map<String, dynamic>;
+}
+
 class _BidayaBook {
   final String title;
   final String author;
@@ -1724,11 +1731,19 @@ class _BidayaBook {
   int get chapterCount =>
       volumes.fold(0, (sum, volume) => sum + volume.chapters.length);
 
-  static Future<_BidayaBook> load() async {
+  // الملف ثابت، فبنفكّه مرة واحدة وبنعيد استخدامه في كل فتح للشاشة.
+  static Future<_BidayaBook>? _cached;
+
+  static Future<_BidayaBook> load() {
+    return _cached ??= _loadOnce();
+  }
+
+  static Future<_BidayaBook> _loadOnce() async {
     final raw = await rootBundle.loadString(
       'assets/data/al_bidaya_wa_nihaya_selected.json',
     );
-    final map = jsonDecode(raw) as Map<String, dynamic>;
+    // فك الـ JSON في isolate تاني بدل ما يجمّد الواجهة.
+    final map = await compute(_decodeBidayaJson, raw);
     final volumesJson = (map['volumes'] as List<dynamic>? ?? []);
     final volumes = <_BidayaVolume>[];
 

@@ -1472,28 +1472,54 @@ class _LivePrayerCountdownWidgetState
   Timer? _timer;
   late DailyPrayerTimes _current;
 
+  // القيمتين دول بس اللي بيتغيروا كل ثانية، فبيتبني اللي بيعرضهم بس.
+  final ValueNotifier<Duration> _remaining = ValueNotifier<Duration>(
+    Duration.zero,
+  );
+  final ValueNotifier<double> _progress = ValueNotifier<double>(0);
+
+  bool _isVisibleTab = true;
+
   @override
   void initState() {
     super.initState();
-    _current = widget.initialPrayerTimes;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      final updated = PrayerTimesService.buildForLocation(
-        _current.location,
-        now: DateTime.now(),
-      );
-      final transitioned =
-          updated.nextPrayer.type != _current.nextPrayer.type ||
-          updated.nextPrayer.time != _current.nextPrayer.time;
-      setState(() {
-        _current = updated;
+    _applyTimes(widget.initialPrayerTimes);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // التاب المخفي مش معروض، فمفيش داعي نحدّث عدّاده كل ثانية.
+    _isVisibleTab = TickerMode.of(context);
+  }
+
+  void _applyTimes(DailyPrayerTimes times) {
+    _current = times;
+    _remaining.value = times.remainingToNext;
+    _progress.value = times.progressToNext;
+  }
+
+  void _tick() {
+    if (!mounted || !_isVisibleTab) return;
+
+    // تحديث رخيص: من غير إعادة حساب مواقيت الصلاة، ومن غير بناء الشجرة كلها.
+    final updated = PrayerTimesService.refresh(_current);
+    final transitioned =
+        updated.nextPrayer.type != _current.nextPrayer.type ||
+        updated.nextPrayer.time != _current.nextPrayer.time;
+
+    if (transitioned) {
+      setState(() => _applyTimes(updated));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onPrayerTransition?.call();
       });
-      if (transitioned) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) widget.onPrayerTransition?.call();
-        });
-      }
-    });
+      return;
+    }
+
+    _current = updated;
+    _remaining.value = updated.remainingToNext;
+    _progress.value = updated.progressToNext;
   }
 
   @override
@@ -1501,12 +1527,18 @@ class _LivePrayerCountdownWidgetState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialPrayerTimes != widget.initialPrayerTimes) {
       _current = widget.initialPrayerTimes;
+      // تأجيل تحديث القيم لبعد الفريم: مينفعش نبعت تغيير وقت البناء.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyTimes(widget.initialPrayerTimes);
+      });
     }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _remaining.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
@@ -1536,13 +1568,18 @@ class _LivePrayerCountdownWidgetState
                   width: 0.9,
                 ),
               ),
-              child: Text(
-                'الموعد التالي بعد ${PrayerTimesService.formatDurationClock(_current.remainingToNext)}',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.94),
-                  fontSize: 13.4,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: ValueListenableBuilder<Duration>(
+                valueListenable: _remaining,
+                builder: (context, remaining, _) {
+                  return Text(
+                    'الموعد التالي بعد ${PrayerTimesService.formatDurationClock(remaining)}',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.94),
+                      fontSize: 13.4,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -1550,13 +1587,18 @@ class _LivePrayerCountdownWidgetState
         const SizedBox(height: 10),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
-          child: LinearProgressIndicator(
-            minHeight: 5,
-            value: _current.progressToNext,
-            backgroundColor: Colors.white.withValues(alpha: 0.14),
-            valueColor: AlwaysStoppedAnimation<Color>(
-              widget.accentColor.withValues(alpha: 0.95),
-            ),
+          child: ValueListenableBuilder<double>(
+            valueListenable: _progress,
+            builder: (context, progress, _) {
+              return LinearProgressIndicator(
+                minHeight: 5,
+                value: progress,
+                backgroundColor: Colors.white.withValues(alpha: 0.14),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  widget.accentColor.withValues(alpha: 0.95),
+                ),
+              );
+            },
           ),
         ),
       ],

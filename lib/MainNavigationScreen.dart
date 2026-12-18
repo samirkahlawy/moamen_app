@@ -28,9 +28,15 @@ class _NavItem {
   const _NavItem({required this.label, required this.asset});
 }
 
-class MainNavigationScreen extends ConsumerWidget {
+class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
+  @override
+  ConsumerState<MainNavigationScreen> createState() =>
+      _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   static const _items = [
     _NavItem(label: 'الرئيسية', asset: 'assets/icons/home_8138301.png'),
     _NavItem(label: 'القراء', asset: 'assets/icons_2/image.png'),
@@ -41,10 +47,15 @@ class MainNavigationScreen extends ConsumerWidget {
     _NavItem(label: 'المزيد', asset: 'assets/icons/application_5997060.png'),
   ];
 
+  // التاب بيتبني أول مرة يتزار، وبعد كده بيفضل عايش بحالته.
+  final Set<int> _visitedTabs = <int>{0};
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final currentIndex = ref.watch(bottomNavProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    _visitedTabs.add(currentIndex);
 
     final screens = [
       const QuranAppUI(),
@@ -59,7 +70,20 @@ class MainNavigationScreen extends ConsumerWidget {
       // يسمح بظهور محتوى الصفحة خلف شريط التنقل.
       extendBody: true,
 
-      body: screens[currentIndex],
+      // IndexedStack بيحفظ حالة كل تاب بدل ما يتبني من الأول كل مرة.
+      // والبناء المتأخر (أول زيارة بس) بيمنع بناء الشاشات الأربعة وقت الفتح.
+      body: IndexedStack(
+        index: currentIndex,
+        children: [
+          for (var i = 0; i < screens.length; i++)
+            TickerMode(
+              enabled: i == currentIndex,
+              child: _visitedTabs.contains(i)
+                  ? screens[i]
+                  : const SizedBox.shrink(),
+            ),
+        ],
+      ),
 
       bottomNavigationBar: _GlassBottomBar(
         currentIndex: currentIndex,

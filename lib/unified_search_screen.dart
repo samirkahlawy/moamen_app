@@ -137,12 +137,12 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
   }
 
   Future<List<_QuranSearchEntry>> _loadQuranIndex() async {
-    final files = <String>[];
-    for (var i = 0; i < 114; i++) {
-      files.add(
-        await rootBundle.loadString('assets/data/Quran/s${i + 1}.json'),
-      );
-    }
+    // الـ 114 ملف بيتقروا مع بعض بدل واحد ورا التاني؛
+    // Future.wait بيحافظ على نفس الترتيب، فالفهرس الناتج هو هو.
+    final files = await Future.wait<String>([
+      for (var i = 0; i < 114; i++)
+        rootBundle.loadString('assets/data/Quran/s${i + 1}.json'),
+    ]);
     return compute(_buildQuranIndexIsolate, files);
   }
 

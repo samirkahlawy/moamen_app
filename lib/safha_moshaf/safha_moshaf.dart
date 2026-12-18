@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -10,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:moamen_app/app_theme.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:qvp_flutter/qvp_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran/quran.dart' as quran;
 
@@ -20,30 +22,11 @@ const Color _mushafPaperLight = Color(0xFFFFFFFF);
 const Color _mushafPaperDark = Color(0xFF000000);
 const Color _inkColor = Color.fromARGB(255, 0, 0, 0);
 const Color _mutedOlive = Color(0xFF6B6848);
-
-/// Inverts black-on-white mushaf pages → white text on black (dark mode).
-const ColorFilter _mushafInvertFilter = ColorFilter.matrix(<double>[
-  -1,
-  0,
-  0,
-  0,
-  255,
-  0,
-  -1,
-  0,
-  0,
-  255,
-  0,
-  0,
-  -1,
-  0,
-  255,
-  0,
-  0,
-  0,
-  1,
-  0,
-]);
+const QvpViewLayout _mushafVectorLayout = QvpViewLayout(
+  padTop: 8,
+  padBottom: 12,
+  padSide: 10,
+);
 const Color _tafsirSurface = Color(0xFFFAFAF7);
 const Color _tafsirSurfaceAlt = Color(0xFFF1F5F0);
 const Color _tafsirTeal = Color(0xFF0E6F61);
@@ -620,301 +603,192 @@ class _RemoteTafsir {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// POLYGON HIT-DETECTION — tap directly on an Ayah in the Mushaf image
+// QVP VECTOR ENGINE — lazy page loading, LRU caching, and neighbour pre-render
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/// Polygon data for a single Ayah on a page.
-class _AyahPolygon {
-  final int surah;
-  final int ayah;
+/// Manages the native [QvpEngine], optional [QvpAtlas], and a bounded LRU cache
+/// of loaded [QvpPage] instances for the Mushaf reader.
+class _QvpMushafStore {
+  _QvpMushafStore({QvpEngine Function()? engineFactory})
+    : _engineFactory = engineFactory;
 
-  /// Each polygon is a list of points forming a closed shape.
-  /// An Ayah may span multiple lines → multiple polygons.
-  final List<Path> paths;
-  final List<Path> exactWordPaths;
-  final List<Rect> rawWordRects;
+  static const String _assetsDir = 'assets/qvp/pages';
+  static const int _maxCachedPages = 8;
 
-  const _AyahPolygon({
-    required this.surah,
-    required this.ayah,
-    required this.paths,
-    this.exactWordPaths = const [],
-    this.rawWordRects = const [],
-  });
-}
+  final QvpEngine Function()? _engineFactory;
+  final LinkedHashMap<int, QvpPage> _pages = LinkedHashMap();
+  final Map<int, Future<QvpPage>> _inFlight = {};
 
-/// All polygon data for one Mushaf page.
-class _PagePolygons {
-  final int page;
-  final int originalWidth;
-  final int originalHeight;
-  final List<_AyahPolygon> ayahs;
+  QvpEngine? _engine;
+  QvpAtlas? _atlas;
+  Future<void>? _initFuture;
+  bool _disposed = false;
+  int _activePage = 1;
 
-  const _PagePolygons({
-    required this.page,
-    required this.originalWidth,
-    required this.originalHeight,
-    required this.ayahs,
-  });
-}
+  Size _lastViewportSize = Size.zero;
+  Color? _lastInkColor;
 
-Path _pathFromRect(Rect rect) => Path()..addRect(rect);
+  /// Records the active page so LRU eviction never drops it or its immediate neighbours.
+  void setActivePage(int pageNumber) {
+    _activePage = pageNumber.clamp(1, _mushafPageCount);
+  }
 
-// Cache of loaded polygon data (page number → data).
-final Map<int, _PagePolygons> _polygonCache = {};
-final Map<int, Future<_PagePolygons?>> _polygonFutures = {};
+  /// Records viewport metrics so preloaded neighbours can pre-record their ink picture.
+  void updateRenderContext(Size viewportSize, Color inkColor) {
+    _lastViewportSize = viewportSize;
+    _lastInkColor = inkColor;
+  }
 
-/// Load polygon data for a given page. Returns null if the file is missing.
-Future<_PagePolygons?> _loadPagePolygons(int pageNumber) {
-  final cached = _polygonCache[pageNumber];
-  if (cached != null) return Future.value(cached);
+  /// Returns a cached [QvpPage] synchronously if already loaded and not disposed.
+  QvpPage? getCached(int pageNumber) {
+    final normalized = pageNumber.clamp(1, _mushafPageCount);
+    final page = _pages.remove(normalized);
+    if (page == null) return null;
+    if (page.isDisposed) return null;
+    _pages[normalized] = page;
+    return page;
+  }
 
-  final running = _polygonFutures[pageNumber];
-  if (running != null) return running;
+  Future<void> _ensureInitialized() {
+    if (_disposed) {
+      return Future.error(StateError('_QvpMushafStore is disposed'));
+    }
+    return _initFuture ??= () async {
+      final engine = _engineFactory != null
+          ? _engineFactory()
+          : QvpEngine.open();
+      if (_disposed) {
+        engine.dispose();
+        throw StateError('_QvpMushafStore was disposed during init');
+      }
+      _engine = engine;
+      try {
+        final atlasData = await rootBundle.load('$_assetsDir/atlas.qva');
+        if (_disposed) return;
+        final atlasBytes = atlasData.buffer.asUint8List(
+          atlasData.offsetInBytes,
+          atlasData.lengthInBytes,
+        );
+        _atlas = engine.loadAtlas(atlasBytes);
+      } catch (_) {
+        // Atlas is optional at runtime; surah/juz navigation also uses package:quran.
+      }
+    }();
+  }
 
-  final future = () async {
+  /// Lazily loads and caches a [QvpPage] with its `.words.json` word forms.
+  Future<QvpPage> loadPage(int pageNumber) {
+    final normalized = pageNumber.clamp(1, _mushafPageCount);
+    final cached = getCached(normalized);
+    if (cached != null) return Future.value(cached);
+
+    final running = _inFlight[normalized];
+    if (running != null) return running;
+
+    final future = () async {
+      await _ensureInitialized();
+      if (_disposed) {
+        throw StateError('_QvpMushafStore is disposed');
+      }
+      final engine = _engine!;
+      final padded = normalized.toString().padLeft(3, '0');
+      final qvpData = await rootBundle.load('$_assetsDir/$padded.qvp');
+      final qvpBytes = qvpData.buffer.asUint8List(
+        qvpData.offsetInBytes,
+        qvpData.lengthInBytes,
+      );
+      if (_disposed) {
+        throw StateError('_QvpMushafStore is disposed');
+      }
+      final page = engine.loadPage(qvpBytes);
+      try {
+        final wordsJson = await rootBundle.loadString(
+          '$_assetsDir/$padded.words.json',
+        );
+        if (!_disposed && !page.isDisposed) {
+          page.attachWords(wordsJson);
+        }
+      } catch (_) {
+        // Words sidecar enhances search/forms; page geometry & hit-testing work without it.
+      }
+
+      if (_disposed) {
+        page.dispose();
+        throw StateError('_QvpMushafStore is disposed');
+      }
+
+      _pages.remove(normalized);
+      _pages[normalized] = page;
+      _evictIfNeeded();
+      return page;
+    }();
+
+    _inFlight[normalized] = future;
+    future.whenComplete(() => _inFlight.remove(normalized));
+    return future;
+  }
+
+  /// Preloads a neighbour page and pre-records its ink picture when layout size is known.
+  Future<void> preloadPage(int pageNumber) async {
+    if (_disposed) return;
+    final normalized = pageNumber.clamp(1, _mushafPageCount);
+    if ((normalized - _activePage).abs() > 1) return;
     try {
-      final paddedPage = pageNumber.toString().padLeft(3, '0');
-      final assetPath = 'assets/data/coords/page-$paddedPage.json';
-      final jsonString = await rootBundle.loadString(assetPath);
-      final decoded = json.decode(jsonString);
-
-      if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Coordinate file root must be an object');
-      }
-
-      final jsonPage = _readInt(decoded['page']);
-      if (jsonPage != pageNumber) {
-        throw FormatException(
-          'Coordinate page mismatch: requested=$pageNumber, json=$jsonPage',
-        );
-      }
-
-      final imageWidth = _readInt(decoded['imageWidth']);
-      final imageHeight = _readInt(decoded['imageHeight']);
-      if (imageWidth <= 0 || imageHeight <= 0) {
-        throw FormatException(
-          'Missing or invalid imageWidth/imageHeight for page $pageNumber',
-        );
-      }
-
-      final coordinateSpace = decoded['coordinateSpace']?.toString();
-      if (coordinateSpace != null && coordinateSpace != 'image-pixels') {
-        throw FormatException(
-          'Unsupported coordinateSpace for page $pageNumber: $coordinateSpace',
-        );
-      }
-
-      final rawCoords = decoded['coords'];
-      if (rawCoords is! Map<String, dynamic> || rawCoords.isEmpty) {
-        throw FormatException('No coordinates found for page $pageNumber');
-      }
-
-      final groupedRects = <String, List<Rect>>{};
-
-      rawCoords.forEach((coordinateKey, rawValue) {
-        if (rawValue is! Map<String, dynamic>) return;
-
-        final keyParts = coordinateKey.split(':');
-        if (keyParts.length < 3) return;
-
-        final surah = int.tryParse(keyParts[0]);
-        final ayah = int.tryParse(keyParts[1]);
-        final regionIndex = int.tryParse(keyParts[2]);
-        if (surah == null ||
-            ayah == null ||
-            regionIndex == null ||
-            surah < 1 ||
-            surah > 114 ||
-            ayah < 1 ||
-            regionIndex < 1) {
-          return;
+      final page = await loadPage(normalized);
+      if (_disposed || page.isDisposed) return;
+      final size = _lastViewportSize;
+      final ink = _lastInkColor;
+      if (size != Size.zero && ink != null) {
+        if (page.currentLayout == null) {
+          page.layout(_mushafVectorLayout.toSpec(size.width, size.height));
         }
-
-        final rawHitBox = rawValue['h'];
-        if (rawHitBox is! Map<String, dynamic>) return;
-
-        final x = (rawHitBox['x'] as num?)?.toDouble();
-        final y = (rawHitBox['y'] as num?)?.toDouble();
-        final width = (rawHitBox['w'] as num?)?.toDouble();
-        final height = (rawHitBox['h'] as num?)?.toDouble();
-
-        if (x == null ||
-            y == null ||
-            width == null ||
-            height == null ||
-            !x.isFinite ||
-            !y.isFinite ||
-            !width.isFinite ||
-            !height.isFinite ||
-            width <= 0 ||
-            height <= 0) {
-          return;
-        }
-
-        final left = x.clamp(0.0, imageWidth.toDouble()).toDouble();
-        final top = y.clamp(0.0, imageHeight.toDouble()).toDouble();
-        final right = (x + width).clamp(0.0, imageWidth.toDouble()).toDouble();
-        final bottom = (y + height)
-            .clamp(0.0, imageHeight.toDouble())
-            .toDouble();
-
-        if (right <= left || bottom <= top) return;
-
-        groupedRects
-            .putIfAbsent('$surah:$ayah', () => <Rect>[])
-            .add(Rect.fromLTRB(left, top, right, bottom));
-      });
-
-      if (groupedRects.isEmpty) {
-        throw FormatException('No valid hit regions for page $pageNumber');
-      }
-
-      final ayahPolygons = <_AyahPolygon>[];
-      groupedRects.forEach((verseKey, rects) {
-        final parts = verseKey.split(':');
-        final surah = int.parse(parts[0]);
-        final ayah = int.parse(parts[1]);
-        final immutableRects = List<Rect>.unmodifiable(rects);
-        final exactPaths = immutableRects
-            .map(_pathFromRect)
-            .toList(growable: false);
-
-        ayahPolygons.add(
-          _AyahPolygon(
-            surah: surah,
-            ayah: ayah,
-            paths: exactPaths,
-            exactWordPaths: exactPaths,
-            rawWordRects: immutableRects,
-          ),
+        QvpPageView.prepare(
+          page,
+          inkColor: ink,
+          surahFrames: _mushafVectorLayout.surahFrames,
         );
-      });
-
-      ayahPolygons.sort((a, b) {
-        final bySurah = a.surah.compareTo(b.surah);
-        return bySurah != 0 ? bySurah : a.ayah.compareTo(b.ayah);
-      });
-
-      final result = _PagePolygons(
-        page: pageNumber,
-        originalWidth: imageWidth,
-        originalHeight: imageHeight,
-        ayahs: List<_AyahPolygon>.unmodifiable(ayahPolygons),
-      );
-
-      _polygonCache[pageNumber] = result;
-      debugPrint(
-        'Loaded image-pixel coordinates: page=$pageNumber, '
-        'size=${imageWidth}x$imageHeight, ayahs=${ayahPolygons.length}',
-      );
-      return result;
-    } catch (error, stackTrace) {
-      debugPrint('Failed to load coordinates for page $pageNumber: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      return null;
-    } finally {
-      _polygonFutures.remove(pageNumber);
+      }
+    } catch (_) {
+      // Ignore preload failures; active page builder surfaces load errors directly.
     }
-  }();
-
-  _polygonFutures[pageNumber] = future;
-  return future;
-}
-
-/// Find which Ayah polygon contains or is closest to the given [tapPoint].
-/// [tapPoint] is in the widget's local coordinate space.
-/// [widgetSize] is the actual rendered size of the image widget.
-/// Returns the matching (_AyahPolygon) or null.
-_AyahPolygon? _findTappedAyah(
-  Offset tapPoint,
-  Size widgetSize,
-  _PagePolygons polygonData,
-) {
-  if (widgetSize.width <= 0 ||
-      widgetSize.height <= 0 ||
-      polygonData.originalWidth <= 0 ||
-      polygonData.originalHeight <= 0) {
-    return null;
   }
 
-  final imageAspect = polygonData.originalWidth / polygonData.originalHeight;
-  final widgetAspect = widgetSize.width / widgetSize.height;
-
-  late final double scale;
-  double offsetX = 0;
-  double offsetY = 0;
-
-  if (widgetAspect > imageAspect) {
-    scale = widgetSize.height / polygonData.originalHeight;
-    offsetX = (widgetSize.width - polygonData.originalWidth * scale) / 2;
-  } else {
-    scale = widgetSize.width / polygonData.originalWidth;
-    offsetY = (widgetSize.height - polygonData.originalHeight * scale) / 2;
-  }
-
-  if (!scale.isFinite || scale <= 0) return null;
-
-  final imagePoint = Offset(
-    (tapPoint.dx - offsetX) / scale,
-    (tapPoint.dy - offsetY) / scale,
-  );
-
-  final imageBounds = Rect.fromLTWH(
-    0,
-    0,
-    polygonData.originalWidth.toDouble(),
-    polygonData.originalHeight.toDouble(),
-  );
-  if (!imageBounds.contains(imagePoint)) return null;
-
-  _AyahPolygon? match;
-  for (final ayah in polygonData.ayahs) {
-    final hit = ayah.rawWordRects.any((rect) => rect.contains(imagePoint));
-    if (!hit) continue;
-
-    if (match != null &&
-        (match.surah != ayah.surah || match.ayah != ayah.ayah)) {
-      return null;
+  void _evictIfNeeded() {
+    if (_pages.length <= _maxCachedPages) return;
+    final keys = _pages.keys.toList(growable: false);
+    for (final key in keys) {
+      if (_pages.length <= _maxCachedPages) break;
+      if ((key - _activePage).abs() <= 1) continue;
+      final evicted = _pages.remove(key);
+      evicted?.dispose();
     }
-    match = ayah;
   }
 
-  return match;
-}
-
-/// Build scaled Path objects for highlighting a tapped ayah on screen.
-List<Path> _buildScaledPaths(
-  _AyahPolygon ayah,
-  Size widgetSize,
-  _PagePolygons polygonData,
-) {
-  final imgAspect = polygonData.originalWidth / polygonData.originalHeight;
-  final widgetAspect = widgetSize.width / widgetSize.height;
-
-  double scale;
-  double offsetX = 0;
-  double offsetY = 0;
-
-  if (widgetAspect > imgAspect) {
-    scale = widgetSize.height / polygonData.originalHeight;
-    offsetX = (widgetSize.width - polygonData.originalWidth * scale) / 2;
-  } else {
-    scale = widgetSize.width / polygonData.originalWidth;
-    offsetY = (widgetSize.height - polygonData.originalHeight * scale) / 2;
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    for (final page in _pages.values) {
+      page.dispose();
+    }
+    _pages.clear();
+    _inFlight.clear();
+    _atlas?.dispose();
+    _atlas = null;
+    _engine?.dispose();
+    _engine = null;
   }
-
-  final matrix = Matrix4.identity()
-    ..translate(offsetX, offsetY)
-    ..scale(scale, scale);
-
-  return ayah.paths.map((p) => p.transform(matrix.storage)).toList();
 }
 
 class MushafReaderScreen extends StatefulWidget {
   final int initialPage;
+  @visibleForTesting
+  final QvpEngine Function()? qvpEngineFactory;
 
-  const MushafReaderScreen({super.key, required this.initialPage});
+  const MushafReaderScreen({
+    super.key,
+    required this.initialPage,
+    @visibleForTesting this.qvpEngineFactory,
+  });
 
   @override
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
@@ -922,6 +796,7 @@ class MushafReaderScreen extends StatefulWidget {
 
 class _MushafReaderScreenState extends State<MushafReaderScreen> {
   late final PageController _pageController;
+  late final _QvpMushafStore _qvpStore;
   final Map<int, _MushafPage> _pagesByNumber = {};
   final Map<int, Future<_MushafPage>> _pageFuturesByNumber = {};
   final Map<int, _MushafSurah> _surahsByNumber = {};
@@ -936,13 +811,17 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     super.initState();
     _currentPage = widget.initialPage.clamp(1, _mushafPageCount);
     _pageController = PageController(initialPage: _currentPage - 1);
+    _qvpStore = _QvpMushafStore(engineFactory: widget.qvpEngineFactory)
+      ..setActivePage(_currentPage);
     _loadBookmarkedPages();
     _ensurePageLoaded(_currentPage);
+    unawaited(_qvpStore.loadPage(_currentPage));
     _preloadNearbyPages(_currentPage);
   }
 
   @override
   void dispose() {
+    _qvpStore.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -1049,12 +928,41 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   }
 
   void _preloadNearbyPages(int pageNumber) {
-    for (final offset in [-2, -1, 1, 2]) {
+    _qvpStore.setActivePage(pageNumber);
+    for (final offset in const [-1, 1]) {
       final neighbor = pageNumber + offset;
       if (neighbor >= 1 && neighbor <= _mushafPageCount) {
         _ensurePageLoaded(neighbor);
+        unawaited(_qvpStore.preloadPage(neighbor));
       }
     }
+  }
+
+  Future<_MushafAyah?> _resolveMushafAyah(
+    int pageNumber,
+    int surahNumber,
+    int numberInSurah,
+  ) async {
+    final page = _pagesByNumber[pageNumber];
+    if (page != null) {
+      for (final section in page.sections) {
+        for (final ayah in section.ayahs) {
+          if (ayah.surahNumber == surahNumber &&
+              ayah.numberInSurah == numberInSurah) {
+            return ayah;
+          }
+        }
+      }
+    }
+    try {
+      final surah = await _loadSurah(surahNumber);
+      for (final ayah in surah.ayahs) {
+        if (ayah.numberInSurah == numberInSurah) {
+          return ayah.copyWith(page: pageNumber);
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   Future<_MushafSurah> _loadSurah(int surahNumber) async {
@@ -1289,9 +1197,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     );
   }
 
-  void _onAyahLongPress(_MushafAyah ayah) {
+  Future<void> _onAyahLongPress(_MushafAyah ayah) {
     HapticFeedback.mediumImpact();
-    showModalBottomSheet<void>(
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -1353,6 +1261,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               if (page != null) {
                 return _MushafPageView(
                   page: page,
+                  qvpStore: _qvpStore,
+                  resolveAyah: (surah, ayah) =>
+                      _resolveMushafAyah(pageNumber, surah, ayah),
                   onAyahLongPress: _onAyahLongPress,
                   isBookmarked: _bookmarkedPages.contains(pageNumber),
                   onBookmarkToggle: () => _togglePageBookmark(pageNumber),
@@ -1374,6 +1285,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   if (loadedPage != null) {
                     return _MushafPageView(
                       page: loadedPage,
+                      qvpStore: _qvpStore,
+                      resolveAyah: (surah, ayah) =>
+                          _resolveMushafAyah(pageNumber, surah, ayah),
                       onAyahLongPress: _onAyahLongPress,
                       isBookmarked: _bookmarkedPages.contains(pageNumber),
                       onBookmarkToggle: () => _togglePageBookmark(pageNumber),
@@ -2055,13 +1969,17 @@ class _BookmarkRibbonPainter extends CustomPainter {
 
 class _MushafPageView extends StatefulWidget {
   final _MushafPage page;
-  final void Function(_MushafAyah ayah) onAyahLongPress;
+  final _QvpMushafStore qvpStore;
+  final Future<_MushafAyah?> Function(int surah, int ayah) resolveAyah;
+  final Future<void> Function(_MushafAyah ayah) onAyahLongPress;
   final bool isBookmarked;
   final VoidCallback onBookmarkToggle;
   final VoidCallback? onPageNumberTap;
 
   const _MushafPageView({
     required this.page,
+    required this.qvpStore,
+    required this.resolveAyah,
     required this.onAyahLongPress,
     required this.isBookmarked,
     required this.onBookmarkToggle,
@@ -2073,45 +1991,55 @@ class _MushafPageView extends StatefulWidget {
 }
 
 class _MushafPageViewState extends State<_MushafPageView> {
-  _PagePolygons? _polygons;
-  _AyahPolygon? _highlightedAyah;
+  final QvpViewController _viewController = QvpViewController();
+  late Future<QvpPage> _qvpPageFuture;
+  QvpPage? _qvpPage;
+  (int, int)? _highlightedAyahKey;
+  List<Path>? _highlightedPaths;
   Size _lastSize = Size.zero;
   bool _openingTafsir = false;
-  Timer? _pressTimer;
-  Offset? _pressPosition;
 
   @override
   void initState() {
     super.initState();
-    _loadPolygons();
+    _loadQvpPage();
   }
 
   @override
   void dispose() {
-    _pressTimer?.cancel();
+    _viewController.dispose();
     super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant _MushafPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.page.number != widget.page.number) {
-      _cancelPressTimer();
-      _highlightedAyah = null;
-      _polygons = null;
-      _loadPolygons();
+    if (oldWidget.page.number != widget.page.number ||
+        oldWidget.qvpStore != widget.qvpStore) {
+      _highlightedAyahKey = null;
+      _highlightedPaths = null;
+      _qvpPage = null;
+      _loadQvpPage();
     }
   }
 
-  Future<void> _loadPolygons() async {
-    final data = await _loadPagePolygons(widget.page.number);
-    if (mounted) {
-      setState(() => _polygons = data);
+  void _loadQvpPage() {
+    final cached = widget.qvpStore.getCached(widget.page.number);
+    if (cached != null) {
+      _qvpPage = cached;
+      _qvpPageFuture = Future.value(cached);
+      return;
     }
+    _qvpPageFuture = widget.qvpStore.loadPage(widget.page.number).then((page) {
+      if (mounted) {
+        setState(() => _qvpPage = page);
+      }
+      return page;
+    });
   }
 
-  /// Find the _MushafAyah object that matches the tapped polygon.
-  _MushafAyah? _findMushafAyah(int surah, int ayah) {
+  /// Finds the _MushafAyah object on this page, falling back to surah data if needed.
+  Future<_MushafAyah?> _findMushafAyah(int surah, int ayah) async {
     for (final section in widget.page.sections) {
       for (final a in section.ayahs) {
         if (a.surahNumber == surah && a.numberInSurah == ayah) {
@@ -2119,186 +2047,310 @@ class _MushafPageViewState extends State<_MushafPageView> {
         }
       }
     }
-    return null;
+    return widget.resolveAyah(surah, ayah);
   }
 
-  void _startPressTimer(Offset position) {
-    _pressTimer?.cancel();
-    _pressPosition = position;
-    _pressTimer = Timer(const Duration(milliseconds: 140), () {
-      if (!mounted) return;
-      if (_pressPosition != null) {
-        final pos = _pressPosition!;
-        _pressPosition = null;
-        _triggerAyah(pos, showToastOnFail: false);
-      }
-    });
+  List<Path> _buildEngineHighlightPaths(int surah, int ayah) {
+    final qvpPage = _qvpPage;
+    if (qvpPage == null || qvpPage.isDisposed || qvpPage.currentLayout == null) {
+      return const [];
+    }
+    final wordIndices = qvpPage.targetWords('$surah:$ayah');
+    if (wordIndices.isEmpty) return const [];
+    final boxes = qvpPage.wordBandsView(wordIndices);
+    if (boxes.isEmpty) return const [];
+    final scale = _viewController.scale;
+    final ox = _viewController.offsetX;
+    final oy = _viewController.offsetY;
+    return boxes
+        .map((box) {
+          final rect = Rect.fromLTRB(
+            ox + box.x0 * scale,
+            oy + box.y0 * scale,
+            ox + box.x1 * scale,
+            oy + box.y1 * scale,
+          );
+          return Path()..addRect(rect);
+        })
+        .toList(growable: false);
   }
 
-  void _cancelPressTimer() {
-    _pressTimer?.cancel();
-    _pressTimer = null;
-    _pressPosition = null;
+  void _onWordTap(QvpWordInfo word, QvpHit _) {
+    _triggerAyah(word.surah, word.ayah);
   }
 
-  void _onTapDown(TapDownDetails details) {
-    _startPressTimer(details.localPosition);
-  }
-
-  void _onTapUp(TapUpDetails details) {
-    if (_pressTimer != null && _pressTimer!.isActive) {
-      _cancelPressTimer();
-      _triggerAyah(details.localPosition, showToastOnFail: true);
+  void _onDecorationTap(QvpDecorationInfo decoration, QvpHit _) {
+    if (decoration.surah > 0 && decoration.ayah > 0) {
+      _triggerAyah(decoration.surah, decoration.ayah);
     }
   }
 
-  void _onTapCancel() {
-    _cancelPressTimer();
+  void _onEmptyTap() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('اضغط مباشرة على إحدى كلمات الآية'),
+        duration: Duration(milliseconds: 750),
+      ),
+    );
   }
 
-  void _triggerAyah(Offset localPosition, {bool showToastOnFail = true}) {
-    if (_openingTafsir) return;
+  void _onLongPressAt(Offset localPosition) {
+    final qvpPage = _qvpPage;
+    if (qvpPage == null || qvpPage.isDisposed || qvpPage.currentLayout == null) {
+      return;
+    }
+    try {
+      final layoutPoint = _viewController.toView(localPosition);
+      final hit = qvpPage.hitTestView(
+        layoutPoint.dx,
+        layoutPoint.dy,
+        const QvpHitOptions(maxDistance: QvpDefaults.tapDistance),
+      );
+      if (hit == null) return;
+      if (hit.word >= 0 && hit.word < qvpPage.words.length) {
+        final word = qvpPage.words[hit.word];
+        _triggerAyah(word.surah, word.ayah);
+        return;
+      }
+      if (hit.decoration >= 0 && hit.decoration < qvpPage.decorations.length) {
+        final dec = qvpPage.decorations[hit.decoration];
+        if (dec.surah > 0 && dec.ayah > 0) {
+          _triggerAyah(dec.surah, dec.ayah);
+        }
+      }
+    } catch (_) {
+      // Controller may not be attached if page just disposed.
+    }
+  }
 
-    final polygons = _polygons;
-    if (polygons == null || _lastSize == Size.zero) {
-      if (showToastOnFail) {
+  Future<void> _triggerAyah(int surah, int ayah) async {
+    if (_openingTafsir || surah <= 0 || ayah <= 0) return;
+    _openingTafsir = true;
+
+    try {
+      final mushafAyah = await _findMushafAyah(surah, ayah);
+      if (!mounted) return;
+      if (mushafAyah == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('تعذر تحديد الآية بدقة في هذه الصفحة'),
             duration: Duration(milliseconds: 850),
           ),
         );
+        return;
       }
-      return;
-    }
 
-    final tappedPolygon = _findTappedAyah(localPosition, _lastSize, polygons);
-    if (tappedPolygon == null) {
-      if (showToastOnFail) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('اضغط مباشرة على إحدى كلمات الآية'),
-            duration: Duration(milliseconds: 750),
-          ),
-        );
-      }
-      return;
-    }
+      final paths = _buildEngineHighlightPaths(surah, ayah);
+      setState(() {
+        _highlightedAyahKey = (surah, ayah);
+        _highlightedPaths = paths;
+      });
+      HapticFeedback.lightImpact();
 
-    final mushafAyah = _findMushafAyah(tappedPolygon.surah, tappedPolygon.ayah);
-    if (mushafAyah == null) return;
-
-    setState(() {
-      _openingTafsir = true;
-      _highlightedAyah = tappedPolygon;
-    });
-    HapticFeedback.lightImpact();
-
-    Future<void>.delayed(const Duration(milliseconds: 100), () {
+      await Future<void>.delayed(const Duration(milliseconds: 90));
       if (!mounted) return;
-      setState(() => _highlightedAyah = null);
-      widget.onAyahLongPress(mushafAyah);
-      Future<void>.delayed(const Duration(milliseconds: 300), () {
+
+      await widget.onAyahLongPress(mushafAyah);
+      if (!mounted) return;
+      setState(() {
+        _highlightedAyahKey = null;
+        _highlightedPaths = null;
+      });
+    } finally {
+      Future<void>.delayed(const Duration(milliseconds: 250), () {
         if (mounted) _openingTafsir = false;
       });
+    }
+  }
+
+  void _syncHighlightAfterRelayout() {
+    final key = _highlightedAyahKey;
+    if (key == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _highlightedAyahKey != key) return;
+      final refreshed = _buildEngineHighlightPaths(key.$1, key.$2);
+      setState(() => _highlightedPaths = refreshed);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final paperColor = _TafsirTheme.mushafPaper(context);
+    final isDark = _TafsirTheme.isDark(context);
+    final inkColor = isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+
     return RepaintBoundary(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(0, 1, 0, 8),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 1, 0, 8),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, viewportConstraints) {
+                        final size = Size(
+                          viewportConstraints.maxWidth,
+                          viewportConstraints.maxHeight,
+                        );
+                        if (size != _lastSize) {
+                          _lastSize = size;
+                          widget.qvpStore.updateRenderContext(size, inkColor);
+                          _syncHighlightAfterRelayout();
+                        } else {
+                          widget.qvpStore.updateRenderContext(size, inkColor);
+                        }
+
+                        return _MushafVectorPageSurface(
+                          pageNumber: widget.page.number,
+                          qvpPage: _qvpPage,
+                          qvpPageFuture: _qvpPageFuture,
+                          controller: _viewController,
+                          paperColor: paperColor,
+                          inkColor: inkColor,
                           onDoubleTap: widget.onBookmarkToggle,
-                          onTapDown: _onTapDown,
-                          onTapUp: _onTapUp,
-                          onTapCancel: _onTapCancel,
-                          child: LayoutBuilder(
-                            builder: (context, imageConstraints) {
-                              _lastSize = Size(
-                                imageConstraints.maxWidth,
-                                imageConstraints.maxHeight,
-                              );
-                              final isDark = _TafsirTheme.isDark(context);
-                              final pageImage = Image.asset(
-                                'assets/data/quran_images/${widget.page.number}.png',
-                                fit: BoxFit.contain,
-                                filterQuality: FilterQuality.high,
-                              );
-                              return Container(
-                                color: _TafsirTheme.mushafPaper(context),
-                                child: isDark
-                                    ? ColorFiltered(
-                                        colorFilter: _mushafInvertFilter,
-                                        child: pageImage,
-                                      )
-                                    : pageImage,
-                              );
-                            },
+                          onLongPressAt: _onLongPressAt,
+                          onWordTap: _onWordTap,
+                          onDecorationTap: _onDecorationTap,
+                          onEmptyTap: _onEmptyTap,
+                        );
+                      },
+                    ),
+                  ),
+                  if (_highlightedPaths != null &&
+                      _highlightedPaths!.isNotEmpty)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _AyahHighlightPainter(
+                            paths: _highlightedPaths!,
                           ),
                         ),
                       ),
-                      // Highlight overlay for tapped ayah
-                      if (_highlightedAyah != null &&
-                          _polygons != null &&
-                          _lastSize != Size.zero)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: CustomPaint(
-                              painter: _AyahHighlightPainter(
-                                paths: _buildScaledPaths(
-                                  _highlightedAyah!,
-                                  _lastSize,
-                                  _polygons!,
-                                ),
-                              ),
+                    ),
+                  if (widget.isBookmarked)
+                    Positioned(
+                      top: 0,
+                      right: 16,
+                      child: GestureDetector(
+                        onTap: widget.onBookmarkToggle,
+                        child: SizedBox(
+                          width: 18,
+                          height: 42,
+                          child: CustomPaint(
+                            painter: const _BookmarkRibbonPainter(
+                              color: Color(0xFFB83232),
                             ),
                           ),
                         ),
-                      if (widget.isBookmarked)
-                        Positioned(
-                          top: 0,
-                          right: 16,
-                          child: GestureDetector(
-                            onTap: widget.onBookmarkToggle,
-                            child: SizedBox(
-                              width: 18,
-                              height: 42,
-                              child: CustomPaint(
-                                painter: const _BookmarkRibbonPainter(
-                                  color: Color(0xFFB83232),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                _MushafPageFooter(
-                  pageNumber: widget.page.number,
-                  onTap: widget.onPageNumberTap,
-                ),
-              ],
+                      ),
+                    ),
+                ],
+              ),
             ),
-          );
-        },
+            _MushafPageFooter(
+              pageNumber: widget.page.number,
+              onTap: widget.onPageNumberTap,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Painter that draws a semi-transparent amber highlight over ayah polygons.
+/// Abstracts the Mushaf page artwork surface inside [_MushafPageView] so
+/// chrome (highlight overlay, bookmark ribbon, footer) lives in one place.
+class _MushafVectorPageSurface extends StatelessWidget {
+  final int pageNumber;
+  final QvpPage? qvpPage;
+  final Future<QvpPage> qvpPageFuture;
+  final QvpViewController controller;
+  final Color paperColor;
+  final Color inkColor;
+  final VoidCallback onDoubleTap;
+  final ValueChanged<Offset> onLongPressAt;
+  final QvpWordTapCallback onWordTap;
+  final QvpDecorationTapCallback onDecorationTap;
+  final VoidCallback onEmptyTap;
+
+  const _MushafVectorPageSurface({
+    required this.pageNumber,
+    required this.qvpPage,
+    required this.qvpPageFuture,
+    required this.controller,
+    required this.paperColor,
+    required this.inkColor,
+    required this.onDoubleTap,
+    required this.onLongPressAt,
+    required this.onWordTap,
+    required this.onDecorationTap,
+    required this.onEmptyTap,
+  });
+
+  Widget _buildVectorView(QvpPage page) {
+    return Container(
+      color: paperColor,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onDoubleTap: onDoubleTap,
+        onLongPressStart: (details) => onLongPressAt(details.localPosition),
+        child: QvpPageView(
+          page: page,
+          layout: _mushafVectorLayout,
+          paper: paperColor,
+          defaultInk: inkColor,
+          controller: controller,
+          paperShadow: false,
+          panZoomEnabled: false,
+          selectionEnabled: false,
+          onWordTap: onWordTap,
+          onDecorationTap: onDecorationTap,
+          onEmptyTap: onEmptyTap,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loaded = qvpPage;
+    if (loaded != null && !loaded.isDisposed) {
+      return _buildVectorView(loaded);
+    }
+
+    return FutureBuilder<QvpPage>(
+      future: qvpPageFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Container(
+            color: paperColor,
+            child: _ErrorState(
+              message:
+                  'تعذر عرض صفحة ${_toArabicDigits(pageNumber)} من المصحف',
+            ),
+          );
+        }
+
+        final page = snapshot.data;
+        if (page != null && !page.isDisposed) {
+          return _buildVectorView(page);
+        }
+
+        return Container(
+          color: paperColor,
+          child: const Center(
+            child: CircularProgressIndicator(color: _mutedOlive),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Painter that draws a semi-transparent amber highlight over ayah word paths.
 class _AyahHighlightPainter extends CustomPainter {
   final List<Path> paths;
 
@@ -2306,24 +2358,16 @@ class _AyahHighlightPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (paths.isEmpty) return;
+
     final paint = Paint()
-      ..color = const Color.fromARGB(
-        255,
-        115,
-        249,
-        182,
-      ).withValues(alpha: 0.0001)
+      ..color = const Color(0xFFD6A326).withValues(alpha: 0.24)
       ..style = PaintingStyle.fill;
 
     final borderPaint = Paint()
-      ..color = const Color.fromARGB(
-        255,
-        115,
-        249,
-        182,
-      ).withValues(alpha: 0.0001)
+      ..color = const Color(0xFFD6A326).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.25;
 
     Path unionPath = Path();
     for (final path in paths) {

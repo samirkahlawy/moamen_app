@@ -49,6 +49,7 @@ class DailyPrayerTimes {
     required this.nextPrayer,
     required this.remainingToNext,
     required this.progressToNext,
+    this.previousPrayerTime,
   });
 
   final StoredPrayerLocation location;
@@ -57,6 +58,10 @@ class DailyPrayerTimes {
   final PrayerTimeItem nextPrayer;
   final Duration remainingToNext;
   final double progressToNext;
+
+  /// وقت الصلاة اللي قبل الصلاة الجاية. محفوظ عشان تحديث العدّاد
+  /// ما يحتاجش يعيد حساب المواقيت من الأول.
+  final DateTime? previousPrayerTime;
 
   PrayerTimeItem itemFor(PrayerTimeType type) {
     return items.firstWhere((item) => item.type == type);
@@ -158,6 +163,43 @@ class PrayerTimesService {
       nextPrayer: nextPrayer,
       remainingToNext: remaining,
       progressToNext: progress,
+      previousPrayerTime: previousPrayerTime,
+    );
+  }
+
+  /// نفس ناتج [buildForLocation] بالظبط، لكن من غير إعادة حساب مواقيت اليوم:
+  /// بيستخدم الأوقات المحسوبة قبل كده وبيحدّث المتبقي ونسبة التقدم بس.
+  /// بيرجع للحساب الكامل لو اليوم اتغير أو الصلاة الجاية عدّت.
+  static DailyPrayerTimes refresh(DailyPrayerTimes base, {DateTime? now}) {
+    final referenceTime = now ?? DateTime.now();
+    final previous = base.previousPrayerTime;
+
+    final sameDay = base.date.year == referenceTime.year &&
+        base.date.month == referenceTime.month &&
+        base.date.day == referenceTime.day;
+
+    if (!sameDay ||
+        previous == null ||
+        !referenceTime.isBefore(base.nextPrayer.time)) {
+      return buildForLocation(base.location, now: referenceTime);
+    }
+
+    final next = base.nextPrayer;
+    final remaining = _positiveDuration(next.time.difference(referenceTime));
+    final totalSpan = next.time.difference(previous);
+    final elapsed = referenceTime.difference(previous);
+    final progress = totalSpan.inSeconds <= 0
+        ? 0.0
+        : (elapsed.inSeconds / totalSpan.inSeconds).clamp(0.0, 1.0).toDouble();
+
+    return DailyPrayerTimes(
+      location: base.location,
+      date: referenceTime,
+      items: base.items,
+      nextPrayer: next,
+      remainingToNext: remaining,
+      progressToNext: progress,
+      previousPrayerTime: previous,
     );
   }
 

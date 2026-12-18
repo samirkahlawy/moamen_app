@@ -3,10 +3,10 @@
     android:shape="rectangle">
     <gradient
         android:angle="135"
-        android:startColor="#66FF9671"
-        android:endColor="#33FF9671" />
+        android:startColor="#E6EA580C"
+        android:endColor="#CCF97316" />
     <corners android:radius="12dp" />
     <stroke
         android:width="1dp"
-        android:color="#D9FFAB85" />
+        android:color="#B3FFFFFF" />
 </shape>

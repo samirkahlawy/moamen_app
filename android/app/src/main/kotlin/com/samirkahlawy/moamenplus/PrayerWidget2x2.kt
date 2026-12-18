@@ -42,7 +42,7 @@ class PrayerWidget2x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_2x2)
-            var accentColor = Color.parseColor("#FFE08A")
+            var accentColor = Color.parseColor("#E11D48")
 
             try {
                 val calculator = PrayerTimesCalculator(context)

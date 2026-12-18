@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:moamen_app/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ══════════════════════════════════════════════════════════════
 //  Ultra Professional Islamic Gem Theme
@@ -66,6 +68,8 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
   String _selectedCategory = 'الكل';
   final Set<String> _practicedSunnahs = {};
 
+  static const String _practicedPrefsKey = 'forgotten_sunnahs_practiced';
+
   late final AnimationController _headerAnimController;
   late final Animation<double> _headerFade;
   late final AnimationController _shineController;
@@ -100,6 +104,30 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
     _searchController.addListener(() {
       setState(() => _searchQuery = _searchController.text.trim());
     });
+    unawaited(_loadPracticedSunnahs());
+  }
+
+  Future<void> _loadPracticedSunnahs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_practicedPrefsKey) ?? const <String>[];
+      if (!mounted || saved.isEmpty) return;
+      setState(() => _practicedSunnahs.addAll(saved));
+    } catch (_) {
+      // لو القراءة فشلت بنكمل بذاكرة الجلسة زي الأول.
+    }
+  }
+
+  Future<void> _savePracticedSunnahs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _practicedPrefsKey,
+        _practicedSunnahs.toList(),
+      );
+    } catch (_) {
+      // فشل الحفظ مش بيمنع الاستخدام.
+    }
   }
 
   @override
@@ -195,6 +223,7 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
                                 _showRewardSnackBar();
                               }
                             });
+                            unawaited(_savePracticedSunnahs());
                           },
                         ),
                       ),

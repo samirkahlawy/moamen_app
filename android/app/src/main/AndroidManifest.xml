@@ -53,11 +53,6 @@
             </intent-filter>
         </receiver>
 
-        <service
-            android:name="id.flutter.flutter_background_service.BackgroundService"
-            android:foregroundServiceType="specialUse|dataSync"
-            android:exported="true" />
-
         <!-- Prayer Times Widget 2x2 -->
         <receiver
             android:name=".PrayerWidget2x2"

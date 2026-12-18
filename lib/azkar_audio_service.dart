@@ -57,9 +57,18 @@ class AzkarAudioService extends ChangeNotifier {
     }
 
     final docsDir = await getApplicationDocumentsDirectory();
-    final downloadedFile = File('${docsDir.path}/$fileName');
+
+    // مكان التحميل الفعلي (downloadAudio): Documents/AzkarAudio/
+    final downloadedFile = File('${docsDir.path}/AzkarAudio/$fileName');
     if (await downloadedFile.exists()) {
       return downloadedFile;
+    }
+
+    // مكان أقدم: الملف كان بيتحفظ مباشرة في Documents/، بنقبل الموجود منه
+    // عشان الملفات القديمة على الجهاز تفضل شغالة.
+    final legacyFile = File('${docsDir.path}/$fileName');
+    if (await legacyFile.exists()) {
+      return legacyFile;
     }
 
     return null;

@@ -174,13 +174,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     // Update today's prayer times and run azan triggers based on today.
     if (todayTimes != null) {
-      final updatedToday = PrayerTimesService.buildForLocation(
-        todayTimes.location,
-        now: now,
+      // نفس القيم بالظبط، بس من غير إعادة حساب مواقيت اليوم كل ثانية.
+      final updatedToday = PrayerTimesService.refresh(todayTimes, now: now);
+
+      // If user is viewing today, also update the main visible prayerTimes.
+      final todayOnly = DateTime(now.year, now.month, now.day);
+      final selectedOnly = DateTime(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day,
       );
+      final isViewingToday = selectedOnly == todayOnly;
 
       setState(() {
         _todayPrayerTimes = updatedToday;
+        if (isViewingToday) {
+          _dailyPrayerTimes = updatedToday;
+        }
       });
 
       try {
@@ -196,20 +206,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           }
         }
       } catch (_) {}
-    }
-
-    // If user is viewing today, also update the main visible prayerTimes.
-    final todayOnly = DateTime(now.year, now.month, now.day);
-    final selectedOnly = DateTime(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day,
-    );
-
-    if (selectedOnly == todayOnly && _todayPrayerTimes != null) {
-      setState(() {
-        _dailyPrayerTimes = _todayPrayerTimes;
-      });
     }
   }
 

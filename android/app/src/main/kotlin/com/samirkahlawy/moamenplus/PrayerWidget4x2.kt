@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -43,7 +42,7 @@ class PrayerWidget4x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_4x2)
-            var accentColor = Color.parseColor("#FFE08A")
+            var accentColor = Color.parseColor("#E11D48")
 
             try {
                 val calculator = PrayerTimesCalculator(context)
@@ -62,20 +61,11 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                     val nextPalette = GlassWidgetRenderer.paletteForPrayer(nextPrayer.key)
                     accentColor = nextPalette.accentColor
 
-                    // Hero Next-Prayer Card
+                    // Hero Next-Prayer Card (without remaining countdown)
                     views.setTextViewText(R.id.hero_prayer_name, nextPrayer.name)
                     views.setTextViewText(R.id.hero_prayer_time, nextPrayer.formattedTime)
                     views.setTextColor(R.id.hero_prayer_time, nextPalette.accentColor)
                     views.setInt(R.id.hero_prayer_dot, "setColorFilter", nextPalette.accentColor)
-
-                    val remainingMs = nextPrayer.time.time - System.currentTimeMillis()
-                    val baseTime = SystemClock.elapsedRealtime() + remainingMs
-                    views.setChronometer(
-                        R.id.widget_countdown_chronometer,
-                        baseTime,
-                        "متبقي %s",
-                        true
-                    )
 
                     // Compact single-line Hijri & Gregorian dates
                     views.setTextViewText(R.id.widget_hijri_date, calculator.getShortHijriDateText())
@@ -83,8 +73,9 @@ class PrayerWidget4x2 : AppWidgetProvider() {
 
                     // 3x2 prayer matrix with past / upcoming / active visual states
                     val prayers = calculator.getPrayerList(prayerTimes, nextPrayer.key)
-                    val pastNameColor = Color.parseColor("#8CFFFFFF")
-                    val pastTimeColor = Color.parseColor("#B3FFFFFF")
+                    val pastNameColor = Color.parseColor("#64748B")
+                    val pastTimeColor = Color.parseColor("#475569")
+                    val upcomingTimeColor = Color.parseColor("#0F172A")
 
                     prayers.forEach { prayer ->
                         val (layoutId, nameId, timeId) = when (prayer.key) {
@@ -115,12 +106,11 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                             else -> {
                                 views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
                                 views.setTextColor(nameId, prayerPalette.nameTintColor)
-                                views.setTextColor(timeId, Color.WHITE)
+                                views.setTextColor(timeId, upcomingTimeColor)
                             }
                         }
                     }
 
-                    // Schedule next update at next prayer time or midnight (whichever comes first)
                     val midnight = Calendar.getInstance().apply {
                         add(Calendar.DAY_OF_YEAR, 1)
                         set(Calendar.HOUR_OF_DAY, 0)
@@ -138,7 +128,7 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
             }
 
-            // Render iOS-inspired frosted & blurred backdrop
+            // Render milky-white glassmorphism backdrop
             try {
                 val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
                     context, appWidgetManager, appWidgetId, 320, 148
@@ -151,7 +141,6 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 android.util.Log.w("PrayerWidget4x2", "Glass backdrop fallback to XML", e)
             }
 
-            // Click intent to open app
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
                 context,

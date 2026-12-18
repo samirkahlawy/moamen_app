@@ -530,16 +530,11 @@ class _ChatMessage {
 }
 
 class _StoriesAiService {
-  // سيب نفس مفتاحك القديم هنا زي ما هو، بنفس التقسيمة.
-  // مهم: لا تنسخ placeholder ده لو عندك مفتاح شغال.
-  static const _bundledGeminiApiKey =
-      'AIzaSyASr7mUDpYq'
-      'XAMOwy4F3Jf7IkJ2MNPpCBE';
-  static const _geminiApiKey = String.fromEnvironment('GEMINI_API_KEY');
+  // المفتاح مش مضمّن في الكود ومش متسجل في git.
+  // بيتقرا وقت البناء: flutter build apk --dart-define=GEMINI_API_KEY=...
+  static const _apiKey = String.fromEnvironment('GEMINI_API_KEY');
 
-  static const _apiKey = _geminiApiKey != ''
-      ? _geminiApiKey
-      : _bundledGeminiApiKey;
+  static bool get _isConfigured => _apiKey.trim().isNotEmpty;
 
   static const _model = String.fromEnvironment(
     'GEMINI_MODEL',
@@ -566,9 +561,13 @@ class _StoriesAiService {
     required List<_ChatMessage> history,
     required String userMessage,
   }) async* {
-    if (_apiKey.trim().isEmpty) {
+    if (!_isConfigured) {
+      debugPrint(
+        '[AI] GEMINI_API_KEY is not set. Build with '
+        '--dart-define=GEMINI_API_KEY=<key> to enable the AI chat.',
+      );
       throw const _StoriesAiException(
-        'الشات جاهز، بس محتاج مفتاح Gemini API صالح. شغّل التطبيق بمفتاح صالح أو حدّث المفتاح المحلي.',
+        'خدمة الشات مش مفعّلة في النسخة دي. باقي التطبيق شغال عادي.',
       );
     }
 

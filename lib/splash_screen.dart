@@ -89,14 +89,35 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
 
   Future<void> _initializeAppSmoothly() async {
     final splashTimer = Future<void>.delayed(_minSplashDuration);
+    final readyForHome = Completer<void>();
 
+    // الشغل بيمشي في مساره لوحده؛ إحنا بنستنى الجزء اللي الرئيسية محتاجاه
+    // والحد الأدنى لمدة السبلاش، وبعد كده بنفتح الرئيسية على طول.
+    unawaited(_runStartupWork(readyForHome));
+
+    await Future.wait<void>([splashTimer, readyForHome.future]);
+    if (!mounted) return;
+    await _goToHomeSmoothly();
+  }
+
+  Future<void> _runStartupWork(Completer<void> readyForHome) async {
+    // 1) اللي الرئيسية محتاجاه فعلاً قبل ما تظهر.
     try {
       _setLoadingText('تهيئة مواقيت الأذان...');
       await AzanSchedulerService.initialize();
 
       _setLoadingText('تجهيز مواقيت الصلاة...');
-      await AzanSchedulerService.scheduleUpcomingAzans();
       await PrayerTimesService.loadToday();
+    } catch (error, stackTrace) {
+      debugPrint('[startup] essential init failed: $error\n$stackTrace');
+    } finally {
+      if (!readyForHome.isCompleted) readyForHome.complete();
+    }
+
+    // 2) الجدولة والتذكيرات: بتكمل بعد ما التطبيق يفتح، ومش بتوقف الفتح.
+    // أي فشل هنا بيتسجل في اللوج بدل ما يتخبى.
+    try {
+      await AzanSchedulerService.scheduleUpcomingAzans();
 
       _setLoadingText('تجديد التذكيرات...');
       await SettingsNotificationBootstrap.restoreScheduledReminders();
@@ -106,19 +127,15 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
 
       _setLoadingText('تحديث عناصر الواجهة...');
       unawaited(WidgetUpdateService.updateWidgets());
-
-      await splashTimer;
-      if (!mounted) return;
-      await _goToHomeSmoothly();
-    } catch (_) {
-      await splashTimer;
-      if (!mounted) return;
-      await _goToHomeSmoothly();
+    } catch (error, stackTrace) {
+      debugPrint('[scheduling] startup scheduling failed: $error\n$stackTrace');
     }
   }
 
   void _setLoadingText(String value) {
-    if (!mounted || _loadingText == value) return;
+    // بعد ما نبدأ الانتقال للرئيسية مفيش داعي نلمس الواجهة خالص،
+    // والشغل اللي في الخلفية بيكمل عادي.
+    if (!mounted || _navigated || _loadingText == value) return;
     setState(() => _loadingText = value);
   }
 

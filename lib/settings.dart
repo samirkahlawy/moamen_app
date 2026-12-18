@@ -146,7 +146,14 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_kFastingReminderKey, value);
-      await FastingNotificationHelper.updateFastingSchedules(value);
+      final scheduled = await FastingNotificationHelper.updateFastingSchedules(
+        value,
+      );
+      // لو الصلاحية مرفوضة، المفتاح والقيمة المحفوظة بيرجعوا لحالهم
+      // زي أي فشل تاني، بدل ما يفضل مفعّل من غير تنبيهات.
+      if (value && !scheduled) {
+        throw StateError('Notification permission was not granted');
+      }
       if (!mounted) return;
       _showMessage(
         value
@@ -1445,7 +1452,8 @@ class FastingNotificationHelper {
   static const int _firstId = 8100;
   static const int _maxIds = 40;
 
-  static Future<void> updateFastingSchedules(bool enabled) async {
+  /// بيرجع false لو صلاحية الإشعارات مرفوضة، عشان الشاشة ترجّع المفتاح لحاله.
+  static Future<bool> updateFastingSchedules(bool enabled) async {
     final notifications = FlutterLocalNotificationsPlugin();
     final prefs = await SharedPreferences.getInstance();
     await _cancelIdRange(
@@ -1455,9 +1463,13 @@ class FastingNotificationHelper {
       firstId: _firstId,
       maxCount: _maxIds,
     );
-    if (!enabled) return;
+    if (!enabled) return true;
 
-    await _requestNotificationPermissions(notifications);
+    final permissionGranted = await _requestNotificationPermissions(
+      notifications,
+    );
+    if (!permissionGranted) return false;
+
     await _ensureChannel(
       notifications,
       id: _channelId,
@@ -1501,6 +1513,7 @@ class FastingNotificationHelper {
     }
 
     await prefs.setStringList(_kFastingIdsKey, ids.map((id) => '$id').toList());
+    return true;
   }
 
   static Future<bool> _scheduleForNightBefore({

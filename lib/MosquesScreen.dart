@@ -296,8 +296,13 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
       );
 
       _userPosition = position;
-      final locationText = await _resolveAddress(position);
-      final mosques = await _fetchNearbyMosques(position);
+      // العنوان والمساجد مستقلين عن بعض: نطلبهم مع بعض بدل واحد ورا التاني.
+      final both = await Future.wait<dynamic>([
+        _resolveAddress(position),
+        _fetchNearbyMosques(position),
+      ]);
+      final locationText = both[0] as String;
+      final mosques = both[1] as List<NearbyMosque>;
 
       if (!mounted) return;
       setState(() {
@@ -336,12 +341,20 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
     final byLocation = <String, NearbyMosque>{};
 
     for (final radius in _radii) {
-      final mosques = await _requestMosques(
-        lat: pos.latitude,
-        lon: pos.longitude,
-        radius: radius,
-      );
-      _enrichMosques(mosques, pos);
+      List<NearbyMosque> mosques;
+      try {
+        mosques = await _requestMosques(
+          lat: pos.latitude,
+          lon: pos.longitude,
+          radius: radius,
+        );
+      } catch (_) {
+        // لو دايرة فشلت وعندنا نتايج من اللي قبلها، نعرض اللي وصل
+        // بدل ما نلغي البحث كله.
+        if (byLocation.isEmpty) rethrow;
+        break;
+      }
+      _enrichDistances(mosques, pos);
 
       for (final mosque in mosques) {
         if (mosque.distanceKm > _maxNearbyDistanceKm) continue;
@@ -356,22 +369,22 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
       final current = byLocation.values.toList()
         ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
       if (current.length >= _targetMosqueCount) {
-        return current.take(_maxMosqueCount).toList();
+        final selected = current.take(_maxMosqueCount).toList();
+        _addPrayerTimes(selected);
+        return selected;
       }
     }
 
     final result = byLocation.values.toList()
       ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-    return result.take(_maxMosqueCount).toList();
+    final selected = result.take(_maxMosqueCount).toList();
+    _addPrayerTimes(selected);
+    return selected;
   }
 
-  void _enrichMosques(List<NearbyMosque> mosques, Position pos) {
-    final now = DateTime.now();
-    final params = adhan.CalculationMethod.egyptian.getParameters()
-      ..madhab = adhan.Madhab.shafi;
-
+  // المسافة والترتيب لكل النتايج (رخيصين)، ومواقيت الصلاة للمعروض بس.
+  void _enrichDistances(List<NearbyMosque> mosques, Position pos) {
     for (final m in mosques) {
-      // distance
       m.distanceKm =
           Geolocator.distanceBetween(
             pos.latitude,
@@ -380,8 +393,19 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
             m.longitude,
           ) /
           1000;
+    }
 
-      // prayer times
+    mosques.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+  }
+
+  // حساب مواقيت الصلاة (adhan) كان بيتعمل لكل مسجد راجع من Overpass،
+  // وده مئات حسابات على الـ UI thread. دلوقتي بيتعمل للمساجد اللي هتتعرض بس.
+  void _addPrayerTimes(List<NearbyMosque> mosques) {
+    final now = DateTime.now();
+    final params = adhan.CalculationMethod.egyptian.getParameters()
+      ..madhab = adhan.Madhab.shafi;
+
+    for (final m in mosques) {
       final pt = adhan.PrayerTimes(
         adhan.Coordinates(m.latitude, m.longitude),
         adhan.DateComponents.from(now),
@@ -396,8 +420,6 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
         PrayerEntry('العشاء', pt.isha),
       ];
     }
-
-    mosques.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
   }
 
   Future<List<NearbyMosque>> _requestMosques({
@@ -408,7 +430,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen>
     // Keep the query broad enough for incomplete OSM tags, then validate locally.
     final query =
         '''
-[out:json][timeout:30];
+[out:json][timeout:20];
 (
   nwr["amenity"="mosque"](around:$radius,$lat,$lon);
   nwr["amenity"="place_of_worship"]["religion"~"^(muslim|islam)\$",i](around:$radius,$lat,$lon);
@@ -429,7 +451,7 @@ out center tags;
           },
           body: 'data=${Uri.encodeQueryComponent(query)}',
         )
-        .timeout(const Duration(seconds: 30));
+        .timeout(const Duration(seconds: 15));
 
     if (response.statusCode != 200) {
       throw Exception('Overpass ${response.statusCode}');

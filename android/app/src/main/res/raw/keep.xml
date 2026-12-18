@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  أصوات التنبيه بتتنده بالاسم من Dart عن طريق RawResourceAndroidNotificationSound('d' / 'salawat').
+  تقليص الموارد (shrinkResources) مش شايف الاستخدام ده، فكان هيشيل الملفين من نسخة الإصدار
+  والأذان يبقى صامت. القاعدة دي بتمنع ده.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/d,@raw/salawat" />

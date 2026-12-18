@@ -6,7 +6,7 @@
     android:background="@drawable/widget_glass_base"
     android:clipToOutline="true">
 
-    <!-- iOS-inspired frosted & blurred wallpaper-reflecting backdrop -->
+    <!-- Bright milky-white glassmorphism backdrop -->
     <ImageView
         android:id="@+id/widget_glass_layer"
         android:layout_width="match_parent"
@@ -15,14 +15,14 @@
         android:scaleType="centerCrop"
         android:src="@drawable/widget_glass_sheen" />
 
-    <!-- Subtle glass rim + content container -->
+    <!-- Crisp white inner rim + content container -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/widget_glass_rim"
         android:padding="10dp">
 
-        <!-- Content State: Split Hero Next-Prayer + Compact 3x2 Matrix -->
+        <!-- Content State: Split Hero Next-Prayer (no countdown) + 3x2 Matrix -->
         <LinearLayout
             android:id="@+id/widget_content"
             android:layout_width="match_parent"
@@ -37,20 +37,25 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="8dp"
-                android:layout_weight="1.12"
+                android:layout_weight="1.08"
                 android:background="@drawable/widget_glass_hero_bg"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingStart="8dp"
-                android:paddingTop="8dp"
+                android:paddingTop="10dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="8dp">
+                android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/widget_glass_pill_bg"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp">
 
                     <ImageView
                         android:id="@+id/hero_prayer_dot"
@@ -59,7 +64,7 @@
                         android:layout_marginEnd="5dp"
                         android:contentDescription="@null"
                         android:src="@drawable/widget_glass_dot"
-                        android:tint="#FFBA69" />
+                        android:tint="#D97706" />
 
                     <TextView
                         android:id="@+id/hero_label"
@@ -69,7 +74,7 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="الصلاة القادمة"
-                        android:textColor="#D9FFFFFF"
+                        android:textColor="#334155"
                         android:textSize="9.5sp" />
                 </LinearLayout>
 
@@ -77,58 +82,27 @@
                     android:id="@+id/hero_prayer_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="8dp"
                     android:fontFamily="@font/noto_sans_arabic_bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:shadowColor="#40000000"
-                    android:shadowDx="0"
-                    android:shadowDy="1"
-                    android:shadowRadius="2"
                     android:text="العصر"
-                    android:textColor="#FFFFFF"
-                    android:textSize="21sp"
+                    android:textColor="#0F172A"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/hero_prayer_time"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="4dp"
                     android:fontFamily="@font/noto_sans_arabic_bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:shadowColor="#40000000"
-                    android:shadowDx="0"
-                    android:shadowDy="1"
-                    android:shadowRadius="2"
                     android:text="3:18 م"
-                    android:textColor="#FFBA69"
-                    android:textSize="15sp"
+                    android:textColor="#D97706"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/widget_glass_pill_bg"
-                    android:gravity="center"
-                    android:paddingStart="8dp"
-                    android:paddingTop="2.5dp"
-                    android:paddingEnd="8dp"
-                    android:paddingBottom="2.5dp">
-
-                    <Chronometer
-                        android:id="@+id/widget_countdown_chronometer"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:countDown="true"
-                        android:fontFamily="@font/noto_sans_arabic_bold"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="#F5FFFFFF"
-                        android:textSize="9.5sp" />
-                </LinearLayout>
 
             </LinearLayout>
 
@@ -136,7 +110,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1.88"
+                android:layout_weight="1.92"
                 android:orientation="vertical">
 
                 <!-- Compact Single-Line Date Header -->
@@ -160,8 +134,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="22 جمادى الآخرة 1448"
-                        android:textColor="#FFE08A"
-                        android:textSize="9.5sp" />
+                        android:textColor="#B45309"
+                        android:textSize="10sp" />
 
                     <TextView
                         android:id="@+id/widget_gregorian_date"
@@ -173,7 +147,7 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="الأربعاء، 2 ديسمبر"
-                        android:textColor="#CCFFFFFF"
+                        android:textColor="#475569"
                         android:textSize="9.5sp" />
                 </LinearLayout>
 
@@ -210,7 +184,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="الفجر"
-                                android:textColor="#8CFFFFFF"
+                                android:textColor="#64748B"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -222,7 +196,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="4:52 ص"
-                                android:textColor="#B3FFFFFF"
+                                android:textColor="#475569"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -246,7 +220,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="الشروق"
-                                android:textColor="#8CFFFFFF"
+                                android:textColor="#64748B"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -258,7 +232,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="6:18 ص"
-                                android:textColor="#B3FFFFFF"
+                                android:textColor="#475569"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -281,7 +255,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="الظهر"
-                                android:textColor="#8CFFFFFF"
+                                android:textColor="#64748B"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -293,7 +267,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="12:05 م"
-                                android:textColor="#B3FFFFFF"
+                                android:textColor="#475569"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -363,7 +337,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="المغرب"
-                                android:textColor="#FFA8A8"
+                                android:textColor="#BE123C"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -375,7 +349,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="5:42 م"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#0F172A"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -398,7 +372,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="العشاء"
-                                android:textColor="#C4CCFF"
+                                android:textColor="#4338CA"
                                 android:textSize="10.5sp" />
 
                             <TextView
@@ -410,7 +384,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:text="7:02 م"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#0F172A"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -439,7 +413,7 @@
                 android:fontFamily="@font/noto_sans_arabic_bold"
                 android:includeFontPadding="false"
                 android:text="تطبيق مؤمن"
-                android:textColor="#FFFFFF"
+                android:textColor="#0F172A"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -449,7 +423,7 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/noto_sans_arabic_regular"
                 android:text="يرجى فتح التطبيق لتحديد الموقع"
-                android:textColor="#D9FFFFFF"
+                android:textColor="#475569"
                 android:textSize="12sp" />
 
         </LinearLayout>
