@@ -16,8 +16,11 @@ class AzanSchedulerService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  static const String _azanChannelId = 'azan_channel_id';
-  static const String _azanChannelName = 'تنبيهات الأذان';
+  // ملاحظة مهمة: أندرويد مبيدّيش تعديل إعدادات قناة موجودة (الصوت ونوع الاستخدام
+  // بيتقفلوا وقت الإنشاء). عشان كده القناة الجديدة ليها id جديد — القديمة كانت
+  // بتتعامل كإشعار عادي، وده اللي كان بيخلي الوضع الصامت يكتم الأذان.
+  static const String _azanChannelId = 'azan_alarm_channel_v2';
+  static const String _azanChannelName = 'تنبيهات الأذان (منبه)';
   static const String _azanChannelDesc = 'تشغيل صوت الأذان عند دخول وقت الصلاة';
 
   /// تهيئة الخدمة وإعداد المناطق الزمنية
@@ -79,6 +82,10 @@ class AzanSchedulerService {
         sound: RawResourceAndroidNotificationSound('d'),
         playSound: true,
         enableVibration: true,
+        // صوت الأذان على مسار المنبه، والقناة بتعدّي وضع عدم الإزعاج
+        // (بصلاحية الوصول اللي التطبيق بيطلبها أصلاً لميزة الوضع الصامت).
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        bypassDnd: true,
       );
       await androidImplementation.createNotificationChannel(azanChannel);
     }
@@ -195,10 +202,12 @@ class AzanSchedulerService {
               _azanChannelName,
               channelDescription: _azanChannelDesc,
               importance: Importance.max,
-              priority: Priority.high,
+              priority: Priority.max,
               sound: const RawResourceAndroidNotificationSound('d'),
               playSound: true,
               audioAttributesUsage: AudioAttributesUsage.alarm,
+              category: AndroidNotificationCategory.alarm,
+              fullScreenIntent: false,
               ticker: 'حان وقت صلاة ${item.nameAr}',
             );
 
@@ -264,3 +273,4 @@ class AzanSchedulerService {
     }
   }
 }
+

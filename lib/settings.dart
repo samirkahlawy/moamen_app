@@ -391,7 +391,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
               ),
             ),
             content: Text(
-              'يحتاج التطبيق إلى إذن الوصول إلى «عدم الإزعاج» ليتمكن من تحويل هاتفك إلى الوضع الصامت مع بداية كل أذان وإعادته كما كان بعد انتهاء المدة.',
+              'يحتاج التطبيق إلى إذن الوصول إلى «عدم الإزعاج» ليتمكن من كتم المكالمات والإشعارات مع بداية كل أذان وإعادتها كما كانت بعد انتهاء المدة. صوت الأذان نفسه يظل مسموعًا في الوقت نفسه.',
               style: TextStyle(
                 color: AppThemeColors.muted(isDark),
                 fontFamily: 'NotoSansArabic',
@@ -1814,3 +1814,4 @@ Future<bool> _safeZonedSchedule({
     }
   }
 }
+

@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
 import kotlin.math.max
@@ -247,6 +248,150 @@ object GlassWidgetRenderer {
         return bitmap
     }
 
+    /** نسبة البلور/الحليب الافتراضية لويدجت الزجاج (0 = شفاف، 1 = حليب كثيف). */
+    const val DEFAULT_GLASS_BLUR_RATIO = 0.62f
+
+    /**
+     * خلفية "زجاج سائل" بستايل iOS 26 للويدجت.
+     *
+     * خطوات الرسم:
+     * 1. طبقة ألوان صغيرة (مقاسها بيتحدد من [blurRatio]) فيها بقع ألوان من
+     *    ورق الحائط + لون الويدجت.
+     * 2. تكبيرها لمقاس الويدجت بفلتر ناعم — ده بلور حقيقي (box blur) على
+     *    طبقة الألوان، مش على ورق الحائط.
+     * 3. ستارة حليبية شفافة قوتها بتزيد مع [blurRatio].
+     * 4. لمعة قطرية على الحرف الشمال فوق + ظل خفيف تحت + إضاءة داخلية على
+     *    الحدود = إحساس العمق بتاع الزجاج.
+     * 5. نويز ناعم جداً يكسر البلاطة.
+     *
+     * صريح: ورق الحائط اللي ورا الويدجت مش بيتبلور — RemoteViews مبيدعمش ده.
+     */
+    fun createLiquidGlassBitmap(
+        context: Context,
+        widthPx: Int,
+        heightPx: Int,
+        accentColor: Int,
+        blurRatio: Float = DEFAULT_GLASS_BLUR_RATIO
+    ): Bitmap {
+        val w = widthPx.coerceAtLeast(140)
+        val h = heightPx.coerceAtLeast(100)
+        val ratio = blurRatio.coerceIn(0f, 1f)
+        val density = context.resources.displayMetrics.density.coerceIn(1f, 3f)
+        val radius = 24f * density
+
+        val wallpaper = readWallpaperTheme(context)
+        val primaryPastel = vibrantPastelForGlass(wallpaper.primaryColor, accentColor)
+        val secondaryPastel = vibrantPastelForGlass(wallpaper.secondaryColor, accentColor)
+        val accentPastel = vibrantPastelForGlass(accentColor, accentColor)
+
+        // 1) طبقة ألوان مصغّرة: كل ما [blurRatio] يزيد، التصغير يزيد = بلور أقوى.
+        val downscale = (3f + ratio * 11f).roundToInt().coerceIn(3, 16)
+        val smallW = (w / downscale).coerceAtLeast(24)
+        val smallH = (h / downscale).coerceAtLeast(18)
+        val small = Bitmap.createBitmap(smallW, smallH, Bitmap.Config.ARGB_8888)
+        val smallCanvas = Canvas(small)
+        val sf = max(smallW, smallH).toFloat()
+
+        val baseTint = blendColor(Color.WHITE, primaryPastel, 0.20f)
+        smallCanvas.drawColor(withAlpha(baseTint, 255))
+
+        smallCanvas.drawCircle(
+            smallW * 0.34f, smallH * 0.60f, sf * 0.72f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(accentPastel, 150) }
+        )
+        smallCanvas.drawCircle(
+            smallW * 0.82f, smallH * 0.26f, sf * 0.62f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(primaryPastel, 132) }
+        )
+        smallCanvas.drawCircle(
+            smallW * 0.14f, smallH * 0.88f, sf * 0.58f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondaryPastel, 122) }
+        )
+
+        // 2) تكبير بفلتر = بلور حقيقي على طبقة الألوان.
+        val blurred = Bitmap.createScaledBitmap(small, w, h, true)
+        small.recycle()
+
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(blurred, 0f, 0f, bitmapPaint)
+        blurred.recycle()
+
+        // 3) ستارة حليبية: قوتها من [blurRatio].
+        val milkAlpha = (96 + ratio * 124).toInt().coerceIn(96, 220)
+        val milkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, 0f, w.toFloat(), h.toFloat(),
+                intArrayOf(
+                    Color.argb(milkAlpha, 255, 255, 255),
+                    Color.argb((milkAlpha * 0.74f).toInt(), 255, 255, 255),
+                    Color.argb((milkAlpha * 0.88f).toInt(), 255, 255, 255)
+                ),
+                floatArrayOf(0f, 0.52f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), milkPaint)
+
+        // 4) لمعة قطرية على الحرف الشمال فوق.
+        val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                -w * 0.12f, -h * 0.12f, w * 0.92f, h * 0.88f,
+                intArrayOf(
+                    Color.argb(150, 255, 255, 255),
+                    Color.argb(34, 255, 255, 255),
+                    Color.TRANSPARENT
+                ),
+                floatArrayOf(0f, 0.32f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sheenPaint)
+
+        // ظل خفيف تحت يدّي إحساس بالعمق.
+        val bottomShadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, h * 0.55f, 0f, h.toFloat(),
+                intArrayOf(Color.TRANSPARENT, Color.argb(30, 15, 23, 42)),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, h * 0.55f, w.toFloat(), h.toFloat(), bottomShadePaint)
+
+        // 5) حدود الزجاج: خط فاتح خارجي + خط أرفع جواه.
+        val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val innerRect = RectF(
+            1.6f * density,
+            1.6f * density,
+            w - 1.6f * density,
+            h - 1.6f * density
+        )
+        val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.2f * density
+            color = Color.argb(190, 255, 255, 255)
+        }
+        canvas.drawRoundRect(rect, radius, radius, edgePaint)
+        edgePaint.strokeWidth = 1.1f * density
+        edgePaint.color = Color.argb(96, 255, 255, 255)
+        canvas.drawRoundRect(innerRect, radius, radius, edgePaint)
+
+        // 6) نويز ناعم.
+        val noisePaint = Paint().apply {
+            shader = BitmapShader(
+                getOrCreateNoiseBitmap(),
+                Shader.TileMode.REPEAT,
+                Shader.TileMode.REPEAT
+            )
+            alpha = 10
+        }
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), noisePaint)
+
+        return bitmap
+    }
+
     private fun readWallpaperTheme(context: Context): WallpaperThemeInfo {
         val fallbackPrimary = Color.parseColor("#FF7594")
         val fallbackSecondary = Color.parseColor("#7DD3FC")
@@ -361,3 +506,4 @@ object GlassWidgetRenderer {
         return noise
     }
 }
+

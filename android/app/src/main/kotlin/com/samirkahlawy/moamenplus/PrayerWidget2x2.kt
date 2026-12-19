@@ -99,8 +99,9 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                 val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
                     context, appWidgetManager, appWidgetId, 176, 176
                 )
-                val backdrop = GlassWidgetRenderer.createGlassBackdropBitmap(
-                    context, pxW, pxH, accentColor
+                val backdrop = GlassWidgetRenderer.createLiquidGlassBitmap(
+                    context, pxW, pxH, accentColor,
+                    GlassWidgetRenderer.DEFAULT_GLASS_BLUR_RATIO
                 )
                 views.setImageViewBitmap(R.id.widget_glass_layer, backdrop)
             } catch (e: Throwable) {
@@ -168,3 +169,4 @@ class PrayerWidget2x2 : AppWidgetProvider() {
         }
     }
 }
+

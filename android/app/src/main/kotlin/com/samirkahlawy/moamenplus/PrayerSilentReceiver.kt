@@ -19,7 +19,7 @@ class PrayerSilentReceiver : BroadcastReceiver() {
                     PrayerSilentScheduler.EXTRA_EXPECTED_END_MILLIS,
                     0L
                 )
-                PrayerSilentScheduler.restoreRingerModeIfNeeded(
+                PrayerSilentScheduler.restoreSilentModeIfNeeded(
                     context = context,
                     expectedEndMillis = expectedEndMillis,
                     force = false
@@ -29,3 +29,4 @@ class PrayerSilentReceiver : BroadcastReceiver() {
         }
     }
 }
+

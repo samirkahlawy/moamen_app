@@ -73,7 +73,9 @@ class UnifiedSearchScreen extends StatefulWidget {
 class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
     with TickerProviderStateMixin {
   // ── cache ──────────────────────────────────────────────────────
-  static const int _maxQuranResults = 100000000;
+  // سقف نتائج القرآن. كل نتيجة بترسم مقطع من المصحف الڤيكتور، وكل مقطع
+  // بيفتح صفحة كاملة من المحرّك، فسقف عالي = ذاكرة تنفجر على كلمة شائعة.
+  static const int _maxQuranResults = 200;
   static Future<List<_QuranSearchEntry>>? _quranIndexFuture;
   static List<_QuranSearchEntry>? _cachedQuranIndex;
   static Future<List<SearchableHadith>>? _hadithIndexFuture;
@@ -2481,3 +2483,4 @@ const List<Map<String, String>> _hadithBooks = [
     'jsonPath': 'assets/data/by_book/the_9_books/darimi.json',
   },
 ];
+

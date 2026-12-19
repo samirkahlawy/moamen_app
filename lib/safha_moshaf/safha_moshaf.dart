@@ -633,7 +633,7 @@ class _QvpMushafStore {
     : _engineFactory = engineFactory;
 
   static const String _assetsDir = 'assets/qvp/pages';
-  static const int _maxCachedPages = 8;
+  static const int _maxCachedPages = 5;
 
   final QvpEngine Function()? _engineFactory;
   final LinkedHashMap<int, QvpPage> _pages = LinkedHashMap();
@@ -6337,3 +6337,4 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
     );
   }
 }
+

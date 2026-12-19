@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:moamen_app/app_theme.dart';
+import 'package:moamen_app/quran_widget_bridge.dart';
 import 'package:moamen_app/navigation_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quran/quran.dart' as quran;
@@ -1526,6 +1527,8 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
     _player.setReleaseMode(ReleaseMode.release);
     _downloads.addListener(_onDownloadServiceChanged);
     _bindPlayer();
+    QuranWidgetBridge.listen(_onWidgetCommand);
+    _syncWidget();
     _refreshDownloadedState();
   }
 
@@ -1538,6 +1541,7 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
     }
     _pulseController.dispose();
     _player.dispose();
+    QuranWidgetBridge.unlisten();
     super.dispose();
   }
 
@@ -1555,6 +1559,7 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
       ..add(
         _player.onPlayerStateChanged.listen((state) {
           if (mounted) setState(() => _playerState = state);
+          _syncWidget();
         }),
       )
       ..add(
@@ -1598,6 +1603,31 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
     await _playCurrentSurah();
   }
 
+  /// أمر جاي من أزرار الويدجت.
+  Future<void> _onWidgetCommand(String command) async {
+    switch (command) {
+      case 'toggle':
+        await _playOrPause();
+        break;
+      case 'next':
+        await _changeSurah(1, autoPlay: _isPlaying);
+        break;
+      case 'previous':
+        await _changeSurah(-1, autoPlay: _isPlaying);
+        break;
+    }
+    _syncWidget();
+  }
+
+  /// بيبعت الحالة الحالية لويدجت الشاشة الرئيسية.
+  void _syncWidget() {
+    QuranWidgetBridge.sync(
+      reciter: widget.reciter.name,
+      surah: quran.getSurahNameArabic(_surahNumber),
+      playing: _isPlaying,
+    );
+  }
+
   Future<void> _playCurrentSurah() async {
     setState(() {
       _isPreparing = true;
@@ -1639,6 +1669,7 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
     });
     await _refreshDownloadedState();
     if (wasPlaying) await _playCurrentSurah();
+    _syncWidget();
   }
 
   Future<void> _seek(double value) async {
@@ -3960,3 +3991,4 @@ String _normalizeArabic(String value) {
       .replaceAll('ى', 'ي')
       .trim();
 }
+

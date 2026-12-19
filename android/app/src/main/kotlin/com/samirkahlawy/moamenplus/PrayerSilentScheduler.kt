@@ -19,6 +19,7 @@ object PrayerSilentScheduler {
 
     private const val KEY_IS_ACTIVE = "is_silent_session_active"
     private const val KEY_SAVED_RINGER_MODE = "saved_ringer_mode"
+    private const val KEY_SAVED_INTERRUPTION_FILTER = "saved_interruption_filter"
     private const val KEY_ACTIVE_END_MILLIS = "active_session_end_millis"
     private const val KEY_SCHEDULED_CODES = "scheduled_request_codes"
 
@@ -51,6 +52,19 @@ object PrayerSilentScheduler {
         return prefs.getBoolean(KEY_ENABLED, false)
     }
 
+    /**
+     * من أندرويد 15 (API 35) ولو targetSdk 35+، التطبيق مش بيقدر يغيّر حالة
+     * عدم الإزعاج العامة: كل استدعاء لـ setInterruptionFilter بيعمل أو يحدّث
+     * AutomaticZenRule ضمنية خاصة بالتطبيق، والنظام بيجمع القواعد ويطبّق
+     * الأكثر تقييداً.
+     *
+     * يعني مفيش «فلتر قديم» نحفظه ونرجّعه — currentInterruptionFilter بيرجّع
+     * ناتج تجميع قواعد كل التطبيقات والمستخدم، مش قاعدتنا. بنطفي قاعدتنا
+     * بـ INTERRUPTION_FILTER_ALL وبس، والباقي بيفضل زي ما هو.
+     */
+    private fun usesImplicitZenRule(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= 35 && context.applicationInfo.targetSdkVersion >= 35
+
     fun getDurationMinutes(context: Context): Int {
         val prefs = context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE)
         val raw = prefs.all[KEY_DURATION_MINUTES]
@@ -71,7 +85,7 @@ object PrayerSilentScheduler {
         cancelAllAlarms(context)
 
         if (!isFeatureEnabled(context)) {
-            restoreRingerModeIfNeeded(context, expectedEndMillis = 0L, force = true)
+            restoreSilentModeIfNeeded(context, expectedEndMillis = 0L, force = true)
             return false
         }
 
@@ -159,7 +173,7 @@ object PrayerSilentScheduler {
         if (currentlyInSilentWindow && activeEndMillis > nowMillis) {
             enterSilentMode(context, activeEndMillis)
         } else if (isSessionActive(context)) {
-            restoreRingerModeIfNeeded(context, expectedEndMillis = 0L, force = true)
+            restoreSilentModeIfNeeded(context, expectedEndMillis = 0L, force = true)
         }
 
         return true
@@ -168,28 +182,41 @@ object PrayerSilentScheduler {
     fun enterSilentMode(context: Context, endTimeMillis: Long) {
         if (!isFeatureEnabled(context) || !hasDndPermission(context)) return
 
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val nativePrefs = context.getSharedPreferences(NATIVE_PREFS, Context.MODE_PRIVATE)
         val alreadyActive = nativePrefs.getBoolean(KEY_IS_ACTIVE, false)
 
         val editor = nativePrefs.edit()
-        if (!alreadyActive) {
-            editor.putInt(KEY_SAVED_RINGER_MODE, audioManager.ringerMode)
+        // على أندرويد 15+ (targetSdk 35+) مفيش معنى لحفظ الفلتر العام:
+        // مش هو اللي بنغيّره، والقيمة اللي بنقراها ناتج تجميع كل القواعد.
+        if (!alreadyActive && !usesImplicitZenRule(context)) {
+            editor.putInt(
+                KEY_SAVED_INTERRUPTION_FILTER,
+                notificationManager.currentInterruptionFilter
+            )
         }
         editor.putBoolean(KEY_IS_ACTIVE, true)
         editor.putLong(KEY_ACTIVE_END_MILLIS, endTimeMillis)
         editor.apply()
 
+        // وضع "المنبهات فقط" بدل تحويل الجرس لوضع صامت:
+        // المكالمات والإشعارات بتتقفل، لكن المنبهات (وقناة الأذان المتسجلة كـ alarm)
+        // بتعدّي. تحويل ringerMode لصامت هو اللي كان بيكتم صوت الأذان نفسه.
         try {
-            if (audioManager.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
+            if (notificationManager.currentInterruptionFilter !=
+                NotificationManager.INTERRUPTION_FILTER_ALARMS
+            ) {
+                notificationManager.setInterruptionFilter(
+                    NotificationManager.INTERRUPTION_FILTER_ALARMS
+                )
             }
         } catch (_: SecurityException) {
             // Permission may have been revoked by user in system settings.
         }
     }
 
-    fun restoreRingerModeIfNeeded(
+    fun restoreSilentModeIfNeeded(
         context: Context,
         expectedEndMillis: Long,
         force: Boolean = false
@@ -203,15 +230,45 @@ object PrayerSilentScheduler {
             return
         }
 
-        val savedRingerMode = nativePrefs.getInt(KEY_SAVED_RINGER_MODE, AudioManager.RINGER_MODE_NORMAL)
+        val savedFilter = nativePrefs.getInt(
+            KEY_SAVED_INTERRUPTION_FILTER,
+            NotificationManager.INTERRUPTION_FILTER_ALL
+        )
+        // ترحيل: نسخة قديمة كانت بتحوّل الجرس لصامت وتسيب المفتاح ده.
+        val hadSavedRingerMode = nativePrefs.contains(KEY_SAVED_RINGER_MODE)
+        val savedRingerMode =
+            nativePrefs.getInt(KEY_SAVED_RINGER_MODE, AudioManager.RINGER_MODE_NORMAL)
 
         nativePrefs.edit()
             .putBoolean(KEY_IS_ACTIVE, false)
             .putLong(KEY_ACTIVE_END_MILLIS, 0L)
+            .remove(KEY_SAVED_INTERRUPTION_FILTER)
+            .remove(KEY_SAVED_RINGER_MODE)
             .apply()
 
         if (!hasDndPermission(context)) return
 
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        try {
+            if (usesImplicitZenRule(context)) {
+                // بنطفي قاعدتنا الضمنية. الفلتر العام مش بتاعنا ومش بنلمسه:
+                // setInterruptionFilter(ALL) بيطفي القاعدة بتاعتنا وبس.
+                notificationManager.setInterruptionFilter(
+                    NotificationManager.INTERRUPTION_FILTER_ALL
+                )
+            } else if (notificationManager.currentInterruptionFilter ==
+                NotificationManager.INTERRUPTION_FILTER_ALARMS
+            ) {
+                // قبل أندرويد 15 الاستدعاء بيغيّر الحالة العامة فعلاً،
+                // فبنرجّع اللي كان متسجل.
+                notificationManager.setInterruptionFilter(savedFilter)
+            }
+        } catch (_: SecurityException) {
+            // Ignore if system policy access was revoked.
+        }
+
+        if (!hadSavedRingerMode) return
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         try {
             if (audioManager.ringerMode == AudioManager.RINGER_MODE_SILENT &&
@@ -291,3 +348,4 @@ object PrayerSilentScheduler {
         nativePrefs.edit().remove(KEY_SCHEDULED_CODES).apply()
     }
 }
+

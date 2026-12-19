@@ -16,7 +16,7 @@ class MushafPassageSource {
   static final MushafPassageSource instance = MushafPassageSource._();
 
   static const String _assetsDir = 'assets/qvp/pages';
-  static const int _maxPages = 10;
+  static const int _maxPages = 6;
 
   QvpEngine? _engine;
   Future<QvpEngine>? _engineFuture;
@@ -96,6 +96,8 @@ class MushafPassageSource {
     } else {
       _pins[pageNumber] = count;
     }
+    // بعد ما الصفحة تتحرر، الكاش يقدر يصغّر نفسه بدل ما يفضل متضخّم.
+    _evict();
   }
 
   void _touch(int pageNumber) {
@@ -178,6 +180,14 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
   Object? _error;
   bool _loading = true;
 
+  /// الصفحة اللي إحنا حاجزينها فعلاً (مش بالضرورة widget.page بعد تحديث الودجت).
+  int? _pinnedPage;
+
+  /// تخطيط المقطع والهايلايت محسوبين مرة واحدة لكل عرض.
+  QvpPassageLayout? _layout;
+  double? _layoutWidth;
+  List<Rect> _bands = const <Rect>[];
+
   @override
   void initState() {
     super.initState();
@@ -192,6 +202,14 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
         oldWidget.ayah != widget.ayah) {
       _release();
       _load();
+      return;
+    }
+    // نفس الآية بس الاستعلام أو المقاس اتغير: التخطيط والهايلايت لازم يتعادوا.
+    if (oldWidget.query != widget.query ||
+        oldWidget.scale != widget.scale ||
+        oldWidget.lineSpacing != widget.lineSpacing ||
+        oldWidget.maxRows != widget.maxRows) {
+      _layoutWidth = null;
     }
   }
 
@@ -199,9 +217,25 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
     setState(() {
       _loading = true;
       _error = null;
+      _layout = null;
+      _layoutWidth = null;
+      _bands = const <Rect>[];
     });
+
+    final pageNumber = widget.page;
+    // صفحة غير صالحة: منعرضش الـ fallback ونحجز pin على صفحة مش موجودة.
+    if (pageNumber < 1) {
+      setState(() => _loading = false);
+      return;
+    }
+
+    var pinTaken = false;
     try {
-      final page = await _source.pin(widget.page);
+      // pin() بيزوّد العدّاد بشكل متزامن قبل أول await، فلو اللي بعده فشل
+      // لازم نرجّعه — وإلا الصفحة تفضل محجوزة وما تتطردش من الكاش.
+      final pending = _source.pin(pageNumber);
+      pinTaken = true;
+      final page = await pending;
       final passage = QvpPassage.load(
         <QvpPage>[page],
         widget.surah,
@@ -210,19 +244,18 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
       );
       if (!mounted) {
         passage.dispose();
-        _source.unpin(widget.page);
+        _source.unpin(pageNumber);
         return;
       }
       setState(() {
         _page = page;
         _passage = passage;
+        _pinnedPage = pageNumber;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) {
-        _source.unpin(widget.page);
-        return;
-      }
+      if (pinTaken) _source.unpin(pageNumber);
+      if (!mounted) return;
       setState(() {
         _error = error;
         _loading = false;
@@ -234,7 +267,17 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
     _passage?.dispose();
     _passage = null;
     _page = null;
-    _source.unpin(widget.page);
+    _layout = null;
+    _layoutWidth = null;
+    _bands = const <Rect>[];
+
+    // بنفكّ الصفحة اللي حجزناها فعلاً. استخدام widget.page هنا كان بيفكّ
+    // صفحة غلط لما نفس الكارت يتبدّل بآية على صفحة تانية.
+    final pinned = _pinnedPage;
+    if (pinned != null) {
+      _pinnedPage = null;
+      _source.unpin(pinned);
+    }
   }
 
   @override
@@ -256,21 +299,10 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
 
-        final layout = _passage!.layout(
-          QvpPassageSpec(
-            width: width,
-            scale: widget.scale,
-            lineSpacing: widget.lineSpacing,
-            padding: 2,
-            align: QvpPassageAlign.right,
-            maxRows: widget.maxRows,
-            keepAyahMark: true,
-          ),
-        );
+        _ensureLayout(width);
 
+        final layout = _layout;
         if (layout == null) return fallback ?? const SizedBox(height: 48);
-
-        final bands = _highlightBands(layout);
 
         return SizedBox(
           width: width,
@@ -278,15 +310,39 @@ class _MushafPassageCardState extends State<MushafPassageCard> {
           child: CustomPaint(
             painter: _MushafPassagePainter(
               layout: layout,
-              pages: <int, QvpPage>{widget.page: _page!},
+              pages: <int, QvpPage>{_pinnedPage ?? widget.page: _page!},
               ink: widget.ink,
-              bands: bands,
+              bands: _bands,
               bandColor: widget.highlight,
             ),
           ),
         );
       },
     );
+  }
+
+  /// يحسب تخطيط المقطع مرة واحدة لكل عرض، بدل ما يعيد تشكيل الآية
+  /// في كل layout pass (وده اللي كان بيعمل تقطيع في السكرول).
+  void _ensureLayout(double width) {
+    final passage = _passage;
+    if (passage == null) return;
+    if (_layout != null && _layoutWidth == width) return;
+
+    final next = passage.layout(
+      QvpPassageSpec(
+        width: width,
+        scale: widget.scale,
+        lineSpacing: widget.lineSpacing,
+        padding: 2,
+        align: QvpPassageAlign.right,
+        maxRows: widget.maxRows,
+        keepAyahMark: true,
+      ),
+    );
+
+    _layout = next;
+    _layoutWidth = width;
+    _bands = next == null ? const <Rect>[] : _highlightBands(next);
   }
 
   /// Rects behind the words whose text contains the query.
@@ -390,3 +446,4 @@ class _MushafPassagePainter extends CustomPainter {
         oldDelegate.bands.length != bands.length;
   }
 }
+

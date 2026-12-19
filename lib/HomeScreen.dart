@@ -47,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _isLoadingPrayerTimes = true;
   Timer? _prayerTimesTimer;
   Timer? _exactTransitionTimer;
+  bool _isTabVisible = true;
 
   @override
   void initState() {
@@ -71,6 +72,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _prayerTimesTimer?.cancel();
     _exactTransitionTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.of(context);
+    if (visible == _isTabVisible) return;
+    _isTabVisible = visible;
+    // رجع للتاب: سينك واحد فوراً بدل ما نستنى التايمر الجاي (٣٠ ثانية).
+    if (visible && _dailyPrayerTimes != null) _syncPrayerTimesAndTheme();
   }
 
   @override
@@ -113,6 +124,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _syncPrayerTimesAndTheme() {
+    // التاب مخفي: مفيش داعي نعيد الحساب ونبني الشاشة كلها.
+    if (!_isTabVisible) return;
     final currentPrayerTimes = _dailyPrayerTimes;
     if (!mounted || currentPrayerTimes == null) return;
 
@@ -1605,4 +1618,5 @@ class _LivePrayerCountdownWidgetState
     );
   }
 }
+
 
