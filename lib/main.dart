@@ -26,11 +26,14 @@ class MoamenApp extends StatelessWidget {
         darkTheme: AppThemes.dark(),
         themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
         home: const IslamicSplashScreen(),
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
-          child: child!,
+        builder: (context, child) => RepaintBoundary(
+          key: AppThemeController.captureKey,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: isDark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: child!,
+          ),
         ),
       ),
     );

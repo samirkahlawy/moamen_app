@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -38,8 +37,21 @@ const Map<String, Color> _mushafStyleColors = {
   'ayahMark': Color(0xFF8B6F3E),
   'numeral': Color(0xFF8B6F3E),
   'headers': Color(0xFF6B5B3E),
+  'ayahMarkDark': Color(0xFFC9A86A),
+  'numeralDark': Color(0xFFE7D3A3),
+  'headersDark': Color(0xFFE7D3A3),
   'highlightBand': Color(0xFFF0E6C2),
   'highlightBandDark': Color(0xFF3E351B),
+};
+
+/// Dark-mode repaints for `mushaf-hafs-adi` surah header parts (2..7).
+const Map<int, Color> _surahHeaderDarkPartColors = {
+  2: Color(0xFF172C26), // center/outer trim: deep emerald-charcoal
+  3: Color(0xFF9E844D), // outer rosette petals: muted antique gold
+  4: Color(0xFFC9A86A), // inner rosette accents: warm gold
+  5: Color(0xFF285F52), // botanical fill: muted emerald
+  6: Color(0xFF1B443B), // frame green: deep forest teal
+  7: Color(0xFF8CA69C), // filigree outline: soft sage
 };
 const QvpViewLayout _mushafVectorLayout = QvpViewLayout(
   padTop: 10,
@@ -76,9 +88,6 @@ class _TafsirTheme {
 
   static Color card(BuildContext context) =>
       isDark(context) ? _tafsirDarkCard : Colors.white;
-
-  static Color verseCard(BuildContext context) =>
-      isDark(context) ? const Color(0xFF112421) : const Color(0xFFFCFAF4);
 
   static Color ink(BuildContext context) =>
       isDark(context) ? _tafsirDarkInk : _tafsirInk;
@@ -220,15 +229,25 @@ _RemoteTafsir? _remoteTafsirById(String id) {
   return null;
 }
 
-Future<List<_RemoteTafsir>> _downloadedTafsirSources() async {
+List<_RemoteTafsir>? _cachedDownloadedTafsirs;
+
+Future<List<_RemoteTafsir>> _downloadedTafsirSources({
+  bool forceRefresh = false,
+}) async {
+  if (!forceRefresh && _cachedDownloadedTafsirSourcesReady()) {
+    return _cachedDownloadedTafsirs!;
+  }
   final downloaded = <_RemoteTafsir>[];
   for (final source in _remoteTafsirs) {
     if (await _isTafsirDownloaded(source)) {
       downloaded.add(source);
     }
   }
+  _cachedDownloadedTafsirs = downloaded;
   return downloaded;
 }
+
+bool _cachedDownloadedTafsirSourcesReady() => _cachedDownloadedTafsirs != null;
 
 Future<bool> _isTafsirDownloaded(_RemoteTafsir source) async {
   final file = await _tafsirFileFor(source);
@@ -638,6 +657,7 @@ class _QvpMushafStore {
   final QvpEngine Function()? _engineFactory;
   final LinkedHashMap<int, QvpPage> _pages = LinkedHashMap();
   final Map<int, Future<QvpPage>> _inFlight = {};
+  final Map<int, bool> _appliedDarkMode = {};
 
   QvpEngine? _engine;
   QvpAtlas? _atlas;
@@ -646,6 +666,7 @@ class _QvpMushafStore {
   Future<void>? _initFuture;
   bool _disposed = false;
   int _activePage = 1;
+  bool _isDark = false;
 
   Size _lastViewportSize = Size.zero;
   Color? _lastInkColor;
@@ -656,9 +677,63 @@ class _QvpMushafStore {
   }
 
   /// Records viewport metrics so preloaded neighbours can pre-record their ink picture.
-  void updateRenderContext(Size viewportSize, Color inkColor) {
+  void updateRenderContext(Size viewportSize, Color inkColor, {bool? isDark}) {
     _lastViewportSize = viewportSize;
     _lastInkColor = inkColor;
+    if (isDark != null) {
+      _isDark = isDark;
+    }
+  }
+
+  /// Applies the ornament dress and theme colours for the current brightness mode.
+  void applyAppearance(int pageNumber, QvpPage page, {required bool isDark}) {
+    if (_disposed || page.isDisposed) return;
+    final normalized = pageNumber.clamp(1, _mushafPageCount);
+    _isDark = isDark;
+    if (_appliedDarkMode[normalized] == isDark) return;
+
+    final ornaments = _ornaments;
+    if (ornaments != null && !ornaments.isDisposed) {
+      try {
+        final List<(Object, int, Object)> partColors;
+        if (isDark) {
+          final headerOrnament = ornaments.find(
+            QvpOrnamentKind.surahHeader,
+            kMushafOrnamentStyle,
+          );
+          partColors = headerOrnament == null
+              ? const []
+              : [
+                  for (final entry in _surahHeaderDarkPartColors.entries)
+                    (headerOrnament, entry.key, entry.value),
+                ];
+        } else {
+          partColors = const [];
+        }
+        page.dress(
+          ornaments,
+          QvpDressSpec(
+            surahHeader: kMushafOrnamentStyle,
+            ayahMark: kMushafOrnamentStyle,
+            colors: partColors,
+          ),
+        );
+      } catch (e) {
+        debugPrint(
+          'QVP dress($kMushafOrnamentStyle) failed on page $normalized: $e',
+        );
+        // If the style is unavailable, keep the printed page decorations.
+      }
+    }
+
+    page.theme(
+      QvpTheme(
+        ayahMark: _mushafStyleColors[isDark ? 'ayahMarkDark' : 'ayahMark'],
+        numeral: _mushafStyleColors[isDark ? 'numeralDark' : 'numeral'],
+        headers: _mushafStyleColors[isDark ? 'headersDark' : 'headers'],
+      ),
+    );
+    _appliedDarkMode[normalized] = isDark;
   }
 
   /// Returns a cached [QvpPage] synchronously if already loaded and not disposed.
@@ -751,29 +826,7 @@ class _QvpMushafStore {
         throw StateError('_QvpMushafStore is disposed');
       }
 
-      final ornaments = _ornaments;
-      if (ornaments != null && !ornaments.isDisposed) {
-        try {
-          page.dress(
-            ornaments,
-            const QvpDressSpec(
-              surahHeader: kMushafOrnamentStyle,
-              ayahMark: kMushafOrnamentStyle,
-            ),
-          );
-        } catch (e) {
-          debugPrint('QVP dress($kMushafOrnamentStyle) failed on page $normalized: $e');
-          // If the style is unavailable, keep the printed page decorations.
-        }
-      }
-
-      page.theme(
-        QvpTheme(
-          ayahMark: _mushafStyleColors['ayahMark'],
-          numeral: _mushafStyleColors['numeral'],
-          headers: _mushafStyleColors['headers'],
-        ),
-      );
+      applyAppearance(normalized, page, isDark: _isDark);
 
       _pages.remove(normalized);
       _pages[normalized] = page;
@@ -818,6 +871,7 @@ class _QvpMushafStore {
       if (_pages.length <= _maxCachedPages) break;
       if ((key - _activePage).abs() <= 1) continue;
       final evicted = _pages.remove(key);
+      _appliedDarkMode.remove(key);
       evicted?.dispose();
     }
   }
@@ -830,6 +884,7 @@ class _QvpMushafStore {
     }
     _pages.clear();
     _inFlight.clear();
+    _appliedDarkMode.clear();
     _ornaments?.dispose();
     _ornaments = null;
     _atlas?.dispose();
@@ -1282,7 +1337,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       builder: (sheetContext) {
         return Directionality(
           textDirection: TextDirection.rtl,
-          child: _TafsirSheet(ayah: ayah, loadAdjacentAyah: _loadAdjacentAyah),
+          child: _TafsirSheet(
+            ayah: ayah,
+            qvpStore: _qvpStore,
+            loadAdjacentAyah: _loadAdjacentAyah,
+          ),
         );
       },
     );
@@ -2103,6 +2162,20 @@ class _MushafPageViewState extends State<_MushafPageView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isDark = _TafsirTheme.isDark(context);
+    final activeQvpPage = _qvpPage;
+    if (activeQvpPage != null && !activeQvpPage.isDisposed) {
+      widget.qvpStore.applyAppearance(
+        widget.page.number,
+        activeQvpPage,
+        isDark: isDark,
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _clearActiveHighlight();
     _viewController.dispose();
@@ -2138,6 +2211,11 @@ class _MushafPageViewState extends State<_MushafPageView> {
     }
     _qvpPageFuture = widget.qvpStore.loadPage(widget.page.number).then((page) {
       if (mounted) {
+        widget.qvpStore.applyAppearance(
+          widget.page.number,
+          page,
+          isDark: _TafsirTheme.isDark(context),
+        );
         setState(() => _qvpPage = page);
       }
       return page;
@@ -2287,7 +2365,11 @@ class _MushafPageViewState extends State<_MushafPageView> {
                           viewportConstraints.maxWidth,
                           viewportConstraints.maxHeight,
                         );
-                        widget.qvpStore.updateRenderContext(size, inkColor);
+                        widget.qvpStore.updateRenderContext(
+                          size,
+                          inkColor,
+                          isDark: isDark,
+                        );
 
                         return _MushafVectorPageSurface(
                           pageNumber: widget.page.number,
@@ -3485,10 +3567,15 @@ String _irabTagLabel(String tag) {
 
 class _TafsirSheet extends StatefulWidget {
   final _MushafAyah ayah;
+  final _QvpMushafStore qvpStore;
   final Future<_MushafAyah?> Function(_MushafAyah currentAyah, bool next)
   loadAdjacentAyah;
 
-  const _TafsirSheet({required this.ayah, required this.loadAdjacentAyah});
+  const _TafsirSheet({
+    required this.ayah,
+    required this.qvpStore,
+    required this.loadAdjacentAyah,
+  });
 
   @override
   State<_TafsirSheet> createState() => _TafsirSheetState();
@@ -3498,7 +3585,8 @@ class _TafsirSheetState extends State<_TafsirSheet> {
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
   late _MushafAyah _currentAyah;
-  late Future<List<_RemoteTafsir>> _downloadedSourcesFuture;
+  List<_RemoteTafsir> _downloadedSources =
+      _cachedDownloadedTafsirs ?? const <_RemoteTafsir>[];
   late Future<String?> _tafsirFuture;
   Future<List<_IrabWord>>? _irabWordsFuture;
   final Map<String, double?> _downloadProgressById = {};
@@ -3506,7 +3594,6 @@ class _TafsirSheetState extends State<_TafsirSheet> {
   String _selectedTafsirId = _builtInTafsirId;
   bool _isLoading = false;
   bool _showMoreTafsirs = false;
-  final bool _sheetExpanded = false;
   bool _irabStateLoaded = false;
   bool _irabDownloaded = false;
   bool _isDownloadingIrab = false;
@@ -3516,9 +3603,15 @@ class _TafsirSheetState extends State<_TafsirSheet> {
   void initState() {
     super.initState();
     _currentAyah = widget.ayah;
-    _downloadedSourcesFuture = _downloadedTafsirSources();
     _tafsirFuture = _loadSelectedTafsir();
+    _refreshDownloadedSources();
     _refreshIrabState();
+  }
+
+  Future<void> _refreshDownloadedSources({bool forceRefresh = false}) async {
+    final sources = await _downloadedTafsirSources(forceRefresh: forceRefresh);
+    if (!mounted) return;
+    setState(() => _downloadedSources = sources);
   }
 
   @override
@@ -3650,11 +3743,11 @@ class _TafsirSheetState extends State<_TafsirSheet> {
       setState(() {
         _downloadingSourceIds.remove(source.id);
         _downloadProgressById.remove(source.id);
-        _downloadedSourcesFuture = _downloadedTafsirSources();
         _selectedTafsirId = source.id;
         _showMoreTafsirs = false;
         _refreshTafsirFuture();
       });
+      unawaited(_refreshDownloadedSources(forceRefresh: true));
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3743,189 +3836,136 @@ class _TafsirSheetState extends State<_TafsirSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final isDark = _TafsirTheme.isDark(context);
+    final downloaded = _downloadedSources;
+    final displaySources = _displaySources(downloaded);
+    final downloadedIds = downloaded.map((source) => source.id).toSet();
+    final sheetBg = isDark
+        ? const Color(0xFF0D1F1B)
+        : const Color(0xFFF5F0DC);
+    final topBorder = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : const Color(0xFFE2D8B8);
 
-    return FutureBuilder<List<_RemoteTafsir>>(
-      future: _downloadedSourcesFuture,
-      builder: (context, snapshot) {
-        final downloaded = snapshot.data ?? const <_RemoteTafsir>[];
-        final displaySources = _displaySources(downloaded);
-        final downloadedIds = downloaded.map((source) => source.id).toSet();
-
-        return GestureDetector(
-          onHorizontalDragEnd: _onDragEnd,
-          behavior: HitTestBehavior.opaque,
-          child: DraggableScrollableSheet(
-            controller: _sheetController,
-            expand: false,
-            initialChildSize: 0.88,
-            minChildSize: 0.54,
-            maxChildSize: 1,
-            snap: true,
-            snapSizes: const [0.64, 0.88, 1],
-            builder: (context, scrollController) {
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  // DraggableScrollableSheet يعطي ارتفاعاً محدداً دائماً
-                  // لكن كإجراء احتياطي نستخدم ارتفاع الشاشة
-                  final sheetHeight = constraints.maxHeight.isFinite
-                      ? constraints.maxHeight
-                      : MediaQuery.sizeOf(context).height;
-                  return Material(
-                    color: Colors.transparent,
-                    child: _CrystalGlassBox(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(_sheetExpanded ? 22 : 34),
-                      ),
-                      blur: 8,
-                      opacity: 0.985,
-                      borderColor: isDark
-                          ? Colors.white.withValues(alpha: 0.10)
-                          : const Color(0xFFE8DDC2),
-                      gradientColors: isDark
-                          ? const [
-                              _tafsirDarkSurface,
-                              _tafsirDarkSurfaceAlt,
-                              Color(0xFF071211),
-                            ]
-                          : const [
-                              Color(0xFFFFFEFA),
-                              Color(0xFFFFFBF0),
-                              Color(0xFFF7F1E4),
-                            ],
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.42 : 0.20,
+    return GestureDetector(
+      onHorizontalDragEnd: _onDragEnd,
+      behavior: HitTestBehavior.opaque,
+      child: DraggableScrollableSheet(
+        controller: _sheetController,
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.48,
+        maxChildSize: 0.96,
+        snap: true,
+        snapSizes: const [0.56, 0.72, 0.96],
+        builder: (context, scrollController) {
+          return Material(
+            color: sheetBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              side: BorderSide(color: topBorder, width: 0.8),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                const _TafsirHandle(),
+                _TafsirHeader(
+                  ayah: _currentAyah,
+                  onClose: () => Navigator.pop(context),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: _VectorAyahStrip(
+                    ayah: _currentAyah,
+                    qvpStore: widget.qvpStore,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                  child: _TafsirSourceSelector(
+                    sources: displaySources,
+                    selectedId: _selectedTafsirId,
+                    onSelected: (sourceId) {
+                      setState(() {
+                        _selectedTafsirId = sourceId;
+                        if (sourceId != _irabSourceId) {
+                          _refreshTafsirFuture();
+                        }
+                      });
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: _selectedTafsirId == _irabSourceId
+                      ? _IrabContent(
+                          key: ValueKey(
+                            '${_currentAyah.globalNumber}:irab:$_irabDownloaded',
                           ),
-                          blurRadius: 38,
-                          spreadRadius: -8,
-                          offset: const Offset(0, -12),
-                        ),
-                        BoxShadow(
-                          color: _tafsirGold.withValues(
-                            alpha: isDark ? 0.08 : 0.12,
+                          ayah: _currentAyah,
+                          downloaded: _irabDownloaded,
+                          stateLoaded: _irabStateLoaded,
+                          downloading: _isDownloadingIrab,
+                          progress: _irabDownloadProgress,
+                          wordsFuture: _currentIrabFuture(),
+                          scrollController: scrollController,
+                          bottomPadding:
+                              (_showMoreTafsirs ? 16 : 20) + bottomInset,
+                          onDownload: _downloadIrab,
+                        )
+                      : FutureBuilder<String?>(
+                          key: ValueKey(
+                            '${_currentAyah.globalNumber}:$_selectedTafsirId',
                           ),
-                          blurRadius: 24,
-                          spreadRadius: -10,
-                          offset: const Offset(0, -2),
+                          initialData: _selectedTafsirId == _builtInTafsirId
+                              ? _tafsirByKey['${_currentAyah.surahNumber}:${_currentAyah.numberInSurah}']
+                              : _downloadedTafsirBySource[_selectedTafsirId]?['${_currentAyah.surahNumber}:${_currentAyah.numberInSurah}'],
+                          future: _tafsirFuture,
+                          builder: (context, tafsirSnapshot) {
+                            return _TafsirContent(
+                              ayah: _currentAyah,
+                              snapshot: tafsirSnapshot,
+                              scrollController: scrollController,
+                              bottomPadding:
+                                  (_showMoreTafsirs ? 16 : 20) + bottomInset,
+                            );
+                          },
                         ),
-                      ],
-                      padding: EdgeInsets.zero,
-                      tint: isDark
-                          ? _tafsirDarkSurface
-                          : const Color(0xFFFFFEFA),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(_sheetExpanded ? 22 : 34),
-                        ),
-                        child: SizedBox(
-                          height: sheetHeight,
-                          child: Column(
-                            children: [
-                              const _TafsirHandle(),
-                              _TafsirHeader(
-                                ayah: _currentAyah,
-                                onClose: () => Navigator.pop(context),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 8, 0, 14),
-                                child: _TafsirSourceSelector(
-                                  sources: displaySources,
-                                  selectedId: _selectedTafsirId,
-                                  onSelected: (sourceId) {
-                                    setState(() {
-                                      _selectedTafsirId = sourceId;
-                                      if (sourceId != _irabSourceId) {
-                                        _refreshTafsirFuture();
-                                      }
-                                    });
-                                  },
-                                ),
-                              ),
-                              Expanded(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 240),
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeInCubic,
-                                  child: _selectedTafsirId == _irabSourceId
-                                      ? _IrabContent(
-                                          key: ValueKey(
-                                            '${_currentAyah.globalNumber}:irab:$_irabDownloaded',
-                                          ),
-                                          ayah: _currentAyah,
-                                          downloaded: _irabDownloaded,
-                                          stateLoaded: _irabStateLoaded,
-                                          downloading: _isDownloadingIrab,
-                                          progress: _irabDownloadProgress,
-                                          wordsFuture: _currentIrabFuture(),
-                                          scrollController: scrollController,
-                                          bottomPadding:
-                                              (_showMoreTafsirs ? 18 : 22) +
-                                              bottomInset,
-                                          onDownload: _downloadIrab,
-                                        )
-                                      : FutureBuilder<String?>(
-                                          key: ValueKey(
-                                            '${_currentAyah.globalNumber}:$_selectedTafsirId',
-                                          ),
-                                          future: _tafsirFuture,
-                                          builder: (context, tafsirSnapshot) {
-                                            return _TafsirContent(
-                                              ayah: _currentAyah,
-                                              snapshot: tafsirSnapshot,
-                                              scrollController:
-                                                  scrollController,
-                                              bottomPadding:
-                                                  (_showMoreTafsirs ? 18 : 22) +
-                                                  bottomInset,
-                                            );
-                                          },
-                                        ),
-                                ),
-                              ),
-                              _MoreTafsirsPanel(
-                                expanded: _showMoreTafsirs,
-                                sources: _remoteTafsirs,
-                                downloadedIds: downloadedIds,
-                                downloadingIds: _downloadingSourceIds,
-                                progressById: _downloadProgressById,
-                                irabDownloaded: _irabDownloaded,
-                                irabDownloading: _isDownloadingIrab,
-                                irabProgress: _irabDownloadProgress,
-                                bottomInset: bottomInset,
-                                onToggle: () {
-                                  setState(
-                                    () => _showMoreTafsirs = !_showMoreTafsirs,
-                                  );
-                                },
-                                onDownload: _downloadSource,
-                                onSelect: (source) {
-                                  setState(() {
-                                    _selectedTafsirId = source.id;
-                                    _showMoreTafsirs = false;
-                                    _refreshTafsirFuture();
-                                  });
-                                },
-                                onDownloadIrab: _downloadIrab,
-                                onSelectIrab: () {
-                                  setState(() {
-                                    _selectedTafsirId = _irabSourceId;
-                                    _showMoreTafsirs = false;
-                                  });
-                                },
-                              ),
-                            ],
-                          ), // Column
-                        ), // SizedBox
-                      ), // ClipRRect
-                    ), // DecoratedBox
-                  ); // Material
-                }, // LayoutBuilder builder
-              ); // LayoutBuilder
-            }, // DraggableScrollableSheet builder
-          ),
-        );
-      },
+                ),
+                _MoreTafsirsPanel(
+                  expanded: _showMoreTafsirs,
+                  sources: _remoteTafsirs,
+                  downloadedIds: downloadedIds,
+                  downloadingIds: _downloadingSourceIds,
+                  progressById: _downloadProgressById,
+                  irabDownloaded: _irabDownloaded,
+                  irabDownloading: _isDownloadingIrab,
+                  irabProgress: _irabDownloadProgress,
+                  bottomInset: bottomInset,
+                  onToggle: () {
+                    setState(() => _showMoreTafsirs = !_showMoreTafsirs);
+                  },
+                  onDownload: _downloadSource,
+                  onSelect: (source) {
+                    setState(() {
+                      _selectedTafsirId = source.id;
+                      _showMoreTafsirs = false;
+                      _refreshTafsirFuture();
+                    });
+                  },
+                  onDownloadIrab: _downloadIrab,
+                  onSelectIrab: () {
+                    setState(() {
+                      _selectedTafsirId = _irabSourceId;
+                      _showMoreTafsirs = false;
+                    });
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -3963,136 +4003,330 @@ class _TafsirHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = _TafsirTheme.isDark(context);
+    final headerBg = isDark
+        ? const Color(0xFF1A4B3C)
+        : const Color(0xFF437E47);
+    final badgeBg = isDark
+        ? const Color(0xFF103227)
+        : const Color(0xFF285C2C);
+    final closeBg = isDark
+        ? const Color(0xFF112922)
+        : const Color(0xFFF6F4E8);
+    final closeFg = isDark ? const Color(0xFFE7D3A3) : const Color(0xFF285C2C);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
       child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF062B25), Color(0xFF0D433A), Color(0xFF09362E)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          border: Border.all(
-            color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF062B25).withValues(alpha: 0.28),
-              blurRadius: 16,
-              spreadRadius: -4,
-              offset: const Offset(0, 6),
+          color: headerBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                'سورة ${ayah.surahName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'Amiri',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  height: 1.15,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: badgeBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                _toArabicDigits(ayah.numberInSurah),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  height: 1.0,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'الجزء ${_toArabicDigits(ayah.juz)}',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.90),
+                fontFamily: 'NotoSansArabic',
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                height: 1.1,
+              ),
+            ),
+            const Spacer(),
+            Material(
+              color: closeBg,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onClose,
+                child: SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: Icon(Icons.close_rounded, color: closeFg, size: 20),
+                ),
+              ),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: Stack(
-            children: [
-              Positioned(
-                top: -30,
-                left: -20,
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFFD700).withValues(alpha: 0.001),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -25,
-                right: -15,
-                child: Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFFD700).withValues(alpha: 0.001),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    _TafsirRoundButton(
-                      icon: Icons.close_rounded,
-                      tooltip: 'إغلاق',
-                      onDark: true,
-                      onPressed: onClose,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(
-                                0xFFFFD700,
-                              ).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: const Color(
-                                  0xFFFFD700,
-                                ).withValues(alpha: 0.02),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 4),
-                                Text(
-                                  'الآية ${_toArabicDigits(ayah.numberInSurah)}',
-                                  style: const TextStyle(
-                                    color: Color(0xFFFFFAEA),
-                                    fontFamily: 'NotoSansArabic',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.normal,
-                                    height: 1.1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              'سورة ${ayah.surahName}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'NotoSansArabic',
-                                fontSize: 16,
-                                fontWeight: FontWeight.normal,
-                                height: 1.1,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
+  }
+}
+
+/// Renders the selected ayah as a single-row horizontal vector strip using QVP.
+class _VectorAyahStrip extends StatefulWidget {
+  final _MushafAyah ayah;
+  final _QvpMushafStore qvpStore;
+
+  const _VectorAyahStrip({required this.ayah, required this.qvpStore});
+
+  @override
+  State<_VectorAyahStrip> createState() => _VectorAyahStripState();
+}
+
+class _VectorAyahStripState extends State<_VectorAyahStrip> {
+  static const double _stripScale = 1.55;
+  static const double _stripHeight = 74;
+
+  QvpPassage? _passage;
+  QvpPassageLayout? _layout;
+  Map<int, QvpPage> _pages = const {};
+  bool _failed = false;
+  int _loadToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPassage();
+  }
+
+  @override
+  void didUpdateWidget(covariant _VectorAyahStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ayah.globalNumber != widget.ayah.globalNumber ||
+        oldWidget.ayah.page != widget.ayah.page ||
+        oldWidget.qvpStore != widget.qvpStore) {
+      _loadPassage();
+    }
+  }
+
+  @override
+  void dispose() {
+    _loadToken++;
+    _disposePassage();
+    super.dispose();
+  }
+
+  void _disposePassage() {
+    _passage?.dispose();
+    _passage = null;
+    _layout = null;
+    _pages = const {};
+  }
+
+  Future<void> _loadPassage() async {
+    final token = ++_loadToken;
+    final ayah = widget.ayah;
+    final store = widget.qvpStore;
+    final startPage = ayah.page.clamp(1, _mushafPageCount);
+    final candidatePages = <int>[
+      startPage,
+      if (startPage + 1 <= _mushafPageCount) startPage + 1,
+    ];
+
+    try {
+      final loaded = <QvpPage>[];
+      for (final pageNum in candidatePages) {
+        final page = store.getCached(pageNum) ?? await store.loadPage(pageNum);
+        if (!mounted || token != _loadToken) return;
+        loaded.add(page);
+      }
+
+      QvpPassage? passage;
+      QvpPassageLayout? layout;
+      final usedPages = <QvpPage>[];
+      // Try single page first for speed, then include the next page if the ayah spans a boundary.
+      for (final count in [1, loaded.length]) {
+        if (count > loaded.length) continue;
+        final subset = loaded.take(count).toList(growable: false);
+        try {
+          final p = QvpPassage.load(
+            subset,
+            ayah.surahNumber,
+            ayah.numberInSurah,
+          );
+          final l = p.layout(
+            const QvpPassageSpec(
+              width: 0,
+              scale: _stripScale,
+              padding: 8,
+            ),
+          );
+          if (l != null && l.draws.isNotEmpty) {
+            passage = p;
+            layout = l;
+            usedPages
+              ..clear()
+              ..addAll(subset);
+            break;
+          }
+          p.dispose();
+        } catch (_) {
+          // Try including the next page.
+        }
+      }
+
+      if (!mounted || token != _loadToken) {
+        passage?.dispose();
+        return;
+      }
+
+      if (passage == null || layout == null) {
+        setState(() {
+          _disposePassage();
+          _failed = true;
+        });
+        return;
+      }
+
+      final pageMap = <int, QvpPage>{for (final p in usedPages) p.page: p};
+      setState(() {
+        _disposePassage();
+        _passage = passage;
+        _layout = layout;
+        _pages = pageMap;
+        _failed = false;
+      });
+    } catch (_) {
+      if (!mounted || token != _loadToken) return;
+      setState(() {
+        _disposePassage();
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = _TafsirTheme.isDark(context);
+    final bg = isDark ? const Color(0xFF142D27) : Colors.white;
+    final border = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : const Color(0xFFE5DEC7);
+    final ink = isDark ? const Color(0xFFF3F6F4) : const Color(0xFF121814);
+
+    final layout = _layout;
+    Widget child;
+    if (layout != null && _pages.isNotEmpty) {
+      final canvasW = math.max(layout.width, 60.0);
+      final canvasH = math.max(layout.height, 44.0);
+      child = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: SizedBox(
+          width: canvasW,
+          height: math.max(canvasH, _stripHeight - 8),
+          child: CustomPaint(
+            painter: _VectorAyahPainter(
+              layout: layout,
+              pages: _pages,
+              ink: ink,
+            ),
+          ),
+        ),
+      );
+    } else if (_failed) {
+      child = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Text(
+          widget.ayah.text,
+          maxLines: 1,
+          textDirection: TextDirection.rtl,
+          style: TextStyle(
+            color: ink,
+            fontFamily: 'Amiri',
+            fontSize: 22,
+            height: 1.5,
+          ),
+        ),
+      );
+    } else {
+      child = Center(
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: isDark ? const Color(0xFFC9A86A) : const Color(0xFF437E47),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      height: _stripHeight,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 0.8),
+      ),
+      alignment: Alignment.centerRight,
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+class _VectorAyahPainter extends CustomPainter {
+  final QvpPassageLayout layout;
+  final Map<int, QvpPage> pages;
+  final Color ink;
+
+  const _VectorAyahPainter({
+    required this.layout,
+    required this.pages,
+    required this.ink,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dy = (size.height - layout.height) / 2;
+    canvas.save();
+    if (dy > 0) {
+      canvas.translate(0, dy);
+    }
+    paintPassage(canvas, layout, pages, ink, pageColors: true);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _VectorAyahPainter oldDelegate) {
+    return oldDelegate.layout != layout ||
+        oldDelegate.ink != ink ||
+        oldDelegate.pages != pages;
   }
 }
 
@@ -4112,56 +4346,6 @@ class _TafsirDisplaySource {
   });
 }
 
-class _TafsirRoundButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final bool onDark;
-
-  const _TafsirRoundButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.onDark = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Ink(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: onDark
-                  ? Colors.white.withValues(alpha: 0.11)
-                  : Colors.white,
-              border: Border.all(
-                color: onDark
-                    ? Colors.white.withValues(alpha: 0.20)
-                    : const Color(0xFFE6DCC6),
-                width: 1,
-              ),
-            ),
-            child: Icon(
-              icon,
-              color: onDark ? Colors.white : _tafsirTeal,
-              size: 21,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TafsirSourceSelector extends StatelessWidget {
   final List<_TafsirDisplaySource> sources;
   final String selectedId;
@@ -4176,94 +4360,53 @@ class _TafsirSourceSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = _TafsirTheme.isDark(context);
+    final barBg = isDark ? const Color(0xFF142D27) : Colors.white;
+    final activeBg = isDark
+        ? const Color(0xFF1F6B56)
+        : const Color(0xFF437E47);
+    final inactiveFg = isDark
+        ? const Color(0xFFC5D5CE)
+        : const Color(0xFF3A443C);
 
-    return SizedBox(
-      height: 58,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        physics: const BouncingScrollPhysics(),
+    return Container(
+      height: 44,
+      decoration: BoxDecoration(
+        color: barBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFE5DEC7),
+          width: 0.8,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListView.builder(
         scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
         itemCount: sources.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final source = sources[index];
           final selected = source.id == selectedId;
           return Material(
-            color: Colors.transparent,
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(selected ? 10 : 0),
             child: InkWell(
-              borderRadius: BorderRadius.circular(20),
               onTap: () => onSelected(source.id),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                decoration: BoxDecoration(
-                  color: selected ? source.accent : _TafsirTheme.card(context),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: selected
-                        ? source.accent
-                        : _TafsirTheme.border(context),
-                    width: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
+                child: Text(
+                  source.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? Colors.white : inactiveFg,
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 13.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    height: 1.1,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (selected ? source.accent : Colors.black)
-                          .withValues(
-                            alpha: selected ? 0.16 : (isDark ? 0.18 : 0.035),
-                          ),
-                      blurRadius: selected ? 14 : 10,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      selected
-                          ? Icons.check_circle_rounded
-                          : (source.icon ?? Icons.menu_book_rounded),
-                      color: selected ? Colors.white : source.accent,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 9),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          source.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: selected
-                                ? Colors.white
-                                : _TafsirTheme.ink(context),
-                            fontFamily: 'NotoSansArabic',
-                            fontSize: 13,
-                            fontWeight: FontWeight.normal,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          source.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: selected
-                                ? Colors.white.withValues(alpha: 0.9)
-                                : _TafsirTheme.muted(context),
-                            fontFamily: 'NotoSansArabic',
-                            fontSize: 11,
-                            fontWeight: FontWeight.normal,
-                            height: 1.1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
               ),
             ),
@@ -4289,80 +4432,10 @@ class _TafsirContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Verse card — always visible regardless of tafsir state
-    final verseCard = Container(
-      decoration: BoxDecoration(
-        color: _TafsirTheme.verseCard(context),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          bottomLeft: Radius.circular(16),
-          topRight: Radius.circular(6),
-          bottomRight: Radius.circular(6),
-        ),
-        border: Border.all(
-          color: _TafsirTheme.softBorder(context).withValues(alpha: 0.05),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _TafsirTheme.shadow(context),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: _tafsirGold.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.bookmarks_rounded,
-                    color: _tafsirGold,
-                    size: 16,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'نص الآية الكريمة',
-                  style: TextStyle(
-                    color: _TafsirTheme.ink(context),
-                    fontFamily: 'NotoSansArabic',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.normal,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SelectableText(
-              ayah.text,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                color: _TafsirTheme.ink(context),
-                fontFamily: 'amiri',
-                fontSize: 23,
-                fontWeight: FontWeight.normal,
-                height: 2.2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    // Tafsir section — depends on async state
+    final isDark = _TafsirTheme.isDark(context);
     Widget tafsirSection;
-    if (snapshot.connectionState == ConnectionState.waiting) {
+    if (snapshot.connectionState == ConnectionState.waiting &&
+        snapshot.data == null) {
       tafsirSection = const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: _TafsirStateMessage(
@@ -4391,44 +4464,27 @@ class _TafsirContent extends StatelessWidget {
         );
       } else {
         tafsirSection = Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: _TafsirTheme.card(context),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              bottomLeft: Radius.circular(16),
-              topRight: Radius.circular(6),
-              bottomRight: Radius.circular(6),
-            ),
+            color: isDark ? const Color(0xFF142D27) : Colors.white,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: _TafsirTheme.softBorder(context).withValues(alpha: 0.02),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : const Color(0xFFE5DEC7),
+              width: 0.8,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: _tafsirTeal.withValues(alpha: 0.04),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 12),
-                SelectableText(
-                  tafsir,
-                  textAlign: TextAlign.justify,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    color: _TafsirTheme.bodyInk(context),
-                    fontFamily: 'NotoSansArabic',
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.normal,
-                    height: 1.85,
-                  ),
-                ),
-              ],
+          child: SelectableText(
+            tafsir,
+            textAlign: TextAlign.justify,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: _TafsirTheme.bodyInk(context),
+              fontFamily: 'NotoSansArabic',
+              fontSize: 16.5,
+              fontWeight: FontWeight.normal,
+              height: 1.85,
             ),
           ),
         );
@@ -4438,11 +4494,8 @@ class _TafsirContent extends StatelessWidget {
     return SingleChildScrollView(
       controller: scrollController,
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(12, 10, 12, bottomPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [verseCard, const SizedBox(height: 14), tafsirSection],
-      ),
+      padding: EdgeInsets.fromLTRB(12, 4, 12, bottomPadding),
+      child: tafsirSection,
     );
   }
 }
@@ -5809,76 +5862,6 @@ const Map<int, int> _windows1252ReverseMap = {
   0x017E: 0x9E,
   0x0178: 0x9F,
 };
-
-class _CrystalGlassBox extends StatelessWidget {
-  final Widget child;
-  final BorderRadius borderRadius;
-  final EdgeInsetsGeometry padding;
-  final Color tint;
-  final List<Color>? gradientColors;
-  final Color borderColor;
-  final double blur;
-  final double opacity;
-  final List<BoxShadow>? boxShadow;
-
-  const _CrystalGlassBox({
-    required this.child,
-    this.borderRadius = const BorderRadius.all(Radius.circular(28)),
-    this.gradientColors,
-    this.borderColor = const Color(0xFFE8DDC2),
-    this.blur = 8,
-    this.opacity = 0.98,
-    this.boxShadow,
-    required this.padding,
-    required this.tint,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: tint.withValues(alpha: opacity),
-            borderRadius: borderRadius,
-            border: Border.all(color: borderColor, width: 1.05),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors:
-                  gradientColors ??
-                  const [
-                    Color(0xFFFFFEFA),
-                    Color(0xFFFFFBF0),
-                    Color(0xFFF7F1E4),
-                  ],
-            ),
-            boxShadow:
-                boxShadow ??
-                [
-                  BoxShadow(
-                    color: Color(0x33031310),
-                    blurRadius: 34,
-                    spreadRadius: -8,
-                    offset: Offset(0, -10),
-                  ),
-                  BoxShadow(
-                    color: Color(0x22C2A544),
-                    blurRadius: 22,
-                    spreadRadius: -12,
-                    offset: Offset(0, -2),
-                  ),
-                ],
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
 
 class _PageSelectionDialog extends StatefulWidget {
   final int initialPage;

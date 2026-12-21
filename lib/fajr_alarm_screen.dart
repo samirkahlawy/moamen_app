@@ -277,7 +277,7 @@ class _AlarmCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'قبل الفجر بـ ${alarm.minutesBefore} دقيقة',
+                    alarm.offsetLabel,
                     style: TextStyle(
                       color: AppScreenColors.text(context),
                       fontFamily: 'NotoSansArabic',
@@ -333,10 +333,10 @@ class _FajrAlarmEditor extends StatefulWidget {
 
 class _FajrAlarmEditorState extends State<_FajrAlarmEditor> {
   late int _minutes = widget.alarm?.minutesBefore ?? 20;
-  late String _toneId = widget.alarm?.toneId ?? 'adhan';
+  late String _toneId = widget.alarm?.toneId ?? 'system';
+  late String _prayerType = widget.alarm?.prayerType ?? 'fajr';
   String? _customTonePath;
   bool _picking = false;
-  static const _options = [5, 10, 15, 20, 30, 45, 60];
 
   @override
   void initState() {
@@ -361,6 +361,16 @@ class _FajrAlarmEditorState extends State<_FajrAlarmEditor> {
       if (mounted) setState(() => _picking = false);
     }
   }
+
+  InputDecoration _timeFieldDecoration(BuildContext context) => InputDecoration(
+    filled: true,
+    fillColor: AppScreenColors.background(context),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Directionality(
@@ -412,31 +422,80 @@ class _FajrAlarmEditorState extends State<_FajrAlarmEditor> {
               ),
               const SizedBox(height: 22),
               const Text(
-                'الوقت قبل الفجر',
+                'المنبّه قبل صلاة',
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _options
-                    .map(
-                      (value) => ChoiceChip(
-                        label: Text(
-                          '$value دقيقة',
-                          style: const TextStyle(fontFamily: 'NotoSansArabic'),
-                        ),
-                        selected: _minutes == value,
-                        selectedColor: AppThemeColors.emerald.withValues(
-                          alpha: .18,
-                        ),
-                        onSelected: (_) => setState(() => _minutes = value),
-                      ),
-                    )
-                    .toList(),
+              DropdownButtonFormField<String>(
+                initialValue: _prayerType,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: AppScreenColors.background(context),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'fajr', child: Text('الفجر')),
+                  DropdownMenuItem(value: 'dhuhr', child: Text('الظهر')),
+                  DropdownMenuItem(value: 'asr', child: Text('العصر')),
+                  DropdownMenuItem(value: 'maghrib', child: Text('المغرب')),
+                  DropdownMenuItem(value: 'isha', child: Text('العشاء')),
+                ],
+                onChanged: (value) =>
+                    setState(() => _prayerType = value ?? 'fajr'),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'الوقت قبل الصلاة',
+                style: TextStyle(
+                  fontFamily: 'NotoSansArabic',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<int>(
+                      initialValue: _minutes ~/ 60,
+                      decoration: _timeFieldDecoration(context),
+                      items: List.generate(13, (index) => index)
+                          .map(
+                            (value) => DropdownMenuItem(
+                              value: value,
+                              child: Text('$value ساعة'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) => setState(() {
+                        _minutes = (value ?? 0) * 60 + (_minutes % 60);
+                      }),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: DropdownButtonFormField<int>(
+                      initialValue: _minutes % 60,
+                      decoration: _timeFieldDecoration(context),
+                      items: List.generate(60, (index) => index)
+                          .map(
+                            (value) => DropdownMenuItem(
+                              value: value,
+                              child: Text('$value دقيقة'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) => setState(() {
+                        _minutes = (_minutes ~/ 60) * 60 + (value ?? 0);
+                      }),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 22),
               const Text(
@@ -453,9 +512,10 @@ class _FajrAlarmEditorState extends State<_FajrAlarmEditor> {
                 child: Column(
                   children: [
                     for (final tone in const [
-                      ('adhan', 'أذان هادئ'),
-                      ('salawat', 'نغمة روحانية'),
-                      ('system', 'نغمة الجهاز'),
+                      ('system', 'نغمة المنبّه في الهاتف'),
+                      ('dawn', 'إشراقة الصباح'),
+                      ('bells', 'أجراس هادئة'),
+                      ('pulse', 'نبضة منبّه متدرجة'),
                     ])
                       RadioListTile<String>(
                         contentPadding: EdgeInsets.zero,
@@ -508,6 +568,7 @@ class _FajrAlarmEditorState extends State<_FajrAlarmEditor> {
                           DateTime.now().microsecondsSinceEpoch.toString(),
                       minutesBefore: _minutes,
                       toneId: _toneId,
+                      prayerType: _prayerType,
                       customTonePath: _customTonePath,
                       enabled: widget.alarm?.enabled ?? true,
                     ),

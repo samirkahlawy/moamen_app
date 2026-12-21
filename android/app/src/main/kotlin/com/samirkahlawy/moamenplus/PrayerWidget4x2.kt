@@ -42,7 +42,7 @@ class PrayerWidget4x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_4x2)
-            var accentColor = Color.parseColor("#E11D48")
+            var accentColor = Color.parseColor("#FFE08A")
 
             try {
                 val calculator = PrayerTimesCalculator(context)
@@ -61,21 +61,16 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                     val nextPalette = GlassWidgetRenderer.paletteForPrayer(nextPrayer.key)
                     accentColor = nextPalette.accentColor
 
-                    // Hero Next-Prayer Card (without remaining countdown)
-                    views.setTextViewText(R.id.hero_prayer_name, nextPrayer.name)
-                    views.setTextViewText(R.id.hero_prayer_time, nextPrayer.formattedTime)
-                    views.setTextColor(R.id.hero_prayer_time, nextPalette.accentColor)
-                    views.setInt(R.id.hero_prayer_dot, "setColorFilter", nextPalette.accentColor)
+                    views.setTextViewText(R.id.widget_gregorian_date, calculator.getGregorianDateText())
+                    views.setTextViewText(R.id.widget_hijri_date, calculator.getHijriDateText())
+                    views.setTextViewText(
+                        R.id.widget_next_summary,
+                        "القادمة: ${nextPrayer.name} • ${nextPrayer.formattedTime}"
+                    )
+                    views.setTextColor(R.id.widget_next_summary, nextPalette.accentColor)
 
-                    // Compact single-line Hijri & Gregorian dates
-                    views.setTextViewText(R.id.widget_hijri_date, calculator.getShortHijriDateText())
-                    views.setTextViewText(R.id.widget_gregorian_date, calculator.getShortGregorianDateText())
-
-                    // 3x2 prayer matrix with past / upcoming / active visual states
+                    // List of prayers with realistic sky-inspired colors
                     val prayers = calculator.getPrayerList(prayerTimes, nextPrayer.key)
-                    val pastNameColor = Color.parseColor("#64748B")
-                    val pastTimeColor = Color.parseColor("#475569")
-                    val upcomingTimeColor = Color.parseColor("#0F172A")
 
                     prayers.forEach { prayer ->
                         val (layoutId, nameId, timeId) = when (prayer.key) {
@@ -92,25 +87,18 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                         views.setTextViewText(nameId, prayer.name)
                         views.setTextViewText(timeId, prayer.formattedTime)
 
-                        when {
-                            prayer.isNext -> {
-                                views.setInt(layoutId, "setBackgroundResource", prayerPalette.activeBgRes)
-                                views.setTextColor(nameId, Color.WHITE)
-                                views.setTextColor(timeId, Color.WHITE)
-                            }
-                            prayer.time.before(now) -> {
-                                views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_past_bg)
-                                views.setTextColor(nameId, pastNameColor)
-                                views.setTextColor(timeId, pastTimeColor)
-                            }
-                            else -> {
-                                views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
-                                views.setTextColor(nameId, prayerPalette.nameTintColor)
-                                views.setTextColor(timeId, upcomingTimeColor)
-                            }
+                        if (prayer.isNext) {
+                            views.setInt(layoutId, "setBackgroundResource", prayerPalette.activeBgRes)
+                            views.setTextColor(nameId, Color.WHITE)
+                            views.setTextColor(timeId, Color.WHITE)
+                        } else {
+                            views.setInt(layoutId, "setBackgroundResource", R.drawable.widget_prayer_item_bg)
+                            views.setTextColor(nameId, prayerPalette.nameTintColor)
+                            views.setTextColor(timeId, Color.WHITE)
                         }
                     }
 
+                    // Calculate next update time (either next prayer time or midnight to refresh calendar date)
                     val midnight = Calendar.getInstance().apply {
                         add(Calendar.DAY_OF_YEAR, 1)
                         set(Calendar.HOUR_OF_DAY, 0)
@@ -128,20 +116,20 @@ class PrayerWidget4x2 : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
             }
 
-            // Render milky-white glassmorphism backdrop
+            // Render adaptive frosted-glass backdrop reflecting the home screen wallpaper
             try {
                 val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
                     context, appWidgetManager, appWidgetId, 320, 148
                 )
-                val backdrop = GlassWidgetRenderer.createLiquidGlassBitmap(
-                    context, pxW, pxH, accentColor,
-                    GlassWidgetRenderer.DEFAULT_GLASS_BLUR_RATIO
+                val backdrop = GlassWidgetRenderer.createGlassBackdropBitmap(
+                    context, pxW, pxH, accentColor
                 )
                 views.setImageViewBitmap(R.id.widget_glass_layer, backdrop)
             } catch (e: Throwable) {
                 android.util.Log.w("PrayerWidget4x2", "Glass backdrop fallback to XML", e)
             }
 
+            // Click intent to open app
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
                 context,
@@ -202,4 +190,3 @@ class PrayerWidget4x2 : AppWidgetProvider() {
         }
     }
 }
-

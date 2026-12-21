@@ -9,6 +9,7 @@ import 'package:moamen_app/AzanScreen.dart';
 import 'package:moamen_app/AzkarScreen.dart';
 import 'package:moamen_app/QiblaScreen.dart';
 import 'package:moamen_app/navigation_service.dart';
+import 'package:moamen_app/azan_sound_service.dart';
 
 class AzanSchedulerService {
   const AzanSchedulerService._();
@@ -136,6 +137,16 @@ class AzanSchedulerService {
     // إلغاء تنبيهات الأذان فقط (لا نستخدم cancelAll حتى لا تُمسح
     // تذكيرات الصيام والصلاة على النبي ﷺ).
     await _cancelAzanNotificationIds();
+
+    // A custom adhan is played by Android's exact AlarmManager receiver.
+    // Do not also schedule the notification sound, otherwise both audios
+    // would start together at prayer time.
+    if (AzanSoundService.supportsCustomBackgroundPlayback &&
+        await AzanSoundService.getCustomAzan() != null) {
+      await AzanSoundService.syncNativeSchedule();
+      return;
+    }
+    await AzanSoundService.cancelNativeSchedule();
 
     // تحميل الموقع الجغرافي المخزن
     final location = await PrayerTimesService.loadStoredLocation();

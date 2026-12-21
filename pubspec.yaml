@@ -56,6 +56,7 @@ flutter:
     - assets/icons/
     - assets/audio/
     - assets/icons_2/
+    - assets/app_icons/
     - assets/data/
     - assets/data/moton/
     - assets/data/Quran/

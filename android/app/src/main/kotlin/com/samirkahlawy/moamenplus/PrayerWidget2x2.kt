@@ -42,7 +42,7 @@ class PrayerWidget2x2 : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_2x2)
-            var accentColor = Color.parseColor("#E11D48")
+            var accentColor = Color.parseColor("#FFE08A")
 
             try {
                 val calculator = PrayerTimesCalculator(context)
@@ -99,9 +99,8 @@ class PrayerWidget2x2 : AppWidgetProvider() {
                 val (pxW, pxH) = GlassWidgetRenderer.resolveWidgetPixelSize(
                     context, appWidgetManager, appWidgetId, 176, 176
                 )
-                val backdrop = GlassWidgetRenderer.createLiquidGlassBitmap(
-                    context, pxW, pxH, accentColor,
-                    GlassWidgetRenderer.DEFAULT_GLASS_BLUR_RATIO
+                val backdrop = GlassWidgetRenderer.createGlassBackdropBitmap(
+                    context, pxW, pxH, accentColor
                 )
                 views.setImageViewBitmap(R.id.widget_glass_layer, backdrop)
             } catch (e: Throwable) {
@@ -169,4 +168,3 @@ class PrayerWidget2x2 : AppWidgetProvider() {
         }
     }
 }
-

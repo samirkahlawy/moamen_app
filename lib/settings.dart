@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:moamen_app/app_theme.dart';
+import 'package:moamen_app/app_icon_service.dart';
+import 'package:moamen_app/azan_sound_service.dart';
 import 'package:moamen_app/location_allow.dart';
 import 'package:moamen_app/prayer_silent_service.dart';
 import 'package:moamen_app/prayer_times_service.dart';
@@ -68,6 +70,9 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
   bool _pendingSilentEnableAfterPermission = false;
   int _salawatInterval = 30;
   int _silentDuration = PrayerSilentService.defaultDurationMinutes;
+  String _selectedAppIcon = AppIconService.options.first.id;
+  CustomAzanInfo? _customAzan;
+  bool _isChangingAzan = false;
 
   @override
   void initState() {
@@ -120,6 +125,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
     final hasDnd = PrayerSilentService.isSupportedPlatform
         ? await PrayerSilentService.hasDndPermission()
         : true;
+    final selectedAppIcon = await AppIconService.selectedId();
+    final customAzan = await AzanSoundService.getCustomAzan();
     if (!mounted) return;
 
     setState(() {
@@ -129,8 +136,131 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
       _silentEnabled = silentEnabled;
       _silentDuration = silentDuration;
       _hasDndPermission = hasDnd;
+      _selectedAppIcon = selectedAppIcon;
+      _customAzan = customAzan;
       _isLoading = false;
     });
+  }
+
+  Future<void> _chooseCustomAzan() async {
+    if (_isChangingAzan) return;
+    if (!AzanSoundService.supportsCustomBackgroundPlayback) {
+      _showMessage('اختيار صوت أذان من الهاتف متاح حاليًا على أندرويد فقط.', isError: true);
+      return;
+    }
+    setState(() => _isChangingAzan = true);
+    final result = await AzanSoundService.pickAndSaveCustomAzan();
+    if (!mounted) return;
+    setState(() => _isChangingAzan = false);
+
+    switch (result.status) {
+      case AzanPickStatus.success:
+        setState(() => _customAzan = result.info);
+        _showMessage(
+          result.isScheduled == true
+              ? 'تم اختيار صوت الأذان وسيعمل في المواقيت القادمة.'
+              : 'تم حفظ الصوت. فعّل الإشعارات والمنبّهات الدقيقة وحدد الموقع ليعمل تلقائيًا.',
+          isError: result.isScheduled != true,
+        );
+      case AzanPickStatus.cancelled:
+        break;
+      case AzanPickStatus.invalidFile:
+      case AzanPickStatus.error:
+        _showMessage(
+          result.errorMessage ?? 'تعذر استخدام الملف الصوتي. جرّب ملفًا آخر.',
+          isError: true,
+        );
+    }
+  }
+
+  Future<void> _resetAzanSound() async {
+    if (_isChangingAzan) return;
+    setState(() => _isChangingAzan = true);
+    await AzanSoundService.resetToDefaultAzan();
+    if (!mounted) return;
+    setState(() {
+      _customAzan = null;
+      _isChangingAzan = false;
+    });
+    _showMessage('تمت استعادة صوت الأذان الافتراضي.');
+  }
+
+  Future<void> _showAppIconPicker() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            decoration: BoxDecoration(
+              color: AppThemeColors.surface(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppThemeColors.muted(isDark).withValues(alpha: .35),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text('اختر أيقونة التطبيق', style: TextStyle(color: AppThemeColors.text(isDark), fontSize: 17, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text('سيظهر التغيير في شاشة الهاتف خلال لحظات.', style: TextStyle(color: AppThemeColors.muted(isDark), fontSize: 12)),
+                const SizedBox(height: 18),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: AppIconService.options.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 16, crossAxisSpacing: 16),
+                  itemBuilder: (_, index) {
+                    final option = AppIconService.options[index];
+                    final active = option.id == _selectedAppIcon;
+                    return Semantics(
+                      selected: active,
+                      button: true,
+                      label: 'أيقونة التطبيق ${index + 1}',
+                      child: InkWell(
+                        onTap: () => Navigator.pop(sheetContext, option.id),
+                        borderRadius: BorderRadius.circular(22),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: active ? AppThemeColors.emerald : Colors.transparent, width: 3),
+                          ),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset(option.assetPath, fit: BoxFit.cover)),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selected == null || selected == _selectedAppIcon || !mounted) return;
+    final changed = await AppIconService.select(selected);
+    if (!mounted) return;
+    if (changed) {
+      setState(() => _selectedAppIcon = selected);
+      _showMessage('تم تغيير أيقونة التطبيق');
+    } else {
+      _showMessage('تغيير الأيقونة متاح على أندرويد فقط.', isError: true);
+    }
   }
 
   Future<void> _toggleFastingReminder(bool value) async {
@@ -784,6 +914,72 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
+                          const SizedBox(height: 22),
+                          _SectionLabel(title: 'المظهر', isDark: isDark),
+                          const SizedBox(height: 10),
+                          _SettingsPanel(
+                            isDark: isDark,
+                            child: Column(
+                              children: [
+                                _SettingRow(
+                                  icon: Icons.volume_up_rounded,
+                                  iconColor: const Color(0xFF167A61),
+                                  title: 'صوت الأذان',
+                                  subtitle: _customAzan == null
+                                      ? 'الصوت الافتراضي للتطبيق'
+                                      : 'الصوت المختار: ${_customAzan!.name}',
+                                  onTap: _isChangingAzan
+                                      ? null
+                                      : _chooseCustomAzan,
+                                  trailing: _isChangingAzan
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : Icon(
+                                          Icons.folder_open_rounded,
+                                          color: AppThemeColors.muted(isDark),
+                                        ),
+                                ),
+                                if (_customAzan != null) ...[
+                                  _PanelDivider(isDark: isDark),
+                                  _SettingRow(
+                                    icon: Icons.restart_alt_rounded,
+                                    iconColor: const Color(0xFF9A6A20),
+                                    title: 'استعادة صوت الأذان الافتراضي',
+                                    subtitle: 'التوقف عن استخدام الملف المختار',
+                                    onTap: _isChangingAzan ? null : _resetAzanSound,
+                                    trailing: Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 14,
+                                      color: AppThemeColors.muted(isDark),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _SettingsPanel(
+                            isDark: isDark,
+                            child: _SettingRow(
+                              icon: Icons.app_shortcut_rounded,
+                              iconColor: AppThemeColors.emerald,
+                              title: 'أيقونة التطبيق',
+                              subtitle: 'اختر الشكل الذي يظهر على شاشة الهاتف',
+                              onTap: _showAppIconPicker,
+                              trailing: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  AppIconService.options.firstWhere((icon) => icon.id == _selectedAppIcon).assetPath,
+                                  width: 34,
+                                  height: 34,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 22),
                           _SectionLabel(
                             title: 'العبادات والتنبيهات',

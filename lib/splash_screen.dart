@@ -1,12 +1,12 @@
 import 'dart:async';
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:moamen_app/MainNavigationScreen.dart';
-import 'package:moamen_app/location_allow.dart';
 import 'package:moamen_app/azan_scheduler_service.dart';
 import 'package:moamen_app/fajr_alarm_service.dart';
+import 'package:moamen_app/location_allow.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 import 'package:moamen_app/settings.dart';
 import 'package:moamen_app/widget_update_service.dart';
@@ -23,14 +23,13 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<double> _logoScale;
-  late final Animation<double> _logoFloat;
-  late final Animation<double> _contentSlide;
-  late final Animation<double> _glowPulse;
+  late final Animation<Offset> _contentSlide;
 
   String _loadingText = 'جاري تهيئة التطبيق...';
   bool _navigated = false;
+  bool _precached = false;
 
-  static const Duration _minSplashDuration = Duration(milliseconds: 1700);
+  static const Duration _minSplashDuration = Duration(milliseconds: 950);
 
   @override
   void initState() {
@@ -38,39 +37,28 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1900),
+      duration: const Duration(milliseconds: 850),
     );
 
     _fade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.62, curve: Curves.easeOutCubic),
+      curve: const Interval(0.0, 0.72, curve: Curves.easeOutCubic),
     );
 
-    _logoScale = Tween<double>(begin: 0.82, end: 1.0).animate(
+    _logoScale = Tween<double>(begin: 0.90, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.72, curve: Curves.easeOutBack),
+        curve: const Interval(0.0, 0.85, curve: Curves.easeOutCubic),
       ),
     );
 
-    _logoFloat = Tween<double>(begin: 14, end: 0).animate(
+    _contentSlide = Tween<Offset>(
+      begin: const Offset(0, 0.04),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.15, 0.88, curve: Curves.easeOutCubic),
-      ),
-    );
-
-    _contentSlide = Tween<double>(begin: 18, end: 0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.20, 0.92, curve: Curves.easeOutCubic),
-      ),
-    );
-
-    _glowPulse = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.15, 1.0, curve: Curves.easeInOutCubic),
+        curve: const Interval(0.12, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -84,15 +72,16 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    precacheImage(const AssetImage('assets/images/moamen.png'), context);
+    if (!_precached) {
+      _precached = true;
+      precacheImage(const AssetImage('assets/images/moamen.png'), context);
+    }
   }
 
   Future<void> _initializeAppSmoothly() async {
     final splashTimer = Future<void>.delayed(_minSplashDuration);
     final readyForHome = Completer<void>();
 
-    // الشغل بيمشي في مساره لوحده؛ إحنا بنستنى الجزء اللي الرئيسية محتاجاه
-    // والحد الأدنى لمدة السبلاش، وبعد كده بنفتح الرئيسية على طول.
     unawaited(_runStartupWork(readyForHome));
 
     await Future.wait<void>([splashTimer, readyForHome.future]);
@@ -101,7 +90,6 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
   }
 
   Future<void> _runStartupWork(Completer<void> readyForHome) async {
-    // 1) اللي الرئيسية محتاجاه فعلاً قبل ما تظهر.
     try {
       _setLoadingText('تهيئة مواقيت الأذان...');
       await AzanSchedulerService.initialize();
@@ -114,8 +102,6 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
       if (!readyForHome.isCompleted) readyForHome.complete();
     }
 
-    // 2) الجدولة والتذكيرات: بتكمل بعد ما التطبيق يفتح، ومش بتوقف الفتح.
-    // أي فشل هنا بيتسجل في اللوج بدل ما يتخبى.
     try {
       await AzanSchedulerService.scheduleUpcomingAzans();
 
@@ -133,25 +119,30 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
   }
 
   void _setLoadingText(String value) {
-    // بعد ما نبدأ الانتقال للرئيسية مفيش داعي نلمس الواجهة خالص،
-    // والشغل اللي في الخلفية بيكمل عادي.
     if (!mounted || _navigated || _loadingText == value) return;
     setState(() => _loadingText = value);
   }
 
   Future<void> _goToHomeSmoothly() async {
-    if (_navigated) return;
+    if (_navigated || !mounted) return;
     _navigated = true;
-    if (!mounted) return;
 
     await Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: Duration.zero,
+        transitionDuration: const Duration(milliseconds: 260),
         reverseTransitionDuration: Duration.zero,
         pageBuilder: (_, __, ___) {
           return const LocationGate(child: MainNavigationScreen());
         },
-        transitionsBuilder: (_, animation, __, child) => child,
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            ),
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -166,225 +157,218 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: Stack(
-          children: [
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.22, -0.34),
-                    radius: 1.25,
-                    colors: [
-                      Color(0xFF16836B),
-                      Color(0xFF073B34),
-                      Color(0xFF031914),
-                    ],
-                    stops: [0.0, 0.48, 1.0],
-                  ),
-                ),
-              ),
-            ),
-            const Positioned.fill(
-              child: RepaintBoundary(
-                child: CustomPaint(painter: _IslamicPatternPainter()),
-              ),
-            ),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                return Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          center: const Alignment(0, -0.16),
-                          radius: 0.72 + (_glowPulse.value * 0.08),
-                          colors: [
-                            const Color(0xFFFFE9A8).withValues(
-                              alpha: 0.11 + (_glowPulse.value * 0.04),
-                            ),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: const Color(0xFF03120F),
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: const Color(0xFF03120F),
+          body: Stack(
+            children: [
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0.0, -0.25),
+                      radius: 1.15,
+                      colors: [
+                        Color(0xFF0E4D3F),
+                        Color(0xFF06251F),
+                        Color(0xFF03120F),
+                      ],
+                      stops: [0.0, 0.52, 1.0],
                     ),
                   ),
-                );
-              },
-            ),
-            Center(
-              child: FadeTransition(
-                opacity: _fade,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) {
-                    return Transform.translate(
-                      offset: Offset(0, _contentSlide.value),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.translate(
-                            offset: Offset(0, _logoFloat.value),
-                            child: ScaleTransition(
-                              scale: _logoScale,
-                              child: const _PremiumLogo(),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          const Text(
-                            'مُؤمِن',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'NotoSansArabic',
-                              fontSize: 40,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              height: 1,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          const SizedBox(height: 11),
-                          Text(
-                            'صديقك الصدوق للتقرب إلى الله',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'NotoSansArabic',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white.withValues(alpha: 0.78),
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 34),
-                          const _SoftLoader(),
-                          const SizedBox(height: 18),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 320),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.18),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Text(
-                              _loadingText,
-                              key: ValueKey(_loadingText),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'NotoSansArabic',
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white.withValues(alpha: 0.66),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
                 ),
               ),
-            ),
-            Positioned(
-              bottom: bottomPadding + 26,
-              left: 0,
-              right: 0,
-              child: FadeTransition(
-                opacity: _fade,
-                child: Text(
-                  'اللهم اجعله علمًا نافعًا',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'NotoSansArabic',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white.withValues(alpha: 0.52),
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(painter: _MinimalIslamicHaloPainter()),
                   ),
                 ),
               ),
-            ),
-          ],
+              Center(
+                child: FadeTransition(
+                  opacity: _fade,
+                  child: SlideTransition(
+                    position: _contentSlide,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ScaleTransition(
+                          scale: _logoScale,
+                          child: const _ChicLogoMedallion(),
+                        ),
+                        const SizedBox(height: 26),
+                        const Text(
+                          'مُؤمِن',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'NotoSansArabic',
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            height: 1.05,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 22,
+                              height: 1,
+                              color: const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              child: Icon(
+                                Icons.auto_awesome,
+                                size: 11,
+                                color: Color(0xFFE7C96F),
+                              ),
+                            ),
+                            Container(
+                              width: 22,
+                              height: 1,
+                              color: const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'صديقك الصدوق للتقرب إلى الله',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'NotoSansArabic',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.78),
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 36),
+                        const _SleekProgressLine(),
+                        const SizedBox(height: 14),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: Text(
+                            _loadingText,
+                            key: ValueKey(_loadingText),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'NotoSansArabic',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.58),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: bottomPadding + 22,
+                left: 0,
+                right: 0,
+                child: FadeTransition(
+                  opacity: _fade,
+                  child: Text(
+                    'اللهم اجعله علمًا نافعًا',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'NotoSansArabic',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFFFFE9A7).withValues(alpha: 0.46),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _PremiumLogo extends StatelessWidget {
-  const _PremiumLogo();
+class _ChicLogoMedallion extends StatelessWidget {
+  const _ChicLogoMedallion();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 148,
-      height: 148,
-      padding: const EdgeInsets.all(4.5),
+      width: 128,
+      height: 128,
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const SweepGradient(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFFF1B8),
-            Color(0xFFD3A43D),
-            Color(0xFF8D671B),
-            Color(0xFFFFE9A8),
-            Color(0xFFFFF1B8),
+            Color(0xFFFFF1BA),
+            Color(0xFFD4AF37),
+            Color(0xFF7D5D18),
+            Color(0xFFEBD07A),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFCDA036).withValues(alpha: 0.34),
-            blurRadius: 44,
-            spreadRadius: -10,
-            offset: const Offset(0, 18),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
+            color: const Color(0xFFD4AF37).withValues(alpha: 0.22),
             blurRadius: 28,
-            spreadRadius: -12,
-            offset: const Offset(0, 16),
+            spreadRadius: -6,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: Container(
-        padding: const EdgeInsets.all(17),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: const RadialGradient(
-            center: Alignment(-0.26, -0.34),
-            radius: 0.96,
-            colors: [Color(0xFF156B59), Color(0xFF0B3D33), Color(0xFF062A24)],
+            center: Alignment(-0.25, -0.3),
+            radius: 0.95,
+            colors: [
+              Color(0xFF13604F),
+              Color(0xFF0A3930),
+              Color(0xFF05211B),
+            ],
           ),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 0.8,
+          ),
         ),
         child: Image.asset(
           'assets/images/moamen.png',
           fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
+          filterQuality: FilterQuality.medium,
         ),
       ),
     );
   }
 }
 
-class _SoftLoader extends StatefulWidget {
-  const _SoftLoader();
+class _SleekProgressLine extends StatefulWidget {
+  const _SleekProgressLine();
 
   @override
-  State<_SoftLoader> createState() => _SoftLoaderState();
+  State<_SleekProgressLine> createState() => _SleekProgressLineState();
 }
 
-class _SoftLoaderState extends State<_SoftLoader>
+class _SleekProgressLineState extends State<_SleekProgressLine>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -393,7 +377,7 @@ class _SoftLoaderState extends State<_SoftLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1350),
+      duration: const Duration(milliseconds: 1100),
     )..repeat();
   }
 
@@ -406,161 +390,78 @@ class _SoftLoaderState extends State<_SoftLoader>
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: SizedBox(
-        width: 52,
-        height: 52,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            return CustomPaint(
-              painter: _SoftLoaderPainter(progress: _controller.value),
-            );
-          },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: Container(
+          width: 132,
+          height: 3,
+          color: Colors.white.withValues(alpha: 0.10),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final slide = (_controller.value * 2.2) - 0.6;
+              return FractionalTranslation(
+                translation: Offset(slide, 0),
+                child: child,
+              );
+            },
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                width: 58,
+                height: 3,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0x00FFE9A8),
+                      Color(0xFFFFE9A8),
+                      Color(0xFF42C6A3),
+                      Color(0x0042C6A3),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _SoftLoaderPainter extends CustomPainter {
-  final double progress;
-  const _SoftLoaderPainter({required this.progress});
+class _MinimalIslamicHaloPainter extends CustomPainter {
+  const _MinimalIslamicHaloPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2 - 4;
+    final center = Offset(size.width * 0.5, size.height * 0.42);
 
-    final basePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.10)
+    final ringPaint = Paint()
+      ..color = const Color(0xFFFFE9A8).withValues(alpha: 0.065)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 1.0;
 
-    final activePaint = Paint()
-      ..shader = const SweepGradient(
-        colors: [
-          Color(0x00FFE9A8),
-          Color(0xFFFFE9A8),
-          Color(0xFFFFFFFF),
-          Color(0x00FFE9A8),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: radius))
+    // Subtle concentric geometric rings around the centerpiece
+    canvas.drawCircle(center, 112, ringPaint);
+    canvas.drawCircle(center, 152, ringPaint..color = const Color(0xFFFFE9A8).withValues(alpha: 0.035));
+
+    // Minimal Rub-el-Hizb (two overlapping squares rotated 45 deg)
+    final rubPaint = Paint()
+      ..color = const Color(0xFFFFE9A8).withValues(alpha: 0.055)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 1.0;
 
-    canvas.drawCircle(center, radius, basePaint);
+    const side = 166.0;
+    final rect = Rect.fromCenter(center: Offset.zero, width: side, height: side);
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(14));
+
     canvas.save();
     canvas.translate(center.dx, center.dy);
-    canvas.rotate(progress * math.pi * 2);
-    canvas.translate(-center.dx, -center.dy);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      math.pi * 1.28,
-      false,
-      activePaint,
-    );
+    canvas.drawRRect(rrect, rubPaint);
+    canvas.rotate(math.pi / 4);
+    canvas.drawRRect(rrect, rubPaint);
     canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _SoftLoaderPainter oldDelegate) {
-    return oldDelegate.progress != progress;
-  }
-}
-
-class _IslamicPatternPainter extends CustomPainter {
-  const _IslamicPatternPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final linePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.032)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
-    for (double x = -size.height; x < size.width + size.height; x += 58) {
-      canvas.drawLine(
-        Offset(x, 0),
-        Offset(x + size.height, size.height),
-        linePaint,
-      );
-      canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x + size.height, 0),
-        linePaint,
-      );
-    }
-
-    final goldPaint = Paint()
-      ..color = const Color(0xFFFFE9A8).withValues(alpha: 0.105)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15;
-
-    final topLeft = Offset(size.width * 0.16, size.height * 0.17);
-    final bottomRight = Offset(size.width * 0.86, size.height * 0.78);
-
-    for (int i = 0; i < 4; i++) {
-      canvas.drawCircle(topLeft, 42 + i * 21, goldPaint);
-      canvas.drawCircle(bottomRight, 38 + i * 23, goldPaint);
-    }
-
-    final glowPaint = Paint()
-      ..shader =
-          RadialGradient(
-            colors: [Colors.white.withValues(alpha: 0.11), Colors.transparent],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(size.width * 0.50, size.height * 0.42),
-              radius: 230,
-            ),
-          );
-
-    canvas.drawCircle(
-      Offset(size.width * 0.50, size.height * 0.42),
-      230,
-      glowPaint,
-    );
-
-    final starPaint = Paint()
-      ..color = const Color(0xFFFFE9A8).withValues(alpha: 0.075)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
-    for (double y = 104; y < size.height; y += 188) {
-      for (double x = 58; x < size.width; x += 166) {
-        _drawEightPointStar(canvas, Offset(x, y), 17, starPaint);
-      }
-    }
-  }
-
-  void _drawEightPointStar(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
-    final path = Path();
-
-    for (int i = 0; i < 16; i++) {
-      final angle = -math.pi / 2 + (math.pi * 2 * i / 16);
-      final r = i.isEven ? radius : radius * 0.45;
-      final point = Offset(
-        center.dx + math.cos(angle) * r,
-        center.dy + math.sin(angle) * r,
-      );
-
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-
-    path.close();
-    canvas.drawPath(path, paint);
   }
 
   @override

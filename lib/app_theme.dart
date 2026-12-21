@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _appDarkModePrefsKey = 'moamen_dark_mode_enabled';
@@ -9,6 +11,10 @@ class AppThemeController {
   AppThemeController._();
 
   static final ValueNotifier<bool> isDark = ValueNotifier<bool>(false);
+
+  /// The whole visible page is captured just before switching themes, matching
+  /// Telegram's reveal: the old page stays visible outside the expanding circle.
+  static final GlobalKey captureKey = GlobalKey();
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -37,11 +43,9 @@ class AppThemeController {
     final oldColor = oldDark
         ? AppThemeColors.darkBackground
         : AppThemeColors.lightBackground;
-    final glowColor = oldDark
-        ? AppThemeColors.goldSoft
-        : AppThemeColors.emeraldBright;
     final size = media.size;
     final radius = _maxRevealRadius(origin, size);
+    final oldFrame = await _captureCurrentFrame();
     final animation = ValueNotifier<double>(0);
 
     final entry = OverlayEntry(
@@ -53,7 +57,7 @@ class AppThemeController {
             origin: origin,
             radius: radius,
             oldColor: oldColor,
-            glowColor: glowColor,
+            oldFrame: oldFrame,
           ),
         ),
       ),
@@ -64,11 +68,13 @@ class AppThemeController {
 
     final controller = AnimationController(
       vsync: overlay,
-      duration: const Duration(milliseconds: 720),
+      // A short reveal keeps the change pleasant without making the whole UI
+      // repaint for a long time on lower-end phones.
+      duration: const Duration(milliseconds: 420),
     );
     final curved = CurvedAnimation(
       parent: controller,
-      curve: Curves.easeInOutCubicEmphasized,
+      curve: Curves.easeOutCubic,
     );
     void listener() => animation.value = curved.value;
     curved.addListener(listener);
@@ -80,6 +86,20 @@ class AppThemeController {
       controller.dispose();
       animation.dispose();
       entry.remove();
+      oldFrame?.dispose();
+    }
+  }
+
+  static Future<ui.Image?> _captureCurrentFrame() async {
+    try {
+      final boundary =
+          captureKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      // One physical pixel per logical pixel is deliberate: the temporary
+      // snapshot stays inexpensive even on dense displays.
+      return await boundary?.toImage(pixelRatio: 1);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -247,101 +267,29 @@ class _ThemeRevealOverlay extends StatelessWidget {
     required this.origin,
     required this.radius,
     required this.oldColor,
-    required this.glowColor,
+    required this.oldFrame,
   });
 
   final double progress;
   final Offset origin;
   final double radius;
   final Color oldColor;
-  final Color glowColor;
+  final ui.Image? oldFrame;
 
   @override
   Widget build(BuildContext context) {
-    final revealRadius = radius * progress;
-    final ringSize = revealRadius * 2;
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipPath(
-          clipper: _CircularRevealMaskClipper(
-            origin: origin,
-            radius: revealRadius,
-          ),
-          child: ColoredBox(color: oldColor),
-        ),
-        if (progress > 0)
-          Positioned(
-            left: origin.dx - revealRadius,
-            top: origin.dy - revealRadius,
-            width: ringSize,
-            height: ringSize,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Colors.transparent,
-                    Colors.transparent,
-                    glowColor.withValues(alpha: 0.42 * (1 - progress)),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.86, 0.95, 1.0],
-                ),
-              ),
+    return ClipPath(
+      clipper: _CircularRevealMaskClipper(
+        origin: origin,
+        radius: radius * progress,
+      ),
+      child: oldFrame == null
+          ? ColoredBox(color: oldColor)
+          : RawImage(
+              image: oldFrame,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.low,
             ),
-          ),
-        CustomPaint(
-          painter: _ThemeRevealSparkPainter(
-            origin: origin,
-            radius: revealRadius,
-            progress: progress,
-            color: glowColor,
-          ),
-        ),
-      ],
     );
   }
-}
-
-class _ThemeRevealSparkPainter extends CustomPainter {
-  const _ThemeRevealSparkPainter({
-    required this.origin,
-    required this.radius,
-    required this.progress,
-    required this.color,
-  });
-
-  final Offset origin;
-  final double radius;
-  final double progress;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress <= 0 || progress >= 0.96) return;
-    final paint = Paint()
-      ..color = color.withValues(alpha: (1 - progress) * 0.58)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 12; i++) {
-      final angle = (math.pi * 2 / 12) * i;
-      final start = radius + 8 + (i % 2) * 5;
-      final length = 8 + (1 - progress) * 20;
-      final from =
-          origin + Offset(math.cos(angle) * start, math.sin(angle) * start);
-      final to =
-          origin +
-          Offset(
-            math.cos(angle) * (start + length),
-            math.sin(angle) * (start + length),
-          );
-      canvas.drawLine(from, to, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ThemeRevealSparkPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.origin != origin;
 }

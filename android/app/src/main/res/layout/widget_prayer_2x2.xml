@@ -6,7 +6,7 @@
     android:background="@drawable/widget_glass_base"
     android:clipToOutline="true">
 
-    <!-- Bright milky-white glassmorphism backdrop -->
+    <!-- Frosted wallpaper-reflecting glass backdrop -->
     <ImageView
         android:id="@+id/widget_glass_layer"
         android:layout_width="match_parent"
@@ -15,7 +15,7 @@
         android:scaleType="centerCrop"
         android:src="@drawable/widget_glass_sheen" />
 
-    <!-- Crisp white inner rim + content container -->
+    <!-- Specular glass rim + content container -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -51,7 +51,7 @@
                     android:layout_marginEnd="6dp"
                     android:contentDescription="@null"
                     android:src="@drawable/widget_glass_dot"
-                    android:tint="#D97706" />
+                    android:tint="#FFBA69" />
 
                 <TextView
                     android:id="@+id/app_title"
@@ -59,8 +59,12 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/noto_sans_arabic_bold"
                     android:includeFontPadding="false"
+                    android:shadowColor="#B3000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
                     android:text="الصلاة القادمة"
-                    android:textColor="#334155"
+                    android:textColor="#F2FAF7"
                     android:textSize="10.5sp" />
             </LinearLayout>
 
@@ -73,8 +77,12 @@
                 android:fontFamily="@font/noto_sans_arabic_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
+                android:shadowColor="#C4000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="5"
                 android:text="العصر"
-                android:textColor="#0F172A"
+                android:textColor="#FFFFFF"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
@@ -87,8 +95,12 @@
                 android:fontFamily="@font/noto_sans_arabic_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
+                android:shadowColor="#BF000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="4"
                 android:text="3:18 م"
-                android:textColor="#D97706"
+                android:textColor="#FFBA69"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -112,7 +124,11 @@
                     android:fontFamily="@font/noto_sans_arabic_bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#0F172A"
+                    android:shadowColor="#B3000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="3"
+                    android:textColor="#F4FAF8"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -133,8 +149,12 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/noto_sans_arabic_bold"
                 android:includeFontPadding="false"
+                android:shadowColor="#B3000000"
+                android:shadowDx="0"
+                android:shadowDy="1.5"
+                android:shadowRadius="4"
                 android:text="تطبيق مؤمن"
-                android:textColor="#0F172A"
+                android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -144,8 +164,12 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/noto_sans_arabic_regular"
                 android:gravity="center"
+                android:shadowColor="#B3000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="3"
                 android:text="يرجى فتح التطبيق لتحديد الموقع"
-                android:textColor="#475569"
+                android:textColor="#E6F2EE"
                 android:textSize="11.5sp" />
 
         </LinearLayout>
