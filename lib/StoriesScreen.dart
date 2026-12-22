@@ -61,7 +61,10 @@ class _StoriesScreenState extends State<StoriesScreen> {
               return const _LoadingView();
             }
             if (snapshot.hasError || !snapshot.hasData) {
-              return _ErrorView(error: snapshot.error);
+              return _ErrorView(
+                error: snapshot.error,
+                onDownload: () => _openBookDownloads(context),
+              );
             }
 
             final book = snapshot.data!;
@@ -1647,8 +1650,9 @@ class _LoadingView extends StatelessWidget {
 
 class _ErrorView extends StatelessWidget {
   final Object? error;
+  final VoidCallback onDownload;
 
-  const _ErrorView({this.error});
+  const _ErrorView({this.error, required this.onDownload});
 
   @override
   Widget build(BuildContext context) {
@@ -1684,7 +1688,7 @@ class _ErrorView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: () => _openBookDownloads(context),
+                onPressed: onDownload,
                 icon: const Icon(Icons.download_rounded),
                 label: const Text('تنزيل البداية والنهاية'),
               ),
