@@ -1424,7 +1424,7 @@ class _ToneSheetState extends State<_ToneSheet> {
   static const _tones = <({String id, String label, String note})>[
     (id: 'system', label: 'نغمة المنبّه في الهاتف', note: 'الافتراضية'),
     (id: 'dawn', label: 'إشراقة الصباح', note: 'هادية'),
-    (id: 'bells', label: 'أجراس هادئة', note: 'متوسطة'),
+    (id: 'bells', label: 'جرس كلاسيكي', note: 'جرس واضح ومتكرر'),
     (id: 'pulse', label: 'نبضة منبّه متدرجة', note: 'تبدأ خفيفة وتزيد'),
   ];
 
