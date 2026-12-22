@@ -23,7 +23,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Package books and generate catalog
-        id: package
         env:
           CONTENT_VERSION: ${{ inputs.content_version }}
           REPOSITORY: ${{ github.repository }}
@@ -37,7 +36,7 @@ jobs:
           from pathlib import Path
 
           version = os.environ["CONTENT_VERSION"].strip()
-          if not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", version):
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
               raise SystemExit("content_version must use MAJOR.MINOR.PATCH, e.g. 1.0.0")
 
           repo = os.environ["REPOSITORY"]
@@ -60,20 +59,14 @@ jobs:
                   target = output / asset_name
                   with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
                       archive.write(source, arcname=source.name)
-                  digest = hashlib.sha256(target.read_bytes()).hexdigest()
                   books.append({
-                      "id": book_id,
-                      "title": book_id,
-                      "category": category,
-                      "version": version,
-                      "format": "zip",
-                      "file": asset_name,
+                      "id": book_id, "title": book_id, "category": category,
+                      "version": version, "format": "zip", "file": asset_name,
                       "size_bytes": target.stat().st_size,
-                      "sha256": digest,
+                      "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
                       "download_url": f"https://github.com/{repo}/releases/download/{tag}/{asset_name}",
                   })
 
-          # The two repository copies are identical; package only one copy.
           bidaya = root / "al_bidaya_wa_nihaya_selected.json"
           if not bidaya.is_file():
               raise SystemExit(f"Missing required file: {bidaya}")
@@ -82,29 +75,19 @@ jobs:
           with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
               archive.write(bidaya, arcname="al_bidaya_wa_nihaya.json")
           books.append({
-              "id": "al_bidaya_wa_nihaya",
-              "title": "البداية والنهاية",
-              "category": "history",
-              "version": version,
-              "format": "zip",
-              "file": asset_name,
-              "size_bytes": target.stat().st_size,
+              "id": "al_bidaya_wa_nihaya", "title": "البداية والنهاية",
+              "category": "history", "version": version, "format": "zip",
+              "file": asset_name, "size_bytes": target.stat().st_size,
               "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
               "download_url": f"https://github.com/{repo}/releases/download/{tag}/{asset_name}",
           })
 
           if len(books) != 18:
-              raise SystemExit(f"Expected 18 independent content packages, found {len(books)}")
+              raise SystemExit(f"Expected 18 packages, found {len(books)}")
 
-          catalog = {
-              "schema_version": 1,
-              "content_version": version,
-              "release_tag": tag,
-              "books": books,
-          }
+          catalog = {"schema_version": 1, "content_version": version, "release_tag": tag, "books": books}
           (output / "catalog.json").write_text(
-              json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n",
-              encoding="utf-8",
+              json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           print(f"Prepared {len(books)} packages for {tag}")
           PY
@@ -119,4 +102,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Moamen App Content $TAG" \
-            --notes "Downloadable offline book data for Moamen App. Each book is a separate ZIP. See catalog.json for sizes and SHA-256 checksums. Quran/QVP assets are not included."
+            --notes "Independent offline book ZIPs and catalog.json. Quran/QVP are not included."
