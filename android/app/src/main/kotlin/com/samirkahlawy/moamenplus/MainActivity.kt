@@ -23,6 +23,15 @@ class MainActivity : FlutterActivity() {
                     PrayerAlarmScheduler.cancel(context)
                     result.success(true)
                 }
+                "previewTone" -> {
+                    val tone = call.argument<String>("toneId") ?: "system"
+                    val path = call.argument<String>("path")
+                    result.success(AlarmTonePreview.play(context, tone, path))
+                }
+                "stopTonePreview" -> {
+                    AlarmTonePreview.stop()
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -132,3 +141,4 @@ class MainActivity : FlutterActivity() {
         }
     }
 }
+

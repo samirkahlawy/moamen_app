@@ -73,7 +73,7 @@ class FajrAlarm {
 
   factory FajrAlarm.fromJson(Map<String, dynamic> json) => FajrAlarm(
     id: json['id'] as String,
-    minutesBefore: (json['minutesBefore'] as num? ?? 20).toInt().clamp(0, 720),
+    minutesBefore: (json['minutesBefore'] as num? ?? 20).toInt().clamp(0, 720).toInt(),
     toneId: switch (json['toneId'] as String? ?? 'system') {
       'adhan' || 'salawat' => 'system',
       final tone => tone,
@@ -136,6 +136,35 @@ class FajrAlarmService {
     }
   }
 
+  /// معاينة نغمة: بتشتغل بنفس صوت المنبّه (USAGE_ALARM) من غير ما تجدول حاجة.
+  /// بترجع false لو المنصة رفضت، عشان الشاشة ما تدّعيش إن فيه صوت شغال.
+  static Future<bool> previewTone({
+    required String toneId,
+    String? customTonePath,
+  }) async {
+    try {
+      final started = await _channel.invokeMethod<bool>('previewTone', {
+        'toneId': toneId,
+        'path': customTonePath,
+      });
+      return started ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<void> stopTonePreview() async {
+    try {
+      await _channel.invokeMethod<bool>('stopTonePreview');
+    } on PlatformException {
+      // مفيش معاينة شغالة أصلاً.
+    } on MissingPluginException {
+      // منصة مش مدعومة.
+    }
+  }
+
   static Future<String?> persistCustomTone(String sourcePath) async {
     final source = File(sourcePath);
     if (!await source.exists() || await source.length() == 0) return null;
@@ -153,3 +182,4 @@ class FajrAlarmService {
     return destination.path;
   }
 }
+

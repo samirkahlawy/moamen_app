@@ -175,6 +175,146 @@ class AppThemeColors {
       : Colors.black.withValues(alpha: 0.06);
 }
 
+/// ألوان صفحة منبّه الصلاة.
+///
+/// الدارك مأخوذ من الصور المرجعية (أسود، كروت 1A، شيت 1E، شيبس 404040)،
+/// واللايت نسخة مقابلة بنفس الشكل. السماوي #78D3FF هو لون التمييز في الاتنين،
+/// وبيتقفل لدرجة أغمق في اللايت عشان يفضل مقروء على الخلفية الفاتحة.
+@immutable
+class FajrAlarmColors {
+  const FajrAlarmColors({
+    required this.background,
+    required this.card,
+    required this.sheet,
+    required this.sheetCard,
+    required this.pillInactive,
+    required this.chip,
+    required this.border,
+    required this.shadow,
+    required this.accent,
+    required this.accentText,
+    required this.onAccent,
+    required this.text,
+    required this.muted,
+    required this.divider,
+    required this.trackOff,
+    required this.danger,
+  });
+
+  /// خلفية الصفحة.
+  final Color background;
+
+  /// الكروت في القائمة.
+  final Color card;
+
+  /// خلفية الشيت السفلي.
+  final Color sheet;
+
+  /// كروت جوه الشيت، أفتح من خلفية الشيت في الدارك.
+  final Color sheetCard;
+
+  /// الشرائح غير المختارة.
+  final Color pillInactive;
+
+  /// دوائر أيام التكرار (محايدة، مش بلون التمييز).
+  final Color chip;
+
+  /// حد رفيع حوالين الكروت في الدارك. شفاف في اللايت.
+  final Color border;
+
+  /// ظل ناعم تحت الكروت في اللايت. شفاف في الدارك.
+  final Color shadow;
+
+  /// السماوي الممتلئ: المفتاح، الشرائح المختارة، زر الإضافة، دوائر الأيام.
+  final Color accent;
+
+  /// السماوي كنص على الخلفية (تم، إلغاء، كل يوم).
+  final Color accentText;
+
+  /// الحبر اللي يتكتب فوق [accent].
+  final Color onAccent;
+
+  /// النص الأساسي.
+  final Color text;
+
+  /// النص الثانوي.
+  final Color muted;
+
+  /// الخطوط الفاصلة داخل الكروت.
+  final Color divider;
+
+  /// مسار المفتاح وهو مقفول.
+  final Color trackOff;
+
+  /// الحذف والتحذير.
+  final Color danger;
+
+  static const FajrAlarmColors dark = FajrAlarmColors(
+    background: Color(0xFF000000),
+    card: Color(0xFF1A1A1A),
+    sheet: Color(0xFF1E1E1E),
+    sheetCard: Color(0xFF353535),
+    pillInactive: Color(0xFF404040),
+    chip: Color(0xFF262626),
+    border: Color(0x12FFFFFF),
+    shadow: Color(0x00000000),
+    accent: Color(0xFF78D3FF),
+    accentText: Color(0xFF78D3FF),
+    onAccent: Color(0xFF06171F),
+    text: Color(0xFFFFFFFF),
+    muted: Color(0xFF9A9A9A),
+    divider: Color(0xFF2C2C2C),
+    trackOff: Color(0xFF3A3A3A),
+    danger: Color(0xFFFF6B6B),
+  );
+
+  static const FajrAlarmColors light = FajrAlarmColors(
+    background: Color(0xFFF4F5F7),
+    card: Color(0xFFFFFFFF),
+    sheet: Color(0xFFF4F5F7),
+    sheetCard: Color(0xFFFFFFFF),
+    pillInactive: Color(0xFFE9EAEE),
+    chip: Color(0xFFE9EAEE),
+    border: Color(0x00000000),
+    shadow: Color(0x120F172A),
+    accent: Color(0xFF1E9FD0),
+    accentText: Color(0xFF0E6E92),
+    onAccent: Color(0xFF04141C),
+    text: Color(0xFF111417),
+    muted: Color(0xFF6B7280),
+    divider: Color(0xFFEDEEF1),
+    trackOff: Color(0xFFD8DAE0),
+    danger: Color(0xFFD64545),
+  );
+
+  static FajrAlarmColors of(BuildContext context) =>
+      AppScreenColors.isDark(context) ? dark : light;
+
+  /// بيدوّب بين نسختين بنفس النسبة، عشان تبديل الدارك/اللايت يمشي بنعومة
+  /// بدل ما الألوان تقفز مرة واحدة.
+  static FajrAlarmColors lerp(FajrAlarmColors a, FajrAlarmColors b, double t) {
+    Color mix(Color x, Color y) => Color.lerp(x, y, t)!;
+    return FajrAlarmColors(
+      background: mix(a.background, b.background),
+      card: mix(a.card, b.card),
+      sheet: mix(a.sheet, b.sheet),
+      sheetCard: mix(a.sheetCard, b.sheetCard),
+      pillInactive: mix(a.pillInactive, b.pillInactive),
+      chip: mix(a.chip, b.chip),
+      border: mix(a.border, b.border),
+      shadow: mix(a.shadow, b.shadow),
+      accent: mix(a.accent, b.accent),
+      accentText: mix(a.accentText, b.accentText),
+      onAccent: mix(a.onAccent, b.onAccent),
+      text: mix(a.text, b.text),
+      muted: mix(a.muted, b.muted),
+      divider: mix(a.divider, b.divider),
+      trackOff: mix(a.trackOff, b.trackOff),
+      danger: mix(a.danger, b.danger),
+    );
+  }
+}
+
 class AppThemes {
   AppThemes._();
 
@@ -293,3 +433,4 @@ class _ThemeRevealOverlay extends StatelessWidget {
     );
   }
 }
+
