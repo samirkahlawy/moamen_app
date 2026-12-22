@@ -74,6 +74,10 @@ class PrayerAlarmService : Service() {
 
         if (!started && tone in setOf("dawn", "bells", "pulse")) {
             started = tryStartGenerated(tone, attributes)
+        } else if (!started && tone == "adhan") {
+            started = tryStartRaw(R.raw.d, attributes)
+        } else if (!started && tone == "salawat") {
+            started = tryStartRaw(R.raw.salawat, attributes)
         }
 
         if (!started) {
@@ -98,7 +102,7 @@ class PrayerAlarmService : Service() {
     private fun tryStartMedia(
         attributes: AudioAttributes,
         configure: (MediaPlayer) -> Unit,
-        looping: Boolean = false
+        looping: Boolean = true
     ): Boolean =
         try {
             val media = MediaPlayer()
