@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-typedef BookDownloadProgress = void Function(int received, int total);
+typedef BookDownloadProgress = void Function(int received, int? total);
 
 class BookContentItem {
   final String id, title, category, version, file, sha256, downloadUrl;
@@ -27,7 +27,7 @@ class BookContentItem {
 class BookContentService {
   BookContentService._();
   static final BookContentService instance = BookContentService._();
-  static const String _latestReleaseApi = 'https://api.github.com/repos/samirkahlawy/moamen_app/releases/latest';
+  static const String _latestReleaseApi = 'https://api.github.com/repos/samirkahlawy/moamen_app/releases/tags/content-v1.0.0';
   final http.Client _client = http.Client();
   List<BookContentItem>? _catalogCache;
 
