@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:moamen_app/app_theme.dart';
 import 'book_content_service.dart';
+import 'hadith_repository.dart';
+import 'unified_search_screen.dart';
 
 class BookDownloadsScreen extends StatefulWidget {
   const BookDownloadsScreen({super.key});
@@ -38,6 +40,8 @@ class _BookDownloadsScreenState extends State<BookDownloadsScreen> {
         if (!mounted) return;
         setState(() => _progress[item.id] = total != null && total > 0 ? (received / total).clamp(0.0, 1.0) : 0);
       });
+      HadithRepository.instance.clearCaches();
+      UnifiedSearchScreen.invalidateHadithIndex();
       if (!mounted) return;
       setState(() { _downloaded.add(item.id); _progress[item.id] = 1; });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم تنزيل ${_arabicTitles[item.id] ?? item.title} بنجاح')));
@@ -62,6 +66,8 @@ class _BookDownloadsScreenState extends State<BookDownloadsScreen> {
     );
     if (confirmed != true) return;
     await BookContentService.instance.delete(item.id);
+    HadithRepository.instance.clearCaches();
+    UnifiedSearchScreen.invalidateHadithIndex();
     if (mounted) setState(() => _downloaded.remove(item.id));
   }
 
