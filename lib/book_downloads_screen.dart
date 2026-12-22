@@ -36,7 +36,7 @@ class _BookDownloadsScreenState extends State<BookDownloadsScreen> {
     try {
       await BookContentService.instance.download(item, onProgress: (received, total) {
         if (!mounted) return;
-        setState(() => _progress[item.id] = total > 0 ? (received / total).clamp(0.0, 1.0) : 0);
+        setState(() => _progress[item.id] = total != null && total > 0 ? (received / total).clamp(0.0, 1.0) : 0);
       });
       if (!mounted) return;
       setState(() { _downloaded.add(item.id); _progress[item.id] = 1; });
