@@ -22,7 +22,7 @@ class StoriesScreen extends StatefulWidget {
 }
 
 class _StoriesScreenState extends State<StoriesScreen> {
-  late final Future<_BidayaBook> _bookFuture;
+  late Future<_BidayaBook> _bookFuture;
   final TextEditingController _searchController = TextEditingController();
   final String _query = '';
 
@@ -30,6 +30,18 @@ class _StoriesScreenState extends State<StoriesScreen> {
   void initState() {
     super.initState();
     _bookFuture = _BidayaBook.load();
+  }
+
+  Future<void> _openBookDownloads(BuildContext context) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+    );
+    if (!mounted) return;
+    if (await BookContentService.instance.isDownloaded('al_bidaya_wa_nihaya')) {
+      _BidayaBook.invalidateCache();
+      setState(() => _bookFuture = _BidayaBook.load());
+    }
   }
 
   @override
@@ -1674,10 +1686,7 @@ class _ErrorView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
-                ),
+                onPressed: () => _openBookDownloads(context),
                 icon: const Icon(Icons.download_rounded),
                 label: const Text('تنزيل البداية والنهاية'),
               ),
@@ -1751,6 +1760,10 @@ class _BidayaBook {
 
   static Future<_BidayaBook> load() {
     return _cached ??= _loadOnce();
+  }
+
+  static void invalidateCache() {
+    _cached = null;
   }
 
   static Future<_BidayaBook> _loadOnce() async {
