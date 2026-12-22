@@ -332,12 +332,18 @@ class HadithRepository {
     final payloads = <Map<String, String>>[];
 
     for (final book in books) {
-      payloads.add({
-        'title': book['title']!,
-        'author': book['author']!,
-        'jsonPath': book['jsonPath']!,
-        'json': await BookContentService.instance.readHadithJson(book['jsonPath']!),
-      });
+      try {
+        final json = await BookContentService.instance.readHadithJson(book['jsonPath']!);
+        payloads.add({
+          'title': book['title']!,
+          'author': book['author']!,
+          'jsonPath': book['jsonPath']!,
+          'json': json,
+        });
+      } on StateError {
+        // الكتب الاختيارية غير المحمّلة لا تدخل فهرس البحث.
+        continue;
+      }
     }
 
     return compute(_buildSearchIndexIsolate, payloads);
