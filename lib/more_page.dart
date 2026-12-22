@@ -360,11 +360,7 @@ class _ThemeRevealButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () async {
-          final box = context.findRenderObject() as RenderBox?;
-          final origin =
-              box?.localToGlobal(box.size.center(Offset.zero)) ??
-              MediaQuery.sizeOf(context).center(Offset.zero);
-          await AppThemeController.toggleWithReveal(context, origin: origin);
+          await AppThemeController.toggleWithReveal(context);
         },
         child: Ink(
           width: 54,
