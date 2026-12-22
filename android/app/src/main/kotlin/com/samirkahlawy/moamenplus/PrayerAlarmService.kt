@@ -72,18 +72,19 @@ class PrayerAlarmService : Service() {
             }
         }
 
-        if (!started && tone == "dawn") {
-            started = tryStartRaw(R.raw.d, attributes)
-        } else if (!started && tone == "bells") {
-            started = tryStartRaw(R.raw.salawat, attributes)
-        } else if (!started && tone == "pulse") {
-            started = tryStartRaw(R.raw.d, attributes)
+        if (!started && tone in setOf("dawn", "bells", "pulse")) {
+            started = tryStartGenerated(tone, attributes)
         }
 
         if (!started) {
             started = tryStartSystemAlarm(attributes)
         }
         if (!started) finishAlarm()
+    }
+
+    private fun tryStartGenerated(toneId: String, attributes: AudioAttributes): Boolean {
+        val file = AlarmToneGenerator.getFile(this, toneId) ?: return false
+        return tryStartMedia(attributes, { it.setDataSource(file.absolutePath) }, looping = true)
     }
 
     private fun tryStart(configure: (MediaPlayer) -> Unit): Boolean {
@@ -94,12 +95,17 @@ class PrayerAlarmService : Service() {
         return tryStartMedia(attributes, configure)
     }
 
-    private fun tryStartMedia(attributes: AudioAttributes, configure: (MediaPlayer) -> Unit): Boolean =
+    private fun tryStartMedia(
+        attributes: AudioAttributes,
+        configure: (MediaPlayer) -> Unit,
+        looping: Boolean = false
+    ): Boolean =
         try {
             val media = MediaPlayer()
             media.setAudioAttributes(attributes)
             configure(media)
-            media.setOnCompletionListener { finishAlarm() }
+            media.isLooping = looping
+            if (!looping) media.setOnCompletionListener { finishAlarm() }
             media.setOnErrorListener { _, _, _ ->
                 if (!tryStartSystemAlarm(attributes)) finishAlarm()
                 true
