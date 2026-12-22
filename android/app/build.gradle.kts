@@ -3,15 +3,10 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // AGP 9 provides built-in Kotlin support; do not apply kotlin-android.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// توقيع الإصدار بيتقرا من android/key.properties، والملف ده مستثنى في android/.gitignore.
-// مفيش أي بيانات توقيع مكتوبة هنا. لو الملف مش موجود أو ناقصه مفتاح،
-// بناء الـ release بيفشل برسالة واضحة بدل ما يطلع APK متوقّع بمفتاح غلط.
-// بناء الـ debug مش بيتأثر، لأنه مش بيمر على الـ signing config ده.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 val hasKeystoreProperties = keystorePropertiesFile.exists()
@@ -39,10 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
+    // Built-in Kotlin inherits its JVM target from compileOptions.targetCompatibility.
     defaultConfig {
         applicationId = "com.samirkahlawy.moamenpro"
         minSdk = flutter.minSdkVersion
@@ -58,7 +50,6 @@ android {
                 keyAlias = keystoreProperties.getProperty("keyAlias")!!
                 keyPassword = keystoreProperties.getProperty("keyPassword")!!
                 storePassword = keystoreProperties.getProperty("storePassword")!!
-                // مسار نسبي بيبقى من android/app/ ، والمسار المطلق بيشتغل زي ما هو.
                 storeFile = file(releaseStoreFile)
             }
         }
@@ -69,7 +60,6 @@ android {
             if (releaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            // R8 + تقليص الموارد: بيشيل الكود والملفات غير المستخدمة من نسخة الإصدار.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -91,8 +81,6 @@ dependencies {
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 }
 
-// الفشل ده بيتفعّل بس لو فيه task بتاع release في خطة البناء،
-// فـ flutter run / flutter build apk --debug مش بيتأثر خالص.
 if (!releaseSigningConfigured) {
     val appProjectPath = project.path
     gradle.taskGraph.whenReady {
