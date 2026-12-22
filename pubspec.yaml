@@ -59,13 +59,9 @@ flutter:
     - assets/audio/
     - assets/icons_2/
     - assets/app_icons/
-    - assets/data/
     - assets/data/moton/
     - assets/data/Quran/
     - assets/data/tafser/
-    - assets/data/by_book/the_9_books/
-    - assets/data/by_book/forties/
-    - assets/data/by_book/other_books/
     - assets/azan/
     - assets/qvp/pages/
 
