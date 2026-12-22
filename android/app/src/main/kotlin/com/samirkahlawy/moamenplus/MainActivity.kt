@@ -98,6 +98,16 @@ class MainActivity : FlutterActivity() {
             }
 
             val manager = applicationContext.packageManager
+            // MainActivity is the default launcher entry so Flutter can discover it.
+            // When a custom icon is selected, disable that entry and enable exactly one alias.
+            val mainActivity = ComponentName(applicationContext, MainActivity::class.java)
+            manager.setComponentEnabledSetting(
+                mainActivity,
+                if (iconId == "icon_1") PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+
             validIds.forEach { id ->
                 val component = ComponentName(
                     applicationContext,
@@ -105,7 +115,7 @@ class MainActivity : FlutterActivity() {
                 )
                 manager.setComponentEnabledSetting(
                     component,
-                    if (id == iconId) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    if (id == iconId && id != "icon_1") PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                     else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP
                 )
