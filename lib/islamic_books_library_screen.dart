@@ -8,7 +8,6 @@ import 'package:moamen_app/app_theme.dart';
 
 import 'HadithScreen..dart';
 import 'hadith_book_screen.dart';
-import 'hadith_repository.dart';
 import 'book_downloads_screen.dart';
 
 class IslamicBooksLibraryScreen extends StatelessWidget {
@@ -197,7 +196,6 @@ class IslamicBooksLibraryScreen extends StatelessWidget {
           return _LibraryBookCard(
                 title: book['title']!,
                 onTap: () {
-                  HadithRepository.instance.warmBook(book['jsonPath']!);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
