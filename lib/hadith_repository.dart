@@ -277,6 +277,11 @@ class HadithRepository {
 
   static const int maxSearchResults = 200000;
 
+  void clearCaches() {
+    _bookFutures.clear();
+    _searchIndexFutures.clear();
+  }
+
   final Map<String, Future<HadithBookData>> _bookFutures = {};
   final Map<String, Future<List<SearchableHadith>>> _searchIndexFutures = {};
 
