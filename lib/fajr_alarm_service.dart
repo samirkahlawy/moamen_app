@@ -34,8 +34,10 @@ class FajrAlarm {
   String get toneLabel => switch (toneId) {
     'system' => 'نغمة المنبّه في الهاتف',
     'dawn' => 'إشراقة الصباح',
-    'bells' => 'أجراس هادئة',
+    'bells' => 'جرس كلاسيكي',
     'pulse' => 'نبضة منبّه متدرجة',
+    'adhan' => 'الأذان',
+    'salawat' => 'الصلاة على النبي ﷺ',
     'custom' => 'صوت من الهاتف',
     _ => 'نغمة المنبّه في الهاتف',
   };
@@ -74,10 +76,7 @@ class FajrAlarm {
   factory FajrAlarm.fromJson(Map<String, dynamic> json) => FajrAlarm(
     id: json['id'] as String,
     minutesBefore: (json['minutesBefore'] as num? ?? 20).toInt().clamp(0, 720).toInt(),
-    toneId: switch (json['toneId'] as String? ?? 'system') {
-      'adhan' || 'salawat' => 'system',
-      final tone => tone,
-    },
+    toneId: json['toneId'] as String? ?? 'system',
     prayerType: json['prayerType'] as String? ?? 'fajr',
     customTonePath: json['customTonePath'] as String?,
     enabled: json['enabled'] as bool? ?? true,
