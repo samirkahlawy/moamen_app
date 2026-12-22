@@ -1,0 +1,105 @@
+name: Build downloadable book content
+
+on:
+  workflow_dispatch:
+    inputs:
+      content_version:
+        description: "Content release version (for example 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: book-content-release
+  cancel-in-progress: false
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Package books and generate catalog
+        env:
+          CONTENT_VERSION: ${{ inputs.content_version }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import zipfile
+          from pathlib import Path
+
+          version = os.environ["CONTENT_VERSION"].strip()
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("content_version must use MAJOR.MINOR.PATCH, e.g. 1.0.0")
+
+          repo = os.environ["REPOSITORY"]
+          tag = f"content-v{version}"
+          root = Path("assets/data")
+          output = Path("dist")
+          output.mkdir(exist_ok=True)
+
+          groups = [
+              ("assets/data/by_book/the_9_books", "hadith"),
+              ("assets/data/by_book/other_books", "hadith"),
+              ("assets/data/by_book/forties", "hadith"),
+          ]
+
+          books = []
+          for folder, category in groups:
+              for source in sorted(Path(folder).glob("*.json")):
+                  book_id = source.stem
+                  asset_name = f"{book_id}.zip"
+                  target = output / asset_name
+                  with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+                      archive.write(source, arcname=source.name)
+                  books.append({
+                      "id": book_id, "title": book_id, "category": category,
+                      "version": version, "format": "zip", "file": asset_name,
+                      "size_bytes": target.stat().st_size,
+                      "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                      "download_url": f"https://github.com/{repo}/releases/download/{tag}/{asset_name}",
+                  })
+
+          bidaya = root / "al_bidaya_wa_nihaya_selected.json"
+          if not bidaya.is_file():
+              raise SystemExit(f"Missing required file: {bidaya}")
+          asset_name = "al_bidaya_wa_nihaya.zip"
+          target = output / asset_name
+          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              archive.write(bidaya, arcname="al_bidaya_wa_nihaya.json")
+          books.append({
+              "id": "al_bidaya_wa_nihaya", "title": "البداية والنهاية",
+              "category": "history", "version": version, "format": "zip",
+              "file": asset_name, "size_bytes": target.stat().st_size,
+              "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+              "download_url": f"https://github.com/{repo}/releases/download/{tag}/{asset_name}",
+          })
+
+          if len(books) != 18:
+              raise SystemExit(f"Expected 18 packages, found {len(books)}")
+
+          catalog = {"schema_version": 1, "content_version": version, "release_tag": tag, "books": books}
+          (output / "catalog.json").write_text(
+              json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(f"Prepared {len(books)} packages for {tag}")
+          PY
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTENT_VERSION: ${{ inputs.content_version }}
+        run: |
+          TAG="content-v${CONTENT_VERSION}"
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Moamen App Content $TAG" \
+            --notes "Independent offline book ZIPs and catalog.json. Quran/QVP are not included."

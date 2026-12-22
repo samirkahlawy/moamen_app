@@ -64,6 +64,10 @@ extension _SearchScopeTheme on _SearchScope {
 // ════════════════════════════════════════════════════════════════
 
 class UnifiedSearchScreen extends StatefulWidget {
+  static void invalidateHadithIndex() {
+    _UnifiedSearchScreenState.invalidateHadithIndex();
+  }
+
   const UnifiedSearchScreen({super.key});
 
   @override
@@ -81,6 +85,13 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
   static Future<List<SearchableHadith>>? _hadithIndexFuture;
   static List<SearchableHadith>? _cachedHadithIndex;
   static final Map<String, _CachedSearchResults> _cachedSearchResults = {};
+
+  static void invalidateHadithIndex() {
+    _hadithIndexFuture = null;
+    _cachedHadithIndex = null;
+    _cachedSearchResults.clear();
+    HadithRepository.instance.clearCaches();
+  }
 
   // ── controllers ────────────────────────────────────────────────
   final TextEditingController _searchController = TextEditingController();

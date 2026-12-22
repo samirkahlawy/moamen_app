@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+
+import 'book_content_service.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Models
@@ -275,12 +276,17 @@ class HadithRepository {
 
   static const int maxSearchResults = 200000;
 
+  void clearCaches() {
+    _bookFutures.clear();
+    _searchIndexFutures.clear();
+  }
+
   final Map<String, Future<HadithBookData>> _bookFutures = {};
   final Map<String, Future<List<SearchableHadith>>> _searchIndexFutures = {};
 
   Future<HadithBookData> loadBook(String jsonPath) {
     return _bookFutures.putIfAbsent(jsonPath, () async {
-      final jsonString = await rootBundle.loadString(jsonPath);
+      final jsonString = await BookContentService.instance.readHadithJson(jsonPath);
       return compute(_parseHadithBookIsolate, jsonString);
     });
   }
@@ -330,12 +336,18 @@ class HadithRepository {
     final payloads = <Map<String, String>>[];
 
     for (final book in books) {
-      payloads.add({
-        'title': book['title']!,
-        'author': book['author']!,
-        'jsonPath': book['jsonPath']!,
-        'json': await rootBundle.loadString(book['jsonPath']!),
-      });
+      try {
+        final json = await BookContentService.instance.readHadithJson(book['jsonPath']!);
+        payloads.add({
+          'title': book['title']!,
+          'author': book['author']!,
+          'jsonPath': book['jsonPath']!,
+          'json': json,
+        });
+      } on StateError {
+        // الكتب الاختيارية غير المحمّلة لا تدخل فهرس البحث.
+        continue;
+      }
     }
 
     return compute(_buildSearchIndexIsolate, payloads);

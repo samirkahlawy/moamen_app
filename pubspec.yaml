@@ -29,6 +29,8 @@ dependencies:
   geocoding: ^4.0.0
   adhan: ^2.0.0+1
   http: ^1.6.0
+  archive: ^4.0.7
+  crypto: ^3.0.7
   url_launcher: ^6.3.2
   audioplayers: ^6.6.0
   path_provider: ^2.1.5
@@ -57,13 +59,9 @@ flutter:
     - assets/audio/
     - assets/icons_2/
     - assets/app_icons/
-    - assets/data/
     - assets/data/moton/
     - assets/data/Quran/
     - assets/data/tafser/
-    - assets/data/by_book/the_9_books/
-    - assets/data/by_book/forties/
-    - assets/data/by_book/other_books/
     - assets/azan/
     - assets/qvp/pages/
 

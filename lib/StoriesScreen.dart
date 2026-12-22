@@ -7,11 +7,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:moamen_app/app_theme.dart';
 
 import 'stories_ai_chat_screen.dart';
+import 'book_content_service.dart';
+import 'book_downloads_screen.dart';
 
 class StoriesScreen extends StatefulWidget {
   const StoriesScreen({super.key});
@@ -21,7 +22,7 @@ class StoriesScreen extends StatefulWidget {
 }
 
 class _StoriesScreenState extends State<StoriesScreen> {
-  late final Future<_BidayaBook> _bookFuture;
+  late Future<_BidayaBook> _bookFuture;
   final TextEditingController _searchController = TextEditingController();
   final String _query = '';
 
@@ -29,6 +30,16 @@ class _StoriesScreenState extends State<StoriesScreen> {
   void initState() {
     super.initState();
     _bookFuture = _BidayaBook.load();
+  }
+
+  Future<void> _openBookDownloads(BuildContext context) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+    );
+    if (!mounted) return;
+    _BidayaBook.invalidateCache();
+    setState(() => _bookFuture = _BidayaBook.load());
   }
 
   @override
@@ -50,7 +61,10 @@ class _StoriesScreenState extends State<StoriesScreen> {
               return const _LoadingView();
             }
             if (snapshot.hasError || !snapshot.hasData) {
-              return _ErrorView(error: snapshot.error);
+              return _ErrorView(
+                error: snapshot.error,
+                onDownload: () => _openBookDownloads(context),
+              );
             }
 
             final book = snapshot.data!;
@@ -1636,8 +1650,9 @@ class _LoadingView extends StatelessWidget {
 
 class _ErrorView extends StatelessWidget {
   final Object? error;
+  final VoidCallback onDownload;
 
-  const _ErrorView({this.error});
+  const _ErrorView({this.error, required this.onDownload});
 
   @override
   Widget build(BuildContext context) {
@@ -1659,14 +1674,25 @@ class _ErrorView extends StatelessWidget {
               ),
             ],
           ),
-          child: Text(
-            'تعذر تحميل كتاب البداية والنهاية.\n$error',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _BidayaColors.ink(context),
-              fontFamily: 'NotoSansArabic',
-              fontWeight: FontWeight.w100,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'كتاب البداية والنهاية غير محمّل على الجهاز بعد.\n$error',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _BidayaColors.ink(context),
+                  fontFamily: 'NotoSansArabic',
+                  fontWeight: FontWeight.w100,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onDownload,
+                icon: const Icon(Icons.download_rounded),
+                label: const Text('تنزيل البداية والنهاية'),
+              ),
+            ],
           ),
         ),
       ),
@@ -1738,10 +1764,12 @@ class _BidayaBook {
     return _cached ??= _loadOnce();
   }
 
+  static void invalidateCache() {
+    _cached = null;
+  }
+
   static Future<_BidayaBook> _loadOnce() async {
-    final raw = await rootBundle.loadString(
-      'assets/data/al_bidaya_wa_nihaya_selected.json',
-    );
+    final raw = await BookContentService.instance.readBookJson('al_bidaya_wa_nihaya');
     // فك الـ JSON في isolate تاني بدل ما يجمّد الواجهة.
     final map = await compute(_decodeBidayaJson, raw);
     final volumesJson = (map['volumes'] as List<dynamic>? ?? []);

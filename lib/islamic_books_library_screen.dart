@@ -8,7 +8,7 @@ import 'package:moamen_app/app_theme.dart';
 
 import 'HadithScreen..dart';
 import 'hadith_book_screen.dart';
-import 'hadith_repository.dart';
+import 'book_downloads_screen.dart';
 
 class IslamicBooksLibraryScreen extends StatelessWidget {
   IslamicBooksLibraryScreen({super.key});
@@ -130,6 +130,13 @@ class IslamicBooksLibraryScreen extends StatelessWidget {
         ),
         onPressed: () => Navigator.pop(context),
       ),
+      actions: [
+        IconButton(
+          tooltip: 'تنزيلات الكتب',
+          icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookDownloadsScreen())),
+        ),
+      ],
     );
   }
 
@@ -189,7 +196,6 @@ class IslamicBooksLibraryScreen extends StatelessWidget {
           return _LibraryBookCard(
                 title: book['title']!,
                 onTap: () {
-                  HadithRepository.instance.warmBook(book['jsonPath']!);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
