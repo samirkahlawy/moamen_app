@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'book_content_service.dart';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────────────────────────────────────
@@ -280,7 +282,7 @@ class HadithRepository {
 
   Future<HadithBookData> loadBook(String jsonPath) {
     return _bookFutures.putIfAbsent(jsonPath, () async {
-      final jsonString = await rootBundle.loadString(jsonPath);
+      final jsonString = await BookContentService.instance.readHadithJson(jsonPath);
       return compute(_parseHadithBookIsolate, jsonString);
     });
   }
@@ -334,7 +336,7 @@ class HadithRepository {
         'title': book['title']!,
         'author': book['author']!,
         'jsonPath': book['jsonPath']!,
-        'json': await rootBundle.loadString(book['jsonPath']!),
+        'json': await BookContentService.instance.readHadithJson(book['jsonPath']!),
       });
     }
 
