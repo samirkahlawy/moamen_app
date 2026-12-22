@@ -12,6 +12,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:moamen_app/app_theme.dart';
 
 import 'stories_ai_chat_screen.dart';
+import 'book_content_service.dart';
 
 class StoriesScreen extends StatefulWidget {
   const StoriesScreen({super.key});
@@ -1739,9 +1740,7 @@ class _BidayaBook {
   }
 
   static Future<_BidayaBook> _loadOnce() async {
-    final raw = await rootBundle.loadString(
-      'assets/data/al_bidaya_wa_nihaya_selected.json',
-    );
+    final raw = await BookContentService.instance.readBookJson('al_bidaya_wa_nihaya');
     // فك الـ JSON في isolate تاني بدل ما يجمّد الواجهة.
     final map = await compute(_decodeBidayaJson, raw);
     final volumesJson = (map['volumes'] as List<dynamic>? ?? []);
