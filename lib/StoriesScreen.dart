@@ -7,12 +7,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:moamen_app/app_theme.dart';
 
 import 'stories_ai_chat_screen.dart';
 import 'book_content_service.dart';
+import 'book_downloads_screen.dart';
 
 class StoriesScreen extends StatefulWidget {
   const StoriesScreen({super.key});
@@ -1660,14 +1660,28 @@ class _ErrorView extends StatelessWidget {
               ),
             ],
           ),
-          child: Text(
-            'تعذر تحميل كتاب البداية والنهاية.\n$error',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _BidayaColors.ink(context),
-              fontFamily: 'NotoSansArabic',
-              fontWeight: FontWeight.w100,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'كتاب البداية والنهاية غير محمّل على الجهاز بعد.\n$error',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _BidayaColors.ink(context),
+                  fontFamily: 'NotoSansArabic',
+                  fontWeight: FontWeight.w100,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+                ),
+                icon: const Icon(Icons.download_rounded),
+                label: const Text('تنزيل البداية والنهاية'),
+              ),
+            ],
           ),
         ),
       ),
