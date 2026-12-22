@@ -41,8 +41,8 @@ object AlarmTonePreview {
                     false
                 }
             }
-            toneId == "bells" -> startRaw(app, R.raw.salawat, attributes)
-            toneId == "dawn" || toneId == "pulse" -> startRaw(app, R.raw.d, attributes)
+            toneId == "dawn" || toneId == "bells" || toneId == "pulse" ->
+                startGenerated(app, toneId, attributes)
             else -> startSystemAlarm(app, attributes)
         }
 
@@ -79,6 +79,11 @@ object AlarmTonePreview {
                 media.setDataSource(it.fileDescriptor, it.startOffset, it.length)
             }
         }
+
+    private fun startGenerated(context: Context, toneId: String, attributes: AudioAttributes): Boolean {
+        val file = AlarmToneGenerator.getFile(context, toneId) ?: return false
+        return start(attributes) { it.setDataSource(file.absolutePath) }
+    }
 
     private fun startSystemAlarm(context: Context, attributes: AudioAttributes): Boolean {
         val uri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
