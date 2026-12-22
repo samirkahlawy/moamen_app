@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -32,7 +31,7 @@ class AppThemeController {
 
   /// يحافظ على لقطة واحدة من الواجهة القديمة ثم يذيبها تدريجيًا فوق الثيم الجديد.
   /// ده أخف من قصّ دائرة متحركة على الشاشة كلها في كل frame.
-  static Future<void> toggleWithReveal(BuildContext context) async {
+  static Future<void> toggleWithFade(BuildContext context) async {
     if (_isTransitioning) return;
 
     final media = MediaQuery.maybeOf(context);
