@@ -43,6 +43,8 @@ object AlarmTonePreview {
             }
             toneId == "dawn" || toneId == "bells" || toneId == "pulse" ->
                 startGenerated(app, toneId, attributes)
+            toneId == "adhan" -> startRaw(app, R.raw.d, attributes)
+            toneId == "salawat" -> startRaw(app, R.raw.salawat, attributes)
             else -> startSystemAlarm(app, attributes)
         }
 
