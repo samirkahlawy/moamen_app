@@ -38,10 +38,8 @@ class _StoriesScreenState extends State<StoriesScreen> {
       MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
     );
     if (!mounted) return;
-    if (await BookContentService.instance.isDownloaded('al_bidaya_wa_nihaya')) {
-      _BidayaBook.invalidateCache();
-      setState(() => _bookFuture = _BidayaBook.load());
-    }
+    _BidayaBook.invalidateCache();
+    setState(() => _bookFuture = _BidayaBook.load());
   }
 
   @override
