@@ -86,6 +86,13 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
   static List<SearchableHadith>? _cachedHadithIndex;
   static final Map<String, _CachedSearchResults> _cachedSearchResults = {};
 
+  static void invalidateHadithIndex() {
+    _hadithIndexFuture = null;
+    _cachedHadithIndex = null;
+    _cachedSearchResults.clear();
+    HadithRepository.instance.clearCaches();
+  }
+
   // ── controllers ────────────────────────────────────────────────
   final TextEditingController _searchController = TextEditingController();
   late final AnimationController _fadeController;
