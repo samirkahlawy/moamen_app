@@ -44,12 +44,12 @@ jobs:
       # مفتاح مؤقت للاختبار فقط؛ لا يصلح للنشر على Google Play.
       - name: Create temporary CI signing key
         run: |
-          keytool -genkeypair -v \\
-            -keystore android/app/ci-temporary-release.jks \\
-            -storepass ci-temporary-password \\
-            -alias ci-temporary \\
-            -keypass ci-temporary-password \\
-            -keyalg RSA -keysize 2048 -validity 2 \\
+          keytool -genkeypair -v \
+            -keystore android/app/ci-temporary-release.jks \
+            -storepass ci-temporary-password \
+            -alias ci-temporary \
+            -keypass ci-temporary-password \
+            -keyalg RSA -keysize 2048 -validity 2 \
             -dname "CN=CI Size Check, OU=CI, O=Moamen App, L=Cairo, ST=Cairo, C=EG"
           cat > android/key.properties <<'EOF'
           storeFile=ci-temporary-release.jks
