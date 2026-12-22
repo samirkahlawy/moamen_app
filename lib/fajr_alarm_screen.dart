@@ -1425,7 +1425,9 @@ class _ToneSheetState extends State<_ToneSheet> {
     (id: 'system', label: 'نغمة المنبّه في الهاتف', note: 'الافتراضية'),
     (id: 'dawn', label: 'إشراقة الصباح', note: 'هادية'),
     (id: 'bells', label: 'جرس كلاسيكي', note: 'جرس واضح ومتكرر'),
-    (id: 'pulse', label: 'نبضة منبّه متدرجة', note: 'تبدأ خفيفة وتزيد'),
+    (id: 'pulse', label: 'نبضة منبّه متدرجة', note: 'إيقاع متصاعد للإيقاظ'),
+    (id: 'adhan', label: 'الأذان', note: 'صوت الأذان'),
+    (id: 'salawat', label: 'الصلاة على النبي ﷺ', note: 'صوت الصلاة على النبي'),
   ];
 
   late String _selected = widget.selected;
