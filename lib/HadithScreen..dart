@@ -129,7 +129,6 @@ class IslamicLibraryScreen extends StatelessWidget {
                         title: book['title']!,
                         iconPath: book['iconPath']!,
                         onTap: () {
-                          HadithRepository.instance.warmBook(book['jsonPath']!);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
