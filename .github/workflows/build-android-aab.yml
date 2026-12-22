@@ -1,0 +1,71 @@
+name: Build Android App Bundle (size check)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-aab-size-check
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # مفتاح مؤقت للاختبار فقط؛ لا يصلح للنشر على Google Play.
+      - name: Create temporary CI signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/ci-temporary-release.jks \
+            -storepass ci-temporary-password \
+            -alias ci-temporary \
+            -keypass ci-temporary-password \
+            -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=CI Size Check, OU=CI, O=Moamen App, L=Cairo, ST=Cairo, C=EG"
+          cat > android/key.properties <<'EOF'
+          storeFile=ci-temporary-release.jks
+          storePassword=ci-temporary-password
+          keyAlias=ci-temporary
+          keyPassword=ci-temporary-password
+          EOF
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build release AAB
+        run: flutter build appbundle --release
+
+      - name: Report bundle size
+        run: |
+          ls -lh build/app/outputs/bundle/release/app-release.aab
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build/app/outputs/bundle/release/app-release.aab")
+          size = p.stat().st_size
+          print(f"AAB size: {size:,} bytes ({size / 1024 / 1024:.2f} MiB)")
+          PY
+
+      - name: Upload size-check bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: moamen-app-release-aab-size-check
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
