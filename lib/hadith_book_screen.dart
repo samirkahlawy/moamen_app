@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'Colors.dart' as app_colors;
 import 'hadith_ai_chat_screen.dart';
 import 'hadith_repository.dart';
+import 'book_downloads_screen.dart';
 
 class HadithBookScreen extends StatefulWidget {
   final String bookName;
@@ -632,7 +633,7 @@ class _EmptyBookState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'تحقق من الملف أو أعد تشغيل التطبيق',
+              'هذا الكتاب اختياري. نزّله أولاً من قائمة تنزيلات الكتب.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _HadithColors.muted(context),
@@ -640,6 +641,15 @@ class _EmptyBookState extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+              ),
+              icon: const Icon(Icons.download_rounded),
+              label: const Text('فتح تنزيلات الكتب'),
             ),
           ],
         ),
