@@ -77,7 +77,6 @@ class AppThemeController {
                 image: oldFrame,
                 fit: BoxFit.fill,
                 filterQuality: FilterQuality.low,
-                gaplessPlayback: true,
               ),
             ),
           ),
@@ -106,6 +105,7 @@ class AppThemeController {
       return null;
     }
   }
+}
 
 /// Shared theme lookups for screens that need context-aware colors.
 abstract final class AppScreenColors {
