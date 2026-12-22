@@ -8,6 +8,7 @@ import 'package:moamen_app/app_theme.dart';
 import 'hadith_book_screen.dart';
 import 'global_hadith_search_screen.dart';
 import 'hadith_repository.dart';
+import 'book_downloads_screen.dart';
 
 // ─────────────────────────────────────────────
 // THEME COLORS
@@ -200,6 +201,11 @@ class IslamicLibraryScreen extends StatelessWidget {
       ),
       // ===== الإضافة الجديدة: زر البحث =====
       actions: [
+        IconButton(
+          tooltip: 'تنزيلات الكتب',
+          icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white, size: 25),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookDownloadsScreen())),
+        ),
         IconButton(
           icon: const Icon(Icons.search_rounded, color: Colors.white, size: 28),
           onPressed: () {
