@@ -125,9 +125,12 @@ class PrayerAlarmService : Service() {
     private fun tryStartRaw(rawId: Int, attributes: AudioAttributes): Boolean =
         try {
             val afd = resources.openRawResourceFd(rawId) ?: return false
-            tryStartMedia(attributes) { media ->
-                media.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-            }.also {
+            tryStartMedia(
+                attributes = attributes,
+                configure = { media ->
+                    media.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                }
+            ).also {
                 afd.close()
             }
         } catch (_: Exception) {
@@ -137,9 +140,12 @@ class PrayerAlarmService : Service() {
     private fun tryStartSystemAlarm(attributes: AudioAttributes): Boolean {
         val uri: Uri? = Settings.System.DEFAULT_ALARM_ALERT_URI
         if (uri == null) return false
-        return tryStartMedia(attributes) { media ->
-            media.setDataSource(this, uri)
-        }
+        return tryStartMedia(
+            attributes = attributes,
+            configure = { media ->
+                media.setDataSource(this, uri)
+            }
+        )
     }
 
     private fun finishAlarm() {
