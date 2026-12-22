@@ -27,7 +27,7 @@ class BookContentItem {
 class BookContentService {
   BookContentService._();
   static final BookContentService instance = BookContentService._();
-  static const String _latestReleaseApi = 'https://api.github.com/repos/samirkahlawy/moamen_app/releases/tags/content-v1.0.0';
+  static const String _latestReleaseApi = 'https://api.github.com/repos/samirkahlawy/moamen_app/releases?per_page=20';
   final http.Client _client = http.Client();
   List<BookContentItem>? _catalogCache;
 
@@ -35,13 +35,22 @@ class BookContentService {
     if (!refresh && _catalogCache != null) return _catalogCache!;
     final response = await _client.get(Uri.parse(_latestReleaseApi), headers: const {'Accept': 'application/vnd.github+json'});
     if (response.statusCode != 200) throw HttpException('تعذر تحميل قائمة الكتب (${response.statusCode})');
-    final release = jsonDecode(response.body) as Map<String, dynamic>;
-    final assets = (release['assets'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    final releases = jsonDecode(response.body) as List<dynamic>;
     Map<String, dynamic>? catalogAsset;
-    for (final asset in assets) {
-      if (asset['name'] == 'catalog.json') { catalogAsset = asset; break; }
+    for (final rawRelease in releases) {
+      final release = rawRelease as Map<String, dynamic>;
+      final tag = release['tag_name'] as String? ?? '';
+      if (!tag.startsWith('content-v')) continue;
+      final assets = (release['assets'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+      for (final asset in assets) {
+        if (asset['name'] == 'catalog.json') {
+          catalogAsset = asset;
+          break;
+        }
+      }
+      if (catalogAsset != null) break;
     }
-    if (catalogAsset == null) throw const FormatException('ملف catalog.json غير موجود في الإصدار');
+    if (catalogAsset == null) throw const FormatException('ملف catalog.json غير موجود في إصدارات المحتوى');
     final catalogResponse = await _client.get(Uri.parse(catalogAsset['browser_download_url'] as String));
     if (catalogResponse.statusCode != 200) throw HttpException('تعذر تحميل فهرس الكتب');
     final decoded = jsonDecode(catalogResponse.body) as Map<String, dynamic>;
