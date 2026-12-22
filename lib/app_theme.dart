@@ -28,65 +28,73 @@ class AppThemeController {
     await prefs.setBool(_appDarkModePrefsKey, value);
   }
 
-  static Future<void> toggleWithReveal(
-    BuildContext context, {
-    required Offset origin,
-  }) async {
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  static bool _isTransitioning = false;
+
+  /// يحافظ على لقطة واحدة من الواجهة القديمة ثم يذيبها تدريجيًا فوق الثيم الجديد.
+  /// ده أخف من قصّ دائرة متحركة على الشاشة كلها في كل frame.
+  static Future<void> toggleWithReveal(BuildContext context) async {
+    if (_isTransitioning) return;
+
     final media = MediaQuery.maybeOf(context);
-    if (overlay == null || media == null) {
-      await setDark(!isDark.value);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final nextDark = !isDark.value;
+
+    // نحترم إعداد تقليل الحركة، أو نستخدم التبديل المباشر لو مفيش Overlay.
+    if (media == null ||
+        media.disableAnimations ||
+        overlay == null) {
+      await setDark(nextDark);
       return;
     }
 
-    final oldDark = isDark.value;
-    final oldColor = oldDark
-        ? AppThemeColors.darkBackground
-        : AppThemeColors.lightBackground;
-    final size = media.size;
-    final radius = _maxRevealRadius(origin, size);
-    final oldFrame = await _captureCurrentFrame();
-    final animation = ValueNotifier<double>(0);
-
-    final entry = OverlayEntry(
-      builder: (_) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: animation,
-          builder: (_, __) => _ThemeRevealOverlay(
-            progress: animation.value,
-            origin: origin,
-            radius: radius,
-            oldColor: oldColor,
-            oldFrame: oldFrame,
-          ),
-        ),
-      ),
-    );
-
-    overlay.insert(entry);
-    await setDark(!oldDark);
-
-    final controller = AnimationController(
-      vsync: overlay,
-      // A short reveal keeps the change pleasant without making the whole UI
-      // repaint for a long time on lower-end phones.
-      duration: const Duration(milliseconds: 420),
-    );
-    final curved = CurvedAnimation(
-      parent: controller,
-      curve: Curves.easeOutCubic,
-    );
-    void listener() => animation.value = curved.value;
-    curved.addListener(listener);
+    _isTransitioning = true;
+    ui.Image? oldFrame;
+    OverlayEntry? entry;
+    AnimationController? controller;
+    Animation<double>? fade;
 
     try {
+      oldFrame = await _captureCurrentFrame();
+      if (oldFrame == null) {
+        await setDark(nextDark);
+        return;
+      }
+
+      controller = AnimationController(
+        vsync: overlay,
+        duration: const Duration(milliseconds: 360),
+      );
+      fade = CurvedAnimation(
+        parent: controller,
+        curve: Curves.easeOutCubic,
+      );
+
+      entry = OverlayEntry(
+        builder: (_) => IgnorePointer(
+          child: Positioned.fill(
+            child: FadeTransition(
+              opacity: ReverseAnimation(fade!),
+              child: RepaintBoundary(
+                child: RawImage(
+                  image: oldFrame,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.low,
+                  gaplessPlayback: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      overlay.insert(entry);
+      await setDark(nextDark);
       await controller.forward();
     } finally {
-      curved.removeListener(listener);
-      controller.dispose();
-      animation.dispose();
-      entry.remove();
+      entry?.remove();
+      controller?.dispose();
       oldFrame?.dispose();
+      _isTransitioning = false;
     }
   }
 
@@ -95,24 +103,12 @@ class AppThemeController {
       final boundary =
           captureKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
-      // One physical pixel per logical pixel is deliberate: the temporary
-      // snapshot stays inexpensive even on dense displays.
+      // لقطة مؤقتة بدقة الجهاز المنطقية لتقليل استهلاك الذاكرة.
       return await boundary?.toImage(pixelRatio: 1);
     } catch (_) {
       return null;
     }
   }
-
-  static double _maxRevealRadius(Offset origin, Size size) {
-    final distances = [
-      (origin - Offset.zero).distance,
-      (origin - Offset(size.width, 0)).distance,
-      (origin - Offset(0, size.height)).distance,
-      (origin - Offset(size.width, size.height)).distance,
-    ];
-    return distances.reduce(math.max) + 24;
-  }
-}
 
 /// Shared theme lookups for screens that need context-aware colors.
 abstract final class AppScreenColors {
@@ -374,62 +370,6 @@ class AppThemes {
         ),
       ),
       fontFamily: 'NotoSansArabic',
-    );
-  }
-}
-
-class _CircularRevealMaskClipper extends CustomClipper<Path> {
-  const _CircularRevealMaskClipper({
-    required this.origin,
-    required this.radius,
-  });
-
-  final Offset origin;
-  final double radius;
-
-  @override
-  Path getClip(Size size) {
-    return Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(Offset.zero & size)
-      ..addOval(Rect.fromCircle(center: origin, radius: radius));
-  }
-
-  @override
-  bool shouldReclip(_CircularRevealMaskClipper oldClipper) {
-    return origin != oldClipper.origin || radius != oldClipper.radius;
-  }
-}
-
-class _ThemeRevealOverlay extends StatelessWidget {
-  const _ThemeRevealOverlay({
-    required this.progress,
-    required this.origin,
-    required this.radius,
-    required this.oldColor,
-    required this.oldFrame,
-  });
-
-  final double progress;
-  final Offset origin;
-  final double radius;
-  final Color oldColor;
-  final ui.Image? oldFrame;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: _CircularRevealMaskClipper(
-        origin: origin,
-        radius: radius * progress,
-      ),
-      child: oldFrame == null
-          ? ColoredBox(color: oldColor)
-          : RawImage(
-              image: oldFrame,
-              fit: BoxFit.fill,
-              filterQuality: FilterQuality.low,
-            ),
     );
   }
 }
