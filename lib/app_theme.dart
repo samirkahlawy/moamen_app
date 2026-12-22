@@ -71,16 +71,14 @@ class AppThemeController {
 
       entry = OverlayEntry(
         builder: (_) => IgnorePointer(
-          child: Positioned.fill(
-            child: FadeTransition(
-              opacity: ReverseAnimation(fade!),
-              child: RepaintBoundary(
-                child: RawImage(
-                  image: oldFrame,
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.low,
-                  gaplessPlayback: true,
-                ),
+          child: FadeTransition(
+            opacity: ReverseAnimation(fade!),
+            child: RepaintBoundary(
+              child: RawImage(
+                image: oldFrame,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.low,
+                gaplessPlayback: true,
               ),
             ),
           ),
