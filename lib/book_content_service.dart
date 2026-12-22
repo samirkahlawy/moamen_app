@@ -127,8 +127,19 @@ class BookContentService {
       final parsed = jsonDecode(jsonText);
       if (parsed is! List && parsed is! Map<String, dynamic>) throw const FormatException('محتوى الكتاب غير صالح');
       await jsonTemp.writeAsString(jsonText, flush: true);
-      if (await jsonFile.exists()) await jsonFile.delete();
-      await jsonTemp.rename(jsonFile.path);
+      final backupFile = File('${directory.path}/${item.id}.json.backup');
+      if (await backupFile.exists()) await backupFile.delete();
+      final hadPreviousFile = await jsonFile.exists();
+      if (hadPreviousFile) await jsonFile.rename(backupFile.path);
+      try {
+        await jsonTemp.rename(jsonFile.path);
+        if (await backupFile.exists()) await backupFile.delete();
+      } catch (_) {
+        if (hadPreviousFile && await backupFile.exists() && !await jsonFile.exists()) {
+          await backupFile.rename(jsonFile.path);
+        }
+        rethrow;
+      }
       onProgress?.call(item.sizeBytes, item.sizeBytes);
     } catch (_) {
       if (await jsonTemp.exists()) await jsonTemp.delete();
