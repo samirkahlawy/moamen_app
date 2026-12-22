@@ -121,9 +121,7 @@ class BookContentService {
         if (file.isFile && file.name.split('/').last == expectedName) { entry = file; break; }
       }
       if (entry == null) throw FormatException('ملف البيانات $expectedName غير موجود داخل الحزمة');
-      final content = entry.content;
-      if (content is! List<int>) throw const FormatException('صيغة ملف الكتاب غير صالحة');
-      final jsonText = utf8.decode(content);
+      final jsonText = utf8.decode(entry.content);
       final parsed = jsonDecode(jsonText);
       if (parsed is! List && parsed is! Map<String, dynamic>) throw const FormatException('محتوى الكتاب غير صالح');
       await jsonTemp.writeAsString(jsonText, flush: true);
