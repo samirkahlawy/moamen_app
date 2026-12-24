@@ -1,5 +1,7 @@
 import java.util.Properties
 import java.io.FileInputStream
+import com.android.build.api.dsl.ApplicationExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -23,14 +25,10 @@ val missingSigningProperties = if (hasKeystoreProperties) {
 }
 val releaseSigningConfigured = missingSigningProperties.isEmpty()
 
-android {
+extensions.configure<ApplicationExtension> {
     namespace = "com.samirkahlawy.moamenpro"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -77,6 +75,12 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget("17")
     }
 }
 
