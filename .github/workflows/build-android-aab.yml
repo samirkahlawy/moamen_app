@@ -3,7 +3,7 @@ name: Build Android App Bundle (size check)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/prayer-countdown-notification']
     paths:
       - '.github/workflows/build-android-aab.yml'
       - 'pubspec.yaml'
