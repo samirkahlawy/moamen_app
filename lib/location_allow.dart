@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moamen_app/azan_scheduler_service.dart';
 import 'package:moamen_app/prayer_silent_service.dart';
+import 'package:moamen_app/prayer_countdown_notification_service.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 import 'package:moamen_app/widget_update_service.dart';
 
@@ -174,6 +175,7 @@ class _LocationAllowScreenState extends State<LocationAllowScreen> {
     // جدولة مواقيت الصلاة للأذان بناءً على الموقع الجديد
     unawaited(AzanSchedulerService.scheduleUpcomingAzans());
     unawaited(PrayerSilentService.rescheduleIfEnabled());
+    unawaited(PrayerCountdownNotificationService.rescheduleIfEnabled());
     unawaited(WidgetUpdateService.updateWidgets());
   }
 

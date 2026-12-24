@@ -14,6 +14,21 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
+            "com.samirkahlawy.moamenpro/prayer_countdown"
+        ).setMethodCallHandler { call, result ->
+            val context = applicationContext
+            when (call.method) {
+                "sync" -> result.success(PrayerCountdownNotificationScheduler.scheduleOrCancel(context))
+                "cancel" -> {
+                    PrayerCountdownNotificationScheduler.cancel(context)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
             "com.samirkahlawy.moamenpro/fajr_alarm"
         ).setMethodCallHandler { call, result ->
             val context = applicationContext

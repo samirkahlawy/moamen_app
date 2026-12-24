@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:gravity="center_vertical|end"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/notification_prayer_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:text="الصلاة القادمة"
+        android:textColor="#FF0E7C7B"
+        android:textDirection="rtl"
+        android:textSize="12sp"
+        android:fontFamily="sans" />
+
+    <TextView
+        android:id="@+id/notification_prayer_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="end"
+        android:text="الفجر — الساعة 05:16 ص"
+        android:textColor="#FF202124"
+        android:textDirection="rtl"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:fontFamily="sans" />
+
+    <Chronometer
+        android:id="@+id/notification_prayer_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="end"
+        android:textColor="#FF0E7C7B"
+        android:textDirection="rtl"
+        android:textSize="14sp"
+        android:fontFamily="sans" />
+
+</LinearLayout>
