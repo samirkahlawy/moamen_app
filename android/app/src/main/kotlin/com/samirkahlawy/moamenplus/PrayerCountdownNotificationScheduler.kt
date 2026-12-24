@@ -8,6 +8,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -108,7 +110,24 @@ object PrayerCountdownNotificationScheduler {
     ): Boolean {
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            !notificationManager.areNotificationsEnabled()
+        ) {
+            return false
+        }
         createNotificationChannel(notificationManager)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            notificationManager.getNotificationChannel(CHANNEL_ID)?.importance ==
+                NotificationManager.IMPORTANCE_NONE
+        ) {
+            return false
+        }
+
+        val isNightMode =
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val primaryTextColor = if (isNightMode) Color.WHITE else Color.rgb(32, 33, 36)
+        val accentTextColor = if (isNightMode) Color.rgb(119, 218, 181) else Color.rgb(14, 124, 123)
 
         val appIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -126,10 +145,13 @@ object PrayerCountdownNotificationScheduler {
             R.layout.notification_prayer_countdown
         ).apply {
             setTextViewText(R.id.notification_prayer_label, "الصلاة القادمة")
+            setTextColor(R.id.notification_prayer_label, accentTextColor)
             setTextViewText(
                 R.id.notification_prayer_name,
                 "${nextPrayer.name} — الساعة $prayerTime"
             )
+            setTextColor(R.id.notification_prayer_name, primaryTextColor)
+            setTextColor(R.id.notification_prayer_countdown, accentTextColor)
 
             val remainingMillis =
                 (nextPrayer.time.time - System.currentTimeMillis()).coerceAtLeast(0L)
