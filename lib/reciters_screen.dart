@@ -293,6 +293,13 @@ const List<QuranReciter> _quranReciters = [
     color: Color(0xFF3D5A80),
     photoUrl: 'https://quranmedia.online/images/reciters/fares-abbad/image.jpg',
   ),
+  QuranReciter(
+    id: 'qatami',
+    name: 'ناصر القطامي',
+    title: 'حفص عن عاصم - تلاوة مرتلة',
+    serverUrl: 'https://server6.mp3quran.net/qtm/',
+    color: Color(0xFF8B5E83),
+  ),
 ];
 
 final List<int> _allSurahNumbers = List<int>.unmodifiable(
@@ -1654,8 +1661,10 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
   }
 
   Future<void> _setPlaybackRate(double value) async {
-    setState(() => _playbackRate = value);
-    await _player.setPlaybackRate(value);
+    final steps = ((value - 0.5) / 0.05).round().clamp(0, 17);
+    final normalizedRate = double.parse((0.5 + steps * 0.05).toStringAsFixed(2));
+    setState(() => _playbackRate = normalizedRate);
+    await _player.setPlaybackRate(normalizedRate);
   }
 
   void _showPlayerOptions() {
@@ -1743,10 +1752,10 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
                     ),
                   ),
                   child: Slider(
-                    value: _playbackRate,
-                    min: .5,
-                    max: 2,
-                    divisions: 6,
+                    value: _playbackRate.clamp(0.5, 1.35),
+                    min: 0.5,
+                    max: 1.35,
+                    divisions: 17,
                     label: '${_playbackRate.toStringAsFixed(2)}×',
                     onChanged: (value) async {
                       await _setPlaybackRate(value);
@@ -1756,7 +1765,7 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: ['٠٫٥×', '١×', '١٫٥×', '٢×']
+                  children: ['٠٫٥×', '١×', '١٫٣٥×']
                       .map(
                         (speed) => Text(
                           speed,
