@@ -136,6 +136,22 @@
                 android:resource="@xml/prayer_widget_4x2_info" />
         </receiver>
 
+        <receiver
+            android:name=".PrayerCountdownNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name=".PrayerCountdownNotificationBootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".PrayerSilentReceiver" android:exported="false" />
         <receiver android:name=".PrayerSilentBootReceiver" android:exported="false">
             <intent-filter>

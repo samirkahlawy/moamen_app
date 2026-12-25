@@ -13,6 +13,7 @@ import 'package:moamen_app/app_icon_service.dart';
 import 'package:moamen_app/azan_sound_service.dart';
 import 'package:moamen_app/location_allow.dart';
 import 'package:moamen_app/prayer_silent_service.dart';
+import 'package:moamen_app/prayer_countdown_notification_service.dart';
 import 'package:moamen_app/prayer_times_service.dart';
 
 const String _kFastingReminderKey = 'settings_fasting_reminder_enabled';
@@ -41,6 +42,7 @@ class SettingsNotificationBootstrap {
       );
     }
     await PrayerSilentService.rescheduleIfEnabled();
+    await PrayerCountdownNotificationService.rescheduleIfEnabled();
   }
 }
 
@@ -61,10 +63,12 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
   bool _fastingEnabled = false;
   bool _salawatEnabled = false;
   bool _silentEnabled = false;
+  bool _prayerCountdownEnabled = false;
   bool _isPlayingTestAudio = false;
   bool _isSavingFasting = false;
   bool _isSavingSalawat = false;
   bool _isSavingSilent = false;
+  bool _isSavingPrayerCountdown = false;
   bool _isCleaningSalawat = false;
   bool _hasDndPermission = true;
   bool _pendingSilentEnableAfterPermission = false;
@@ -121,6 +125,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final silentEnabled = await PrayerSilentService.isEnabled();
+    final prayerCountdownEnabled =
+        await PrayerCountdownNotificationService.isEnabled();
     final silentDuration = await PrayerSilentService.getDurationMinutes();
     final hasDnd = PrayerSilentService.isSupportedPlatform
         ? await PrayerSilentService.hasDndPermission()
@@ -134,6 +140,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
       _salawatEnabled = prefs.getBool(_kSalawatReminderKey) ?? false;
       _salawatInterval = prefs.getInt(_kSalawatIntervalKey) ?? 30;
       _silentEnabled = silentEnabled;
+      _prayerCountdownEnabled = prayerCountdownEnabled;
       _silentDuration = silentDuration;
       _hasDndPermission = hasDnd;
       _selectedAppIcon = selectedAppIcon;
@@ -386,6 +393,49 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
       _showMessage('تعذر تغيير الفاصل الزمني.', isError: true);
     } finally {
       if (mounted) setState(() => _isSavingSalawat = false);
+    }
+  }
+
+  Future<void> _togglePrayerCountdown(bool value) async {
+    if (_isSavingPrayerCountdown) return;
+    HapticFeedback.selectionClick();
+
+    if (value) {
+      final location = await PrayerTimesService.loadStoredLocation();
+      if (!mounted) return;
+      if (location == null) {
+        _showMessage('حدد موقعك أولاً لتفعيل إشعار الصلاة القادمة.', isError: true);
+        return;
+      }
+    }
+
+    final oldValue = _prayerCountdownEnabled;
+    setState(() {
+      _prayerCountdownEnabled = value;
+      _isSavingPrayerCountdown = true;
+    });
+
+    try {
+      final updated =
+          await PrayerCountdownNotificationService.setEnabled(value);
+      if (value && !updated) {
+        throw StateError('Prayer countdown notification could not be enabled');
+      }
+      if (!mounted) return;
+      _showMessage(
+        value
+            ? 'تم تفعيل إشعار الصلاة القادمة'
+            : 'تم إيقاف إشعار الصلاة القادمة',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _prayerCountdownEnabled = oldValue);
+      _showMessage(
+        'تعذر تحديث إشعار الصلاة القادمة. تأكد من السماح بالإشعارات وحاول مرة أخرى.',
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingPrayerCountdown = false);
     }
   }
 
@@ -1001,6 +1051,25 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                               ),
                             ),
                           ),
+                          if (PrayerCountdownNotificationService.isSupportedPlatform) ...[
+                            const SizedBox(height: 12),
+                            _SettingsPanel(
+                              isDark: isDark,
+                              child: _SettingRow(
+                                icon: Icons.notifications_active_rounded,
+                                iconColor: const Color(0xFF0E7C7B),
+                                title: 'إشعار الصلاة القادمة',
+                                subtitle: _prayerCountdownEnabled
+                                    ? 'مفعّل · الصلاة وموعدها والعدّ التنازلي'
+                                    : 'عرض الصلاة التالية والوقت المتبقي في إشعار صامت',
+                                trailing: _ModernSwitch(
+                                  value: _prayerCountdownEnabled,
+                                  loading: _isSavingPrayerCountdown,
+                                  onChanged: _togglePrayerCountdown,
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           _SettingsPanel(
                             isDark: isDark,
