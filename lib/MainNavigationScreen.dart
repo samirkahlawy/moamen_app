@@ -119,9 +119,14 @@ class _GlassBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(100);
 
-    final backgroundColor = isDark
-        ? Colors.white.withValues(alpha: 0.075)
-        : Colors.white.withValues(alpha: 0.28);
+    // Search and More need a clean area behind the bar: use an opaque
+    // page-colored surface so scrolling cards cannot show through the glass.
+    final hideContentBehindBar = currentIndex == 2 || currentIndex == 3;
+    final backgroundColor = hideContentBehindBar
+        ? AppThemeColors.background(isDark)
+        : isDark
+            ? Colors.white.withValues(alpha: 0.075)
+            : Colors.white.withValues(alpha: 0.28);
 
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.22)
