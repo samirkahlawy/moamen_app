@@ -617,11 +617,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Keep the page surface above the glass bar, but leave
-                      // the navigation-bar area transparent so its backdrop
-                      // can reveal the scrolling content underneath.
+                      // Fill the search page surface completely.
+                      // The root scaffold keeps this page out of the nav-bar area.
                       Positioned.fill(
-                        bottom: 78,
                         child: ColoredBox(
                           color: isDark
                               ? _IslamicTheme.bg(context)
