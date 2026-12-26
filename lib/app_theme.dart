@@ -1,4 +1,5 @@
-import 'dart:math' as math;\nimport 'dart:ui' as ui;
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -29,10 +30,8 @@ class AppThemeController {
 
   static bool _isTransitioning = false;
 
-  /// يحافظ على لقطة واحدة من الواجهة القديمة ثم يذيبها تدريجيًا فوق الثيم الجديد.
-  /// ده أخف من قصّ دائرة متحركة على الشاشة كلها في كل frame.
-  /// Telegram-style circular reveal: the new theme opens from the tap point,
-  /// while one captured frame of the previous theme remains outside the circle.
+  /// Reveals the new theme from the tapped control, like Telegram's
+  /// circular theme transition, while retaining one frame of the old screen.
   static Future<void> toggleWithReveal(BuildContext context) async {
     if (_isTransitioning) return;
 
