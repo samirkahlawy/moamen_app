@@ -67,9 +67,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     return Scaffold(
       backgroundColor: AppThemeColors.background(isDark),
 
-      // امنع ظهور محتوى البحث والمزيد خلف شريط التنقل الزجاجي،
-      // مع الإبقاء على السلوك الحالي في باقي التبويبات.
-      extendBody: currentIndex != 2 && currentIndex != 3,
+      // Let Search and More flow seamlessly behind the transparent glass bar.
+      extendBody: true,
 
       // IndexedStack بيحفظ حالة كل تاب بدل ما يتبني من الأول كل مرة.
       // والبناء المتأخر (أول زيارة بس) بيمنع بناء الشاشات الأربعة وقت الفتح.
