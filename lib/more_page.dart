@@ -191,7 +191,7 @@ class SettingsPage extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 15,
         mainAxisSpacing: 15,
-        childAspectRatio: 0.88,
+        childAspectRatio: 0.94,
       ),
       itemCount: features.length,
       itemBuilder: (context, index) => _buildGridItem(context, features[index]),
