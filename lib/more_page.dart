@@ -276,76 +276,6 @@ class SettingsPage extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                 ),
-<<<<<<< HEAD
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 14, 13, 12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 78,
-                        height: 78,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: isDark ? 0.12 : 0.94),
-                              accent.withValues(alpha: isDark ? 0.19 : 0.12),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: accent.withValues(alpha: isDark ? 0.28 : 0.22),
-                            width: 1.1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withValues(alpha: isDark ? 0.12 : 0.10),
-                              blurRadius: 16,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          feature.iconPath,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        feature.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppThemeColors.text(isDark),
-                          fontSize: 13.3,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                          fontFamily: 'NotoSansArabic',
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        feature.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppThemeColors.muted(isDark),
-                          fontSize: 10.7,
-                          fontWeight: FontWeight.w500,
-                          height: 1.25,
-                          fontFamily: 'NotoSansArabic',
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      
-                    ],
-=======
                 const SizedBox(height: 10),
                 Text(
                   feature.title,
@@ -372,7 +302,6 @@ class SettingsPage extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
->>>>>>> 359978b72d9506c01e5c296313a5c33d29f93a6a
                   ),
                 ),
               ],
