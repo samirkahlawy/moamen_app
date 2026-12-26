@@ -29,19 +29,28 @@ class AppThemeController {
 
   static bool _isTransitioning = false;
 
-  /// يحافظ على لقطة واحدة من الواجهة القديمة ثم يذيبها تدريجيًا فوق الثيم الجديد.
-  /// ده أخف من قصّ دائرة متحركة على الشاشة كلها في كل frame.
-  static Future<void> toggleWithFade(BuildContext context) async {
+  /// Reveals the new theme from the tapped control using a soft circular edge,
+  /// while one captured frame of the previous screen remains outside the reveal.
+  static Future<void> toggleWithReveal(BuildContext context) async {
     if (_isTransitioning) return;
 
     final media = MediaQuery.maybeOf(context);
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final renderObject = context.findRenderObject();
+    final triggerBox = renderObject is RenderBox && renderObject.hasSize
+        ? renderObject
+        : null;
+    final origin = triggerBox == null
+        ? media?.size.center(Offset.zero)
+        : triggerBox.localToGlobal(
+            triggerBox.size.center(Offset.zero),
+          );
     final nextDark = !isDark.value;
 
-    // نحترم إعداد تقليل الحركة، أو نستخدم التبديل المباشر لو مفيش Overlay.
     if (media == null ||
         media.disableAnimations ||
-        overlay == null) {
+        overlay == null ||
+        origin == null) {
       await setDark(nextDark);
       return;
     }
@@ -50,39 +59,78 @@ class AppThemeController {
     ui.Image? oldFrame;
     OverlayEntry? entry;
     AnimationController? controller;
-    Animation<double>? fade;
 
     try {
-      oldFrame = await _captureCurrentFrame();
-      if (oldFrame == null) {
+      oldFrame = await _captureCurrentFrame(
+        pixelRatio: media.devicePixelRatio,
+      );
+      final frame = oldFrame;
+      if (frame == null) {
         await setDark(nextDark);
         return;
       }
 
+      final screenSize = media.size;
+      final corners = <Offset>[
+        Offset.zero,
+        Offset(screenSize.width, 0),
+        Offset(0, screenSize.height),
+        Offset(screenSize.width, screenSize.height),
+      ];
+      var maxRadius = 0.0;
+      for (final corner in corners) {
+        final distance = (corner - origin).distance;
+        if (distance > maxRadius) maxRadius = distance;
+      }
+
       controller = AnimationController(
         vsync: overlay,
-        duration: const Duration(milliseconds: 360),
+        duration: const Duration(milliseconds: 480),
       );
-      fade = CurvedAnimation(
+      final reveal = CurvedAnimation(
         parent: controller,
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeInOutCubic,
       );
 
       entry = OverlayEntry(
-        builder: (_) => IgnorePointer(
-          child: FadeTransition(
-            opacity: ReverseAnimation(fade!),
-            child: RepaintBoundary(
+        builder: (_) => Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: reveal,
+              builder: (context, child) {
+                // A short radial feather keeps the reveal edge soft, like the
+                // reference animation, without blurring the whole screenshot.
+                const edgeSoftness = 36.0;
+                final radius =
+                    1 + (maxRadius + edgeSoftness) * reveal.value;
+                final opaqueStart = radius <= edgeSoftness
+                    ? 0.0
+                    : (radius - edgeSoftness) / radius;
+
+                return ShaderMask(
+                  shaderCallback: (bounds) => ui.Gradient.radial(
+                    origin - bounds.topLeft,
+                    radius,
+                    const [Colors.transparent, Colors.black],
+                    [opaqueStart, 1.0],
+                    ui.TileMode.clamp,
+                  ),
+                  blendMode: BlendMode.dstIn,
+                  child: child,
+                );
+              },
               child: RawImage(
-                image: oldFrame,
+                image: frame,
                 fit: BoxFit.fill,
-                filterQuality: FilterQuality.low,
+                filterQuality: FilterQuality.medium,
               ),
             ),
           ),
         ),
       );
 
+      // The captured old screen stays on top while the new theme is built
+      // underneath. The growing circular hole reveals the new theme.
       overlay.insert(entry);
       await setDark(nextDark);
       await controller.forward();
@@ -94,18 +142,23 @@ class AppThemeController {
     }
   }
 
-  static Future<ui.Image?> _captureCurrentFrame() async {
+  static Future<ui.Image?> _captureCurrentFrame({
+    required double pixelRatio,
+  }) async {
     try {
       final boundary =
           captureKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
-      // لقطة مؤقتة بدقة الجهاز المنطقية لتقليل استهلاك الذاكرة.
-      return await boundary?.toImage(pixelRatio: 1);
+      // One screen capture only; cap resolution to keep the transition light.
+      final safePixelRatio = pixelRatio.clamp(1.0, 2.0).toDouble();
+      return await boundary?.toImage(pixelRatio: safePixelRatio);
     } catch (_) {
       return null;
     }
   }
+
 }
+
 
 /// Shared theme lookups for screens that need context-aware colors.
 abstract final class AppScreenColors {

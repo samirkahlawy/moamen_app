@@ -368,7 +368,7 @@ class _ThemeRevealButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () async {
-          await AppThemeController.toggleWithFade(context);
+          await AppThemeController.toggleWithReveal(context);
         },
         child: Ink(
           width: 54,
