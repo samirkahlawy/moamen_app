@@ -1,4 +1,4 @@
-import 'dart:ui' as ui;
+import 'dart:math' as math;\nimport 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -31,17 +31,28 @@ class AppThemeController {
 
   /// يحافظ على لقطة واحدة من الواجهة القديمة ثم يذيبها تدريجيًا فوق الثيم الجديد.
   /// ده أخف من قصّ دائرة متحركة على الشاشة كلها في كل frame.
-  static Future<void> toggleWithFade(BuildContext context) async {
+  /// Telegram-style circular reveal: the new theme opens from the tap point,
+  /// while one captured frame of the previous theme remains outside the circle.
+  static Future<void> toggleWithReveal(BuildContext context) async {
     if (_isTransitioning) return;
 
     final media = MediaQuery.maybeOf(context);
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final renderObject = context.findRenderObject();
+    final triggerBox = renderObject is RenderBox && renderObject.hasSize
+        ? renderObject
+        : null;
+    final origin = triggerBox == null
+        ? media?.size.center(Offset.zero)
+        : triggerBox.localToGlobal(
+            triggerBox.size.center(Offset.zero),
+          );
     final nextDark = !isDark.value;
 
-    // نحترم إعداد تقليل الحركة، أو نستخدم التبديل المباشر لو مفيش Overlay.
     if (media == null ||
         media.disableAnimations ||
-        overlay == null) {
+        overlay == null ||
+        origin == null) {
       await setDark(nextDark);
       return;
     }
@@ -50,39 +61,63 @@ class AppThemeController {
     ui.Image? oldFrame;
     OverlayEntry? entry;
     AnimationController? controller;
-    Animation<double>? fade;
 
     try {
-      oldFrame = await _captureCurrentFrame();
-      if (oldFrame == null) {
+      oldFrame = await _captureCurrentFrame(
+        pixelRatio: media.devicePixelRatio,
+      );
+      final frame = oldFrame;
+      if (frame == null) {
         await setDark(nextDark);
         return;
       }
 
+      final screenSize = media.size;
+      final corners = <Offset>[
+        Offset.zero,
+        Offset(screenSize.width, 0),
+        Offset(0, screenSize.height),
+        Offset(screenSize.width, screenSize.height),
+      ];
+      var maxRadius = 0.0;
+      for (final corner in corners) {
+        maxRadius = math.max(maxRadius, (corner - origin).distance);
+      }
+
       controller = AnimationController(
         vsync: overlay,
-        duration: const Duration(milliseconds: 360),
+        duration: const Duration(milliseconds: 480),
       );
-      fade = CurvedAnimation(
+      final reveal = CurvedAnimation(
         parent: controller,
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeInOutCubic,
       );
 
       entry = OverlayEntry(
-        builder: (_) => IgnorePointer(
-          child: FadeTransition(
-            opacity: ReverseAnimation(fade!),
-            child: RepaintBoundary(
+        builder: (_) => Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: reveal,
+              builder: (context, child) => ClipPath(
+                clipper: _OutsideRevealCircleClipper(
+                  center: origin,
+                  radius: maxRadius * reveal.value + 1,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: child,
+              ),
               child: RawImage(
-                image: oldFrame,
+                image: frame,
                 fit: BoxFit.fill,
-                filterQuality: FilterQuality.low,
+                filterQuality: FilterQuality.medium,
               ),
             ),
           ),
         ),
       );
 
+      // The captured old screen stays on top while the new theme is built
+      // underneath. The growing circular hole reveals the new theme.
       overlay.insert(entry);
       await setDark(nextDark);
       await controller.forward();
@@ -94,17 +129,49 @@ class AppThemeController {
     }
   }
 
-  static Future<ui.Image?> _captureCurrentFrame() async {
+  static Future<ui.Image?> _captureCurrentFrame({
+    required double pixelRatio,
+  }) async {
     try {
       final boundary =
           captureKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
-      // لقطة مؤقتة بدقة الجهاز المنطقية لتقليل استهلاك الذاكرة.
-      return await boundary?.toImage(pixelRatio: 1);
+      // One screen capture only; cap resolution to keep the transition light.
+      final safePixelRatio = math.min(
+        math.max(pixelRatio, 1.0),
+        2.0,
+      ).toDouble();
+      return await boundary?.toImage(pixelRatio: safePixelRatio);
     } catch (_) {
       return null;
     }
   }
+
+}
+
+
+/// Clips away the expanding circle so the previous theme remains visible
+/// everywhere except inside the reveal.
+class _OutsideRevealCircleClipper extends CustomClipper<Path> {
+  const _OutsideRevealCircleClipper({
+    required this.center,
+    required this.radius,
+  });
+
+  final Offset center;
+  final double radius;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..fillType = PathFillType.evenOdd;
+    path.addRect(Offset.zero & size);
+    path.addOval(Rect.fromCircle(center: center, radius: radius));
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _OutsideRevealCircleClipper oldClipper) =>
+      oldClipper.center != center || oldClipper.radius != radius;
 }
 
 /// Shared theme lookups for screens that need context-aware colors.
