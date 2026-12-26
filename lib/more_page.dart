@@ -354,39 +354,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 13),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'اكتشف المزيد',
-                            style: TextStyle(
-                              color: isDark
-                                  ? Color.lerp(accent, Colors.white, 0.30)
-                                  : Color.lerp(accent, AppThemeColors.lightText, 0.10),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'NotoSansArabic',
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Container(
-                            width: 21,
-                            height: 21,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              size: 12,
-                              color: isDark
-                                  ? Color.lerp(accent, Colors.white, 0.30)
-                                  : accent,
-                            ),
-                          ),
-                        ],
-                      ),
+                      
                     ],
                   ),
                 ),

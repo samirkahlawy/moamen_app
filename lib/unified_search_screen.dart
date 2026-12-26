@@ -587,11 +587,12 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
     final hasQuery = query.isNotEmpty;
     final hasSubmitted = hasQuery && query == _submittedQuery;
     final total = _quranResults.length + _hadithResults.length;
+    final isDark = AppScreenColors.isDark(context);
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: _IslamicTheme.bg(context),
+        backgroundColor: Colors.transparent,
         body: FadeTransition(
           opacity: _fadeAnim,
           child: Column(
@@ -613,30 +614,35 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
               Expanded(
                 child: SafeArea(
                   top: false,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 350),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: ScaleTransition(
-                          scale: Tween<double>(
-                            begin: 0.96,
-                            end: 1.0,
-                          ).animate(animation),
-                          child: child,
+                  child: Container(
+                    color: isDark
+                        ? _IslamicTheme.bg(context)
+                        : const Color(0xFFFAF6ED),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: Tween<double>(
+                              begin: 0.96,
+                              end: 1.0,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(_scope),
+                        child: _buildBody(
+                          hasQuery: hasQuery,
+                          hasSubmitted: hasSubmitted,
+                          total: total,
+                          query: query,
+                          scope: _scope,
                         ),
-                      );
-                    },
-                    child: KeyedSubtree(
-                      key: ValueKey(_scope),
-                      child: _buildBody(
-                        hasQuery: hasQuery,
-                        hasSubmitted: hasSubmitted,
-                        total: total,
-                        query: query,
-                        scope: _scope,
                       ),
                     ),
                   ),
