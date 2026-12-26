@@ -436,12 +436,8 @@ class _RecitersScreenState extends State<RecitersScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        // Match the other tabs: the floating bar reveals the shared backdrop.
-        backgroundColor: Colors.transparent,
-        body: Column(
-          children: [
-            Expanded(
-              child: Container(
+        backgroundColor: _IslamicColors.bg(context),
+        body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: isDark
@@ -483,7 +479,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                 ),
               // قائمة كل القراء
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + bottomInset),
                 sliver: SliverList.builder(
                   itemCount: visibleReciters.length,
                   itemBuilder: (context, index) {
@@ -498,13 +494,9 @@ class _RecitersScreenState extends State<RecitersScreen> {
                   },
                 ),
               ),
-              ],
-            ),
+            ],
           ),
         ),
-        SizedBox(height: 88 + bottomInset),
-      ],
-    ),
       ),
     );
   }
