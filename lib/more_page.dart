@@ -42,6 +42,8 @@ class SettingsPage extends StatelessWidget {
               children: [
                 const SizedBox(height: 24),
                 _buildSectionHeader(context),
+                const SizedBox(height: 22),
+                _buildIntro(context),
                 const SizedBox(height: 16),
                 _buildFeaturesGrid(context),
               ],
@@ -54,11 +56,83 @@ class SettingsPage extends StatelessWidget {
 
   Widget _buildSectionHeader(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Expanded(child: _FajrAlarmShortcut()),
         const SizedBox(width: 12),
         const _ThemeRevealButton(),
+      ],
+    );
+  }
+
+  Widget _buildIntro(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'مساحات إيمانية',
+                style: TextStyle(
+                  color: AppThemeColors.text(isDark),
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'أدوات ومحتوى يعينك على يوم أجمل',
+                style: TextStyle(
+                  color: AppThemeColors.muted(isDark),
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.055)
+                : Colors.white.withValues(alpha: 0.82),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : AppThemeColors.emerald.withValues(alpha: 0.10),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.grid_view_rounded,
+                size: 13,
+                color: isDark
+                    ? AppThemeColors.emeraldBright
+                    : AppThemeColors.emerald,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                '٦ أقسام',
+                style: TextStyle(
+                  color: AppThemeColors.muted(isDark),
+                  fontFamily: 'NotoSansArabic',
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -117,7 +191,7 @@ class SettingsPage extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 15,
         mainAxisSpacing: 15,
-        childAspectRatio: 0.88,
+        childAspectRatio: 0.94,
       ),
       itemCount: features.length,
       itemBuilder: (context, index) => _buildGridItem(context, features[index]),
@@ -127,144 +201,193 @@ class SettingsPage extends StatelessWidget {
   Widget _buildGridItem(BuildContext context, _MoreFeature feature) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = feature.accentColor;
-
-    // لون خلفية مميز ومستقل عن خلفية الشاشة البيضاء في اللايت مود
-    final cardBgColor = isDark
-        ? AppThemeColors.darkSurface
-        : Color.lerp(const Color(0xFFFFFFFF), accent, 0.045)!;
-
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : accent.withValues(alpha: 0.22);
-
-    final shadowColor = isDark
-        ? Colors.black.withValues(alpha: 0.32)
-        : accent.withValues(alpha: 0.12);
+    final surface = AppThemeColors.surface(isDark);
+    final cardBase = Color.lerp(surface, accent, isDark ? 0.105 : 0.035)!;
 
     return Container(
       decoration: BoxDecoration(
-        color: cardBgColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: shadowColor,
-            blurRadius: isDark ? 16 : 12,
-            offset: const Offset(0, 5),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.22)
+                : accent.withValues(alpha: 0.075),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(25),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(builder: (context) => feature.destinationPage),
-            );
-          },
-          borderRadius: BorderRadius.circular(22),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: cardBase,
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: isDark
+                  ? [
+                      Color.lerp(AppThemeColors.darkSurface, accent, 0.13)!,
+                      AppThemeColors.darkSurface,
+                    ]
+                  : [
+                      Color.lerp(Colors.white, accent, 0.075)!,
+                      Colors.white,
+                    ],
+            ),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.075)
+                  : accent.withValues(alpha: 0.16),
+              width: 1,
+            ),
+          ),
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(builder: (_) => feature.destinationPage),
+              );
+            },
+            borderRadius: BorderRadius.circular(25),
+            child: Stack(
               children: [
-                // ── Medallion Icon ──
-                Container(
-                  width: 70,
-                  height: 70,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isDark
-                        ? accent.withValues(alpha: 0.18)
-                        : accent.withValues(alpha: 0.12),
-                    border: Border.all(
-                      color: accent.withValues(alpha: isDark ? 0.30 : 0.20),
-                      width: 1.2,
+                Positioned(
+                  top: -43,
+                  right: -38,
+                  child: Container(
+                    width: 118,
+                    height: 118,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          accent.withValues(alpha: isDark ? 0.16 : 0.105),
+                          accent.withValues(alpha: 0),
+                        ],
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: isDark ? 0.18 : 0.10),
-                        blurRadius: 12,
+                  ),
+                ),
+                Positioned(
+                  bottom: -48,
+                  left: -40,
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          accent.withValues(alpha: isDark ? 0.09 : 0.055),
+                          accent.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 14, 13, 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 78,
+                        height: 78,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withValues(alpha: isDark ? 0.12 : 0.94),
+                              accent.withValues(alpha: isDark ? 0.19 : 0.12),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: accent.withValues(alpha: isDark ? 0.28 : 0.22),
+                            width: 1.1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: isDark ? 0.12 : 0.10),
+                              blurRadius: 16,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          feature.iconPath,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        feature.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppThemeColors.text(isDark),
+                          fontSize: 13.3,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                          fontFamily: 'NotoSansArabic',
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        feature.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppThemeColors.muted(isDark),
+                          fontSize: 10.7,
+                          fontWeight: FontWeight.w500,
+                          height: 1.25,
+                          fontFamily: 'NotoSansArabic',
+                        ),
+                      ),
+                      const SizedBox(height: 13),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'اكتشف المزيد',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Color.lerp(accent, Colors.white, 0.30)
+                                  : Color.lerp(accent, AppThemeColors.lightText, 0.10),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'NotoSansArabic',
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: 21,
+                            height: 21,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.arrow_back_rounded,
+                              size: 12,
+                              color: isDark
+                                  ? Color.lerp(accent, Colors.white, 0.30)
+                                  : accent,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(11),
-                    child: Image.asset(feature.iconPath, fit: BoxFit.contain),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // ── Islamic ornament divider ──
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 18,
-                      height: 1,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.0),
-                            accent.withValues(alpha: 0.30),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                    Container(
-                      width: 18,
-                      height: 1,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.30),
-                            accent.withValues(alpha: 0.0),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                // ── Title ──
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Text(
-                    feature.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: isDark ? _brighten(accent) : accent,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                      fontFamily: 'NotoSansArabic',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 3),
-                // ── Subtitle ──
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Text(
-                    feature.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: isDark
-                          ? AppThemeColors.darkMuted
-                          : const Color(0xFF5A6661),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      height: 1.2,
-                      fontFamily: 'NotoSansArabic',
-                    ),
                   ),
                 ),
               ],
@@ -275,9 +398,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  static Color _brighten(Color color) {
-    return Color.lerp(color, Colors.white, 0.24)!;
-  }
+
 }
 
 class _FajrAlarmShortcut extends StatelessWidget {
@@ -286,66 +407,108 @@ class _FajrAlarmShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    const accent = Color(0xFF278D78);
+
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(
-          context,
-          rootNavigator: true,
-        ).push(MaterialPageRoute(builder: (_) => const FajrAlarmScreen())),
-        child: Ink(
-          height: 54,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Color.fromARGB(255, 35, 120, 194).withValues(alpha: 0.16)
-                : const Color(0xFFEAF5F0),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Color.fromARGB(
-                255,
-                35,
-                120,
-                194,
-              ).withValues(alpha: isDark ? 0.38 : 0.24),
-            ),
+      borderRadius: BorderRadius.circular(21),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        height: 58,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(21),
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: isDark
+                ? [
+                    const Color(0xFF15342E),
+                    const Color(0xFF10231F),
+                  ]
+                : [
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFFEAF5F0),
+                  ],
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: const Color.fromARGB(
-                    255,
-                    35,
-                    120,
-                    194,
-                  ).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Image.asset('assets/icons_2/fasting_4224429.png'),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'منبّه الفجر',
-                  style: TextStyle(
-                    color: AppThemeColors.text(isDark),
-                    fontFamily: 'NotoSansArabic',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+          border: Border.all(
+            color: isDark
+                ? accent.withValues(alpha: 0.34)
+                : accent.withValues(alpha: 0.18),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.16)
+                  : accent.withValues(alpha: 0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: InkWell(
+          onTap: () => Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(MaterialPageRoute(builder: (_) => const FajrAlarmScreen())),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: isDark ? 0.20 : 0.10),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  child: Image.asset(
+                    'assets/icons_2/fasting_4224429.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: Color.fromARGB(255, 35, 120, 194),
-                size: 22,
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'منبّه الفجر',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppThemeColors.text(isDark),
+                          fontFamily: 'NotoSansArabic',
+                          fontSize: 13.2,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'استيقظ لصلاة الفجر',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppThemeColors.muted(isDark),
+                          fontFamily: 'NotoSansArabic',
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  color: isDark ? const Color(0xFF71CDB4) : accent,
+                  size: 22,
+                ),
+              ],
+            ),
           ),
         ),
       ),
