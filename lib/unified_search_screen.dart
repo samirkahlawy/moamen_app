@@ -614,37 +614,48 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
               Expanded(
                 child: SafeArea(
                   top: false,
-                  child: Container(
-                    color: isDark
-                        ? _IslamicTheme.bg(context)
-                        : const Color(0xFFFAF6ED),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: ScaleTransition(
-                            scale: Tween<double>(
-                              begin: 0.96,
-                              end: 1.0,
-                            ).animate(animation),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey(_scope),
-                        child: _buildBody(
-                          hasQuery: hasQuery,
-                          hasSubmitted: hasSubmitted,
-                          total: total,
-                          query: query,
-                          scope: _scope,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Keep the page surface above the glass bar, but leave
+                      // the navigation-bar area transparent so its backdrop
+                      // can reveal the scrolling content underneath.
+                      Positioned.fill(
+                        bottom: 78,
+                        child: ColoredBox(
+                          color: isDark
+                              ? _IslamicTheme.bg(context)
+                              : const Color(0xFFFAF6ED),
                         ),
                       ),
-                    ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.96,
+                                end: 1.0,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: KeyedSubtree(
+                          key: ValueKey(_scope),
+                          child: _buildBody(
+                            hasQuery: hasQuery,
+                            hasSubmitted: hasSubmitted,
+                            total: total,
+                            query: query,
+                            scope: _scope,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
