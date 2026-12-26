@@ -191,203 +191,117 @@ class SettingsPage extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 15,
         mainAxisSpacing: 15,
-        childAspectRatio: 0.94,
+        childAspectRatio: 0.88,
       ),
       itemCount: features.length,
       itemBuilder: (context, index) => _buildGridItem(context, features[index]),
     );
   }
 
+  // نفس تصميم بطاقات الشاشة الرئيسية لضمان وحدة الهوية البصرية.
   Widget _buildGridItem(BuildContext context, _MoreFeature feature) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = feature.accentColor;
-    final surface = AppThemeColors.surface(isDark);
-    final cardBase = Color.lerp(surface, accent, isDark ? 0.105 : 0.035)!;
+    final titleColor = isDark
+        ? Color.lerp(feature.accentColor, Colors.white, 0.24)!
+        : feature.accentColor.withValues(alpha: 0.95);
+
+    final cardBgColor = isDark
+        ? AppThemeColors.darkSurface
+        : Color.lerp(
+            const Color(0xFFFFFFFF),
+            feature.accentColor,
+            0.045,
+          )!;
+
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : feature.accentColor.withValues(alpha: 0.22);
+
+    final shadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.32)
+        : feature.accentColor.withValues(alpha: 0.12);
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
+        color: cardBgColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: borderColor,
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.22)
-                : accent.withValues(alpha: 0.075),
-            blurRadius: 22,
-            offset: const Offset(0, 9),
+            color: shadowColor,
+            blurRadius: isDark ? 16 : 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: cardBase,
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: isDark
-                  ? [
-                      Color.lerp(AppThemeColors.darkSurface, accent, 0.13)!,
-                      AppThemeColors.darkSurface,
-                    ]
-                  : [
-                      Color.lerp(Colors.white, accent, 0.075)!,
-                      Colors.white,
-                    ],
-            ),
-            borderRadius: BorderRadius.circular(25),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.075)
-                  : accent.withValues(alpha: 0.16),
-              width: 1,
-            ),
-          ),
-          child: InkWell(
-            onTap: () {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(builder: (_) => feature.destinationPage),
-              );
-            },
-            borderRadius: BorderRadius.circular(25),
-            child: Stack(
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (context) => feature.destinationPage,
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Positioned(
-                  top: -43,
-                  right: -38,
-                  child: Container(
-                    width: 118,
-                    height: 118,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          accent.withValues(alpha: isDark ? 0.16 : 0.105),
-                          accent.withValues(alpha: 0),
-                        ],
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? feature.accentColor.withValues(alpha: 0.18)
+                        : feature.accentColor.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: feature.accentColor.withValues(
+                        alpha: isDark ? 0.25 : 0.20,
                       ),
+                      width: 1.0,
                     ),
                   ),
-                ),
-                Positioned(
-                  bottom: -48,
-                  left: -40,
-                  child: Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          accent.withValues(alpha: isDark ? 0.09 : 0.055),
-                          accent.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
+                  padding: const EdgeInsets.all(11),
+                  child: Image.asset(
+                    feature.iconPath,
+                    fit: BoxFit.contain,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 14, 13, 12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 78,
-                        height: 78,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: isDark ? 0.12 : 0.94),
-                              accent.withValues(alpha: isDark ? 0.19 : 0.12),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: accent.withValues(alpha: isDark ? 0.28 : 0.22),
-                            width: 1.1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withValues(alpha: isDark ? 0.12 : 0.10),
-                              blurRadius: 16,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          feature.iconPath,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        feature.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppThemeColors.text(isDark),
-                          fontSize: 13.3,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                          fontFamily: 'NotoSansArabic',
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        feature.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppThemeColors.muted(isDark),
-                          fontSize: 10.7,
-                          fontWeight: FontWeight.w500,
-                          height: 1.25,
-                          fontFamily: 'NotoSansArabic',
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'اكتشف المزيد',
-                            style: TextStyle(
-                              color: isDark
-                                  ? Color.lerp(accent, Colors.white, 0.30)
-                                  : Color.lerp(accent, AppThemeColors.lightText, 0.10),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'NotoSansArabic',
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Container(
-                            width: 21,
-                            height: 21,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              size: 12,
-                              color: isDark
-                                  ? Color.lerp(accent, Colors.white, 0.30)
-                                  : accent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                const SizedBox(height: 10),
+                Text(
+                  feature.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  feature.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: isDark
+                        ? AppThemeColors.darkMuted
+                        : const Color(0xFF5A6661),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
                   ),
                 ),
               ],
@@ -397,8 +311,6 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-
 }
 
 class _FajrAlarmShortcut extends StatelessWidget {
