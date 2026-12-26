@@ -619,14 +619,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
                     children: [
                       // Keep the area behind the glass navigation transparent,
                       // so the search page flows seamlessly into the bottom bar.
-                      Positioned.fill(
-                        bottom: 78,
-                        child: ColoredBox(
-                          color: isDark
-                              ? _IslamicTheme.bg(context)
-                              : const Color(0xFFFAF6ED),
-                        ),
-                      ),
+                      
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 350),
                         switchInCurve: Curves.easeOutCubic,

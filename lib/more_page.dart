@@ -43,8 +43,7 @@ class SettingsPage extends StatelessWidget {
               children: [
                 const SizedBox(height: 24),
                 _buildSectionHeader(context),
-                const SizedBox(height: 22),
-                _buildIntro(context),
+               
                 const SizedBox(height: 16),
                 _buildFeaturesGrid(context),
               ],
@@ -65,78 +64,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildIntro(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'مساحات إيمانية',
-                style: TextStyle(
-                  color: AppThemeColors.text(isDark),
-                  fontFamily: 'NotoSansArabic',
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  height: 1.25,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                'أدوات ومحتوى يعينك على يوم أجمل',
-                style: TextStyle(
-                  color: AppThemeColors.muted(isDark),
-                  fontFamily: 'NotoSansArabic',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.055)
-                : Colors.white.withValues(alpha: 0.82),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : AppThemeColors.emerald.withValues(alpha: 0.10),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.grid_view_rounded,
-                size: 13,
-                color: isDark
-                    ? AppThemeColors.emeraldBright
-                    : AppThemeColors.emerald,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                '٦ أقسام',
-                style: TextStyle(
-                  color: AppThemeColors.muted(isDark),
-                  fontFamily: 'NotoSansArabic',
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildFeaturesGrid(BuildContext context) {
     final features = [
@@ -208,11 +135,7 @@ class SettingsPage extends StatelessWidget {
 
     final cardBgColor = isDark
         ? AppThemeColors.darkSurface
-        : Color.lerp(
-            const Color(0xFFFFFFFF),
-            feature.accentColor,
-            0.045,
-          )!;
+        : Color.lerp(const Color(0xFFFFFFFF), feature.accentColor, 0.045)!;
 
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.10)
@@ -226,10 +149,7 @@ class SettingsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBgColor,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: borderColor,
-          width: 1.2,
-        ),
+        border: Border.all(color: borderColor, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: shadowColor,
@@ -245,9 +165,7 @@ class SettingsPage extends StatelessWidget {
         child: InkWell(
           onTap: () {
             Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(
-                builder: (context) => feature.destinationPage,
-              ),
+              MaterialPageRoute(builder: (context) => feature.destinationPage),
             );
           },
           borderRadius: BorderRadius.circular(22),
@@ -272,10 +190,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   padding: const EdgeInsets.all(11),
-                  child: Image.asset(
-                    feature.iconPath,
-                    fit: BoxFit.contain,
-                  ),
+                  child: Image.asset(feature.iconPath, fit: BoxFit.contain),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -334,14 +249,8 @@ class _FajrAlarmShortcut extends StatelessWidget {
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
             colors: isDark
-                ? [
-                    const Color(0xFF15342E),
-                    const Color(0xFF10231F),
-                  ]
-                : [
-                    const Color(0xFFFFFFFF),
-                    const Color(0xFFEAF5F0),
-                  ],
+                ? [const Color(0xFF15342E), const Color(0xFF10231F)]
+                : [const Color(0xFFFFFFFF), const Color(0xFFEAF5F0)],
           ),
           border: Border.all(
             color: isDark
@@ -374,9 +283,7 @@ class _FajrAlarmShortcut extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: isDark ? 0.20 : 0.10),
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.16),
-                    ),
+                    border: Border.all(color: accent.withValues(alpha: 0.16)),
                   ),
                   child: Image.asset(
                     'assets/icons_2/fasting_4224429.png',
@@ -397,7 +304,7 @@ class _FajrAlarmShortcut extends StatelessWidget {
                           color: AppThemeColors.text(isDark),
                           fontFamily: 'NotoSansArabic',
                           fontSize: 13.2,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 1),
