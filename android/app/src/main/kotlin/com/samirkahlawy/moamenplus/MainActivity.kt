@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
             }
 
             val iconId = call.argument<String>("id")
-            val validIds = (1..6).map { "icon_$it" }
+            val validIds = (1..10).map { "icon_$it" }
             if (iconId !in validIds) {
                 result.success(false)
                 return@setMethodCallHandler

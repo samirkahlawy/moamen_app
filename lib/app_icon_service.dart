@@ -44,6 +44,10 @@ class AppIconService {
       id: 'icon_6',
       assetPath: 'assets/app_icons/5852867778577110721_121.jpg',
     ),
+    AppIconOption(id: 'icon_7', assetPath: 'assets/app_icons/ornate_icon_7.webp'),
+    AppIconOption(id: 'icon_8', assetPath: 'assets/app_icons/ornate_icon_8.webp'),
+    AppIconOption(id: 'icon_9', assetPath: 'assets/app_icons/ornate_icon_9.webp'),
+    AppIconOption(id: 'icon_10', assetPath: 'assets/app_icons/ornate_icon_10.webp'),
   ];
 
   static Future<String> selectedId() async {
