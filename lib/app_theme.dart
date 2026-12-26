@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -80,7 +79,8 @@ class AppThemeController {
       ];
       var maxRadius = 0.0;
       for (final corner in corners) {
-        maxRadius = math.max(maxRadius, (corner - origin).distance);
+        final distance = (corner - origin).distance;
+        if (distance > maxRadius) maxRadius = distance;
       }
 
       controller = AnimationController(
@@ -150,10 +150,7 @@ class AppThemeController {
           captureKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
       // One screen capture only; cap resolution to keep the transition light.
-      final safePixelRatio = math.min(
-        math.max(pixelRatio, 1.0),
-        2.0,
-      ).toDouble();
+      final safePixelRatio = pixelRatio.clamp(1.0, 2.0).toDouble();
       return await boundary?.toImage(pixelRatio: safePixelRatio);
     } catch (_) {
       return null;
