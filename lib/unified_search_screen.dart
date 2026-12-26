@@ -614,6 +614,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
               Expanded(
                 child: SafeArea(
                   top: false,
+                  bottom: false,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

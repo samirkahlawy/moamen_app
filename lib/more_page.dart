@@ -31,6 +31,7 @@ class SettingsPage extends StatelessWidget {
       // Let the root glass navigation bar reveal the content beneath it.
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.only(
