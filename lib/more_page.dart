@@ -398,7 +398,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  static Color _brighten(Color color) => Color.lerp(color, Colors.white, 0.24)!;
 
 }
 
