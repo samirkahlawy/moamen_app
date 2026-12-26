@@ -30,8 +30,8 @@ class AppThemeController {
 
   static bool _isTransitioning = false;
 
-  /// Reveals the new theme from the tapped control, like Telegram's
-  /// circular theme transition, while retaining one frame of the old screen.
+  /// Reveals the new theme from the tapped control using a soft circular edge,
+  /// while one captured frame of the previous screen remains outside the reveal.
   static Future<void> toggleWithReveal(BuildContext context) async {
     if (_isTransitioning) return;
 
@@ -97,14 +97,28 @@ class AppThemeController {
           child: IgnorePointer(
             child: AnimatedBuilder(
               animation: reveal,
-              builder: (context, child) => ClipPath(
-                clipper: _OutsideRevealCircleClipper(
-                  center: origin,
-                  radius: maxRadius * reveal.value + 1,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: child,
-              ),
+              builder: (context, child) {
+                // A short radial feather keeps the reveal edge soft, like the
+                // reference animation, without blurring the whole screenshot.
+                const edgeSoftness = 36.0;
+                final radius =
+                    1 + (maxRadius + edgeSoftness) * reveal.value;
+                final opaqueStart = radius <= edgeSoftness
+                    ? 0.0
+                    : (radius - edgeSoftness) / radius;
+
+                return ShaderMask(
+                  shaderCallback: (bounds) => ui.Gradient.radial(
+                    origin - bounds.topLeft,
+                    radius,
+                    const [Colors.transparent, Colors.black],
+                    [opaqueStart, 1.0],
+                    ui.TileMode.clamp,
+                  ),
+                  blendMode: BlendMode.dstIn,
+                  child: child,
+                );
+              },
               child: RawImage(
                 image: frame,
                 fit: BoxFit.fill,
@@ -148,30 +162,6 @@ class AppThemeController {
 
 }
 
-
-/// Clips away the expanding circle so the previous theme remains visible
-/// everywhere except inside the reveal.
-class _OutsideRevealCircleClipper extends CustomClipper<Path> {
-  const _OutsideRevealCircleClipper({
-    required this.center,
-    required this.radius,
-  });
-
-  final Offset center;
-  final double radius;
-
-  @override
-  Path getClip(Size size) {
-    final path = Path()..fillType = PathFillType.evenOdd;
-    path.addRect(Offset.zero & size);
-    path.addOval(Rect.fromCircle(center: center, radius: radius));
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant _OutsideRevealCircleClipper oldClipper) =>
-      oldClipper.center != center || oldClipper.radius != radius;
-}
 
 /// Shared theme lookups for screens that need context-aware colors.
 abstract final class AppScreenColors {
