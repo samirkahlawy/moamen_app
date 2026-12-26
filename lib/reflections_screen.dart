@@ -59,12 +59,13 @@ class _T {
   static TextStyle title({
     double size = 16,
     Color? color,
-    FontWeight weight = FontWeight.w900,
+    FontWeight weight = FontWeight.w600,
   }) => TextStyle(
     fontFamily: _fontFamily,
     fontSize: size,
     fontWeight: weight,
-    color: color ??
+    color:
+        color ??
         (AppThemeController.isDark.value ? darkInkPrimary : lightInkPrimary),
     height: 1.4,
   );
@@ -77,7 +78,8 @@ class _T {
     fontFamily: _fontFamily,
     fontSize: size,
     fontWeight: weight,
-    color: color ??
+    color:
+        color ??
         (AppThemeController.isDark.value
             ? darkInkSecondary
             : lightInkSecondary),
@@ -87,8 +89,9 @@ class _T {
   static TextStyle caption({double size = 11, Color? color}) => TextStyle(
     fontFamily: _fontFamily,
     fontSize: size,
-    fontWeight: FontWeight.w700,
-    color: color ??
+    fontWeight: FontWeight.w600,
+    color:
+        color ??
         (AppThemeController.isDark.value ? darkInkFaint : lightInkFaint),
   );
 }
@@ -520,10 +523,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: 'ابحث في الخواطر...',
-                  hintStyle: _T.caption(
-                    size: 13,
-                    color: _T.textFaint(context),
-                  ),
+                  hintStyle: _T.caption(size: 13, color: _T.textFaint(context)),
                 ),
               ),
             ),
@@ -593,7 +593,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
                       fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: sel ? Colors.white : _T.textSecondary(context),
                     ),
                   ),
@@ -656,7 +656,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                             style: TextStyle(
                               fontFamily: 'NotoSansArabic',
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
@@ -724,9 +724,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
       child: Row(
         children: [
-          Expanded(
-            child: Container(height: 1, color: _T.dividerLine(context)),
-          ),
+          Expanded(child: Container(height: 1, color: _T.dividerLine(context))),
           const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -744,7 +742,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                       .caption(size: 12, color: _T.textSecondary(context))
                       .copyWith(
                         fontStyle: FontStyle.normal,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                       ),
                 ),
                 const SizedBox(width: 6),
@@ -761,7 +759,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                       style: const TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 10,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
@@ -771,9 +769,7 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Container(height: 1, color: _T.dividerLine(context)),
-          ),
+          Expanded(child: Container(height: 1, color: _T.dividerLine(context))),
         ],
       ),
     );
@@ -904,7 +900,10 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
       SnackBar(
         content: const Text(
           'تم نسخ الخاطرة',
-          style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontFamily: 'NotoSansArabic',
+            fontWeight: FontWeight.w600,
+          ),
         ),
         backgroundColor: _T.primaryTeal,
         behavior: SnackBarBehavior.floating,
@@ -1031,7 +1030,7 @@ class _CategoryBadge extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 11,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: config.color,
             ),
           ),
@@ -1344,7 +1343,9 @@ class _ReflectionDetailsScreenState extends State<ReflectionDetailsScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isFav
-                                    ? const Color(0xFFE11D48).withValues(alpha: 0.4)
+                                    ? const Color(
+                                        0xFFE11D48,
+                                      ).withValues(alpha: 0.4)
                                     : _T.dividerLine(context),
                               ),
                             ),
@@ -1474,25 +1475,26 @@ class _ReflectionDetailsScreenState extends State<ReflectionDetailsScreen> {
                                                 '${item.title}\n\n${item.content}',
                                           ),
                                         );
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
                                           SnackBar(
                                             content: const Text(
                                               'تم نسخ الخاطرة',
                                               style: TextStyle(
                                                 fontFamily: 'NotoSansArabic',
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                             backgroundColor: itemCfg.color,
-                                            behavior:
-                                                SnackBarBehavior.floating,
+                                            behavior: SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                             ),
-                                            duration:
-                                                const Duration(seconds: 1),
+                                            duration: const Duration(
+                                              seconds: 1,
+                                            ),
                                           ),
                                         );
                                       },
@@ -1515,7 +1517,6 @@ class _ReflectionDetailsScreenState extends State<ReflectionDetailsScreen> {
                               const SizedBox(height: 16),
 
                               // Navigation buttons for previous/next thought
-                              
                             ],
                           ),
                         );
@@ -1567,7 +1568,7 @@ class _DetailActionBtn extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: color,
                 ),
               ),

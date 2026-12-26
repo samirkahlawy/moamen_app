@@ -178,7 +178,7 @@ class QuranScreen extends StatelessWidget {
                             color: Colors.white,
                             fontFamily: 'Amiri',
                             fontSize: 38,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             height: 1.1,
                           ),
                         ),
@@ -224,11 +224,9 @@ class QuranScreen extends StatelessWidget {
   }
 
   void _openSurahSearch(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const _SurahSearchScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const _SurahSearchScreen()));
   }
 
   Widget _buildHeroSearchButton(BuildContext context) {
@@ -452,7 +450,7 @@ class _SurahCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: AppThemeColors.muted(isDark),
                           ),
                         ),
@@ -542,7 +540,7 @@ class _SurahCard extends StatelessWidget {
               color: isDark ? AppThemeColors.goldSoft : QuranColors.primaryDark,
               fontFamily: 'NotoSansArabic',
               fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -585,7 +583,7 @@ class _SurahCard extends StatelessWidget {
               color: isDark ? AppThemeColors.darkText : QuranColors.primaryDark,
               fontFamily: 'NotoSansArabic',
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -662,8 +660,6 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
 
     setState(() => _filteredSurahs = matches);
   }
-
-  
 
   static String _normalizeSearchText(String input) {
     const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -821,7 +817,6 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
                           ),
                         ),
                       ),
-                      
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -842,7 +837,9 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
                           ),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: QuranColors.accentGold.withValues(alpha: 0.48),
+                            color: QuranColors.accentGold.withValues(
+                              alpha: 0.48,
+                            ),
                             width: 1.1,
                           ),
                         ),
@@ -915,7 +912,6 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  
                 ],
               ),
             ),
@@ -924,7 +920,6 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
       ),
     );
   }
-
 
   Widget _buildEmptyState(bool isDark) {
     return Center(
@@ -960,7 +955,7 @@ class _SurahSearchScreenState extends State<_SurahSearchScreen> {
                 color: AppThemeColors.text(isDark),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 15.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 6),

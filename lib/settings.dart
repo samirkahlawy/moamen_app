@@ -152,7 +152,10 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
   Future<void> _chooseCustomAzan() async {
     if (_isChangingAzan) return;
     if (!AzanSoundService.supportsCustomBackgroundPlayback) {
-      _showMessage('اختيار صوت أذان من الهاتف متاح حاليًا على أندرويد فقط.', isError: true);
+      _showMessage(
+        'اختيار صوت أذان من الهاتف متاح حاليًا على أندرويد فقط.',
+        isError: true,
+      );
       return;
     }
     setState(() => _isChangingAzan = true);
@@ -196,64 +199,107 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
     final selected = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (sheetContext) {
         final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-            decoration: BoxDecoration(
-              color: AppThemeColors.surface(isDark),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppThemeColors.muted(isDark).withValues(alpha: .35),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
+        final screenHeight = MediaQuery.sizeOf(sheetContext).height;
+
+        return SafeArea(
+          top: false,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Container(
+              constraints: BoxConstraints(maxHeight: screenHeight * 0.78),
+              decoration: BoxDecoration(
+                color: AppThemeColors.surface(isDark),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
                 ),
-                const SizedBox(height: 18),
-                Text('اختر أيقونة التطبيق', style: TextStyle(color: AppThemeColors.text(isDark), fontSize: 17, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text('سيظهر التغيير في شاشة الهاتف خلال لحظات.', style: TextStyle(color: AppThemeColors.muted(isDark), fontSize: 12)),
-                const SizedBox(height: 18),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: AppIconService.options.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 16, crossAxisSpacing: 16),
-                  itemBuilder: (_, index) {
-                    final option = AppIconService.options[index];
-                    final active = option.id == _selectedAppIcon;
-                    return Semantics(
-                      selected: active,
-                      button: true,
-                      label: 'أيقونة التطبيق ${index + 1}',
-                      child: InkWell(
-                        onTap: () => Navigator.pop(sheetContext, option.id),
-                        borderRadius: BorderRadius.circular(22),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: active ? AppThemeColors.emerald : Colors.transparent, width: 3),
-                          ),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset(option.assetPath, fit: BoxFit.cover)),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 38,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: AppThemeColors.muted(
+                            isDark,
+                          ).withValues(alpha: .35),
+                          borderRadius: BorderRadius.circular(99),
                         ),
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'اختر أيقونة التطبيق',
+                      style: TextStyle(
+                        color: AppThemeColors.text(isDark),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'سيظهر التغيير في شاشة الهاتف خلال لحظات.',
+                      style: TextStyle(
+                        color: AppThemeColors.muted(isDark),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: AppIconService.options.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            childAspectRatio: 1,
+                          ),
+                      itemBuilder: (_, index) {
+                        final option = AppIconService.options[index];
+                        final active = option.id == _selectedAppIcon;
+                        return Semantics(
+                          selected: active,
+                          button: true,
+                          label: 'أيقونة التطبيق ${index + 1}',
+                          child: InkWell(
+                            onTap: () => Navigator.pop(sheetContext, option.id),
+                            borderRadius: BorderRadius.circular(22),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  color: active
+                                      ? AppThemeColors.emerald
+                                      : Colors.transparent,
+                                  width: 3,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Image.asset(
+                                  option.assetPath,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -404,7 +450,10 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
       final location = await PrayerTimesService.loadStoredLocation();
       if (!mounted) return;
       if (location == null) {
-        _showMessage('حدد موقعك أولاً لتفعيل إشعار الصلاة القادمة.', isError: true);
+        _showMessage(
+          'حدد موقعك أولاً لتفعيل إشعار الصلاة القادمة.',
+          isError: true,
+        );
         return;
       }
     }
@@ -416,8 +465,9 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
     });
 
     try {
-      final updated =
-          await PrayerCountdownNotificationService.setEnabled(value);
+      final updated = await PrayerCountdownNotificationService.setEnabled(
+        value,
+      );
       if (value && !updated) {
         throw StateError('Prayer countdown notification could not be enabled');
       }
@@ -494,7 +544,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                   color: AppThemeColors.text(isDark),
                   fontFamily: 'NotoSansArabic',
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               content: Text(
@@ -530,9 +580,10 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
         },
       );
       if (shouldLocate == true && mounted) {
-        await Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(builder: (_) => const LocationAllowScreen()),
-        );
+        await Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute(builder: (_) => const LocationAllowScreen()));
       }
       return;
     }
@@ -567,7 +618,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                 color: AppThemeColors.text(isDark),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             content: Text(
@@ -704,7 +755,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                     color: AppThemeColors.text(isDark),
                     fontFamily: 'NotoSansArabic',
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 content: Column(
@@ -725,9 +776,9 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                         IconButton.filledTonal(
                           onPressed: selectedMinutes > 5
                               ? () => setDialogState(
-                                    () => selectedMinutes =
-                                        (selectedMinutes - 5).clamp(5, 120),
-                                  )
+                                  () => selectedMinutes = (selectedMinutes - 5)
+                                      .clamp(5, 120),
+                                )
                               : null,
                           icon: const Icon(Icons.remove_rounded),
                         ),
@@ -738,16 +789,16 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                             color: AppThemeColors.emerald,
                             fontFamily: 'NotoSansArabic',
                             fontSize: 18,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(width: 14),
                         IconButton.filledTonal(
                           onPressed: selectedMinutes < 120
                               ? () => setDialogState(
-                                    () => selectedMinutes =
-                                        (selectedMinutes + 5).clamp(5, 120),
-                                  )
+                                  () => selectedMinutes = (selectedMinutes + 5)
+                                      .clamp(5, 120),
+                                )
                               : null,
                           icon: const Icon(Icons.add_rounded),
                         ),
@@ -761,9 +812,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                       divisions: 115,
                       activeColor: AppThemeColors.emerald,
                       label: '$selectedMinutes د',
-                      onChanged: (val) => setDialogState(
-                        () => selectedMinutes = val.round(),
-                      ),
+                      onChanged: (val) =>
+                          setDialogState(() => selectedMinutes = val.round()),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -800,7 +850,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                     style: FilledButton.styleFrom(
                       backgroundColor: AppThemeColors.emerald,
                     ),
-                    onPressed: () => Navigator.pop(dialogContext, selectedMinutes),
+                    onPressed: () =>
+                        Navigator.pop(dialogContext, selectedMinutes),
                     child: const Text(
                       'حفظ',
                       style: TextStyle(fontFamily: 'NotoSansArabic'),
@@ -956,7 +1007,7 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                           color: AppThemeColors.text(isDark),
                           fontFamily: 'NotoSansArabic',
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -985,7 +1036,9 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                       ? const SizedBox(
                                           width: 20,
                                           height: 20,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
                                         )
                                       : Icon(
                                           Icons.folder_open_rounded,
@@ -999,7 +1052,9 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                     iconColor: const Color(0xFF9A6A20),
                                     title: 'استعادة صوت الأذان الافتراضي',
                                     subtitle: 'التوقف عن استخدام الملف المختار',
-                                    onTap: _isChangingAzan ? null : _resetAzanSound,
+                                    onTap: _isChangingAzan
+                                        ? null
+                                        : _resetAzanSound,
                                     trailing: Icon(
                                       Icons.arrow_forward_ios_rounded,
                                       size: 14,
@@ -1022,7 +1077,11 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                               trailing: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
                                 child: Image.asset(
-                                  AppIconService.options.firstWhere((icon) => icon.id == _selectedAppIcon).assetPath,
+                                  AppIconService.options
+                                      .firstWhere(
+                                        (icon) => icon.id == _selectedAppIcon,
+                                      )
+                                      .assetPath,
                                   width: 34,
                                   height: 34,
                                   fit: BoxFit.cover,
@@ -1051,7 +1110,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                               ),
                             ),
                           ),
-                          if (PrayerCountdownNotificationService.isSupportedPlatform) ...[
+                          if (PrayerCountdownNotificationService
+                              .isSupportedPlatform) ...[
                             const SizedBox(height: 12),
                             _SettingsPanel(
                               isDark: isDark,
@@ -1102,18 +1162,20 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                               _PanelDivider(isDark: isDark),
                                               _SettingRow(
                                                 icon: Icons.security_rounded,
-                                                iconColor: Colors.orange.shade700,
-                                                title: 'تفعيل صلاحية عدم الإزعاج',
+                                                iconColor:
+                                                    Colors.orange.shade700,
+                                                title:
+                                                    'تفعيل صلاحية عدم الإزعاج',
                                                 subtitle:
                                                     'اضغط لمنح الإذن بتغيير وضع الصوت تلقائياً',
                                                 onTap: () {
                                                   _pendingSilentEnableAfterPermission =
                                                       true;
-                                                  PrayerSilentService
-                                                      .openDndSettings();
+                                                  PrayerSilentService.openDndSettings();
                                                 },
                                                 trailing: Icon(
-                                                  Icons.arrow_forward_ios_rounded,
+                                                  Icons
+                                                      .arrow_forward_ios_rounded,
                                                   size: 14,
                                                   color: AppThemeColors.muted(
                                                     isDark,
@@ -1147,7 +1209,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                                           AppThemeColors.text(
                                                             isDark,
                                                           ),
-                                                      fontFamily: 'NotoSansArabic',
+                                                      fontFamily:
+                                                          'NotoSansArabic',
                                                       fontSize: 13.5,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -1161,7 +1224,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                                     style: TextStyle(
                                                       color: AppThemeColors
                                                           .emerald,
-                                                      fontFamily: 'NotoSansArabic',
+                                                      fontFamily:
+                                                          'NotoSansArabic',
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -1288,7 +1352,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                                           AppThemeColors.text(
                                                             isDark,
                                                           ),
-                                                      fontFamily: 'NotoSansArabic',
+                                                      fontFamily:
+                                                          'NotoSansArabic',
                                                       fontSize: 13.5,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -1302,7 +1367,8 @@ class _IslamicSettingsScreenState extends State<IslamicSettingsScreen>
                                                     style: TextStyle(
                                                       color: AppThemeColors
                                                           .emerald,
-                                                      fontFamily: 'NotoSansArabic',
+                                                      fontFamily:
+                                                          'NotoSansArabic',
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w100,
@@ -2079,4 +2145,3 @@ Future<bool> _safeZonedSchedule({
     }
   }
 }
-

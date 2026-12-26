@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moamen_app/app_theme.dart';
@@ -82,7 +81,7 @@ class AboutAppScreen extends StatelessWidget {
             'عن التطبيق',
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               fontSize: 19,
               color: AppScreenColors.text(context),
             ),
@@ -192,7 +191,7 @@ class AboutAppScreen extends StatelessWidget {
               ),
             ),
           ),
-          
+
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 34, 24, 36),
             child: Column(
@@ -203,9 +202,13 @@ class AboutAppScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isDark
-                          ? AppThemeColors.darkBackground.withValues(alpha: 0.55)
+                          ? AppThemeColors.darkBackground.withValues(
+                              alpha: 0.55,
+                            )
                           : Colors.white.withOpacity(0.80),
-                      border: Border.all(color: _gold.withOpacity(isDark ? 0.24 : 0.18)),
+                      border: Border.all(
+                        color: _gold.withOpacity(isDark ? 0.24 : 0.18),
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: _primary.withOpacity(isDark ? 0.08 : 0.14),
@@ -230,14 +233,17 @@ class AboutAppScreen extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 27,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                     height: 1.15,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -258,7 +264,7 @@ class AboutAppScreen extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: isDark ? AppThemeColors.emeraldBright : _primary,
                     ),
                   ),
@@ -433,7 +439,7 @@ class AboutAppScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'NotoSansArabic',
                           fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           color: _primary,
                         ),
                       ),
@@ -466,7 +472,7 @@ class AboutAppScreen extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'NotoSansArabic',
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: AppScreenColors.muted(context),
           ),
         ),
@@ -500,7 +506,9 @@ class _IslamicCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppScreenColors.surface(context),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AboutAppScreen._gold.withOpacity(isDark ? 0.28 : 0.16)),
+        border: Border.all(
+          color: AboutAppScreen._gold.withOpacity(isDark ? 0.28 : 0.16),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppThemeColors.shadow(isDark),
@@ -555,7 +563,7 @@ class _SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.text(context),
                   height: 1.25,
                 ),
@@ -567,7 +575,7 @@ class _SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.muted(context),
                   height: 1.25,
                 ),
@@ -623,7 +631,7 @@ class _FeatureTile extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13.3,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.text(context),
                   height: 1.35,
                 ),
@@ -679,4 +687,3 @@ class _CircleIconButton extends StatelessWidget {
     );
   }
 }
-

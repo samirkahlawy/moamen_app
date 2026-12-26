@@ -18,7 +18,8 @@ class RosaryColors {
   static const Color mint = Color(0xFF64E7BF);
   static Color background(BuildContext context) =>
       AppScreenColors.background(context);
-  static Color surface(BuildContext context) => AppScreenColors.surface(context);
+  static Color surface(BuildContext context) =>
+      AppScreenColors.surface(context);
   static Color surfaceGreen(BuildContext context) {
     return surfaceGreenFor(AppScreenColors.isDark(context));
   }
@@ -33,7 +34,8 @@ class RosaryColors {
   static Color surfaceAlt(BuildContext context) =>
       AppScreenColors.surfaceAlt(context);
 
-  static Color centerDisc(BuildContext context) => AppScreenColors.isDark(context)
+  static Color centerDisc(BuildContext context) =>
+      AppScreenColors.isDark(context)
       ? AppThemeColors.darkSurfaceAlt
       : const Color(0xFFFFF8DF);
 
@@ -43,7 +45,8 @@ class RosaryColors {
   static const Color goldAccent = Color(0xFFD9B738);
   static const Color goldSoft = Color(0xFFFFEAA2);
   static Color textDark(BuildContext context) => AppScreenColors.text(context);
-  static Color mutedText(BuildContext context) => AppScreenColors.muted(context);
+  static Color mutedText(BuildContext context) =>
+      AppScreenColors.muted(context);
   static Color elevatedSurface(BuildContext context) =>
       AppScreenColors.surface(context);
   static Color shadow(BuildContext context) => AppScreenColors.shadow(context);
@@ -165,13 +168,16 @@ class _TasbihAppState extends State<TasbihApp>
             textAlign: TextAlign.right,
             style: TextStyle(
               color: RosaryColors.textDark(context),
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
           content: Text(
             'هل تريد تصفير عداد اليوم والجولات؟',
             textAlign: TextAlign.right,
-            style: TextStyle(color: RosaryColors.textDark(context), fontSize: 15),
+            style: TextStyle(
+              color: RosaryColors.textDark(context),
+              fontSize: 15,
+            ),
           ),
           actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           actions: [
@@ -277,7 +283,7 @@ class _TasbihAppState extends State<TasbihApp>
             textAlign: TextAlign.right,
             style: TextStyle(
               color: RosaryColors.textDark(context),
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
           content: Text(
@@ -321,10 +327,7 @@ class _TasbihAppState extends State<TasbihApp>
                 _saveData();
                 Navigator.pop(context);
               },
-              child: const Text(
-                'حذف',
-                style: TextStyle(color: Colors.white),
-              ),
+              child: const Text('حذف', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -530,7 +533,7 @@ class _TasbihAppState extends State<TasbihApp>
                   style: TextStyle(
                     color: RosaryColors.textDark(context),
                     fontSize: 19,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     height: 1,
                   ),
                 ),
@@ -542,7 +545,7 @@ class _TasbihAppState extends State<TasbihApp>
                   style: TextStyle(
                     color: RosaryColors.mutedText(context),
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -632,7 +635,7 @@ class _TasbihAppState extends State<TasbihApp>
             style: TextStyle(
               color: RosaryColors.primaryGreen,
               fontSize: 12,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -646,7 +649,7 @@ class _TasbihAppState extends State<TasbihApp>
             fontFamily: 'Amiri',
             color: RosaryColors.textDark(context),
             fontSize: compact ? 27 : 31,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             height: 1.4,
           ),
         ),
@@ -731,7 +734,7 @@ class _TasbihAppState extends State<TasbihApp>
                         style: TextStyle(
                           color: RosaryColors.textDark(context),
                           fontSize: compact ? 52 : 60,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           height: 0.94,
                         ),
                       ),
@@ -741,7 +744,7 @@ class _TasbihAppState extends State<TasbihApp>
                         style: TextStyle(
                           color: RosaryColors.mutedText(context),
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -755,18 +758,18 @@ class _TasbihAppState extends State<TasbihApp>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-              color: RosaryColors.elevatedSurface(context),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: RosaryColors.goldAccent.withValues(alpha: 0.22),
-              ),
+                color: RosaryColors.elevatedSurface(context),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: RosaryColors.goldAccent.withValues(alpha: 0.22),
+                ),
               ),
               child: Text(
                 'كل ضغطة تحرك حبة',
                 style: TextStyle(
                   color: RosaryColors.mutedText(context),
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -791,7 +794,7 @@ class _TasbihAppState extends State<TasbihApp>
             style: TextStyle(
               color: RosaryColors.primaryGreen,
               fontSize: 14,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
             ),
           ),
           SizedBox(width: 8),
@@ -841,7 +844,7 @@ class _TasbihAppState extends State<TasbihApp>
                     style: TextStyle(
                       color: RosaryColors.mutedText(context),
                       fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -875,7 +878,7 @@ class _TasbihAppState extends State<TasbihApp>
               style: TextStyle(
                 color: Colors.red,
                 fontSize: 14,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
               ),
             ),
             SizedBox(width: 8),
@@ -937,9 +940,11 @@ class _TasbihAppState extends State<TasbihApp>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : RosaryColors.mutedText(context),
+                    color: isSelected
+                        ? Colors.white
+                        : RosaryColors.mutedText(context),
                     fontSize: 14,
-                    fontWeight: isSelected ? FontWeight.w900 : FontWeight.w800,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
                   ),
                 ),
               ),
@@ -991,7 +996,7 @@ class _TasbihAppState extends State<TasbihApp>
                 'ذكر جديد',
                 style: TextStyle(
                   color: RosaryColors.primaryGreen,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               SizedBox(width: 6),
@@ -1071,7 +1076,9 @@ class _AddZikrBottomSheetState extends State<_AddZikrBottomSheet> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: RosaryColors.mutedText(context).withValues(alpha: 0.22),
+                    color: RosaryColors.mutedText(
+                      context,
+                    ).withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -1083,7 +1090,7 @@ class _AddZikrBottomSheetState extends State<_AddZikrBottomSheet> {
                 style: TextStyle(
                   color: RosaryColors.textDark(context),
                   fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 14),
@@ -1103,7 +1110,9 @@ class _AddZikrBottomSheetState extends State<_AddZikrBottomSheet> {
                 decoration: InputDecoration(
                   hintText: 'اكتب الذكر هنا...',
                   hintStyle: TextStyle(
-                    color: RosaryColors.mutedText(context).withValues(alpha: 0.85),
+                    color: RosaryColors.mutedText(
+                      context,
+                    ).withValues(alpha: 0.85),
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1147,7 +1156,9 @@ class _AddZikrBottomSheetState extends State<_AddZikrBottomSheet> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: RosaryColors.mutedText(context),
                         side: BorderSide(
-                          color: RosaryColors.mutedText(context).withValues(alpha: 0.18),
+                          color: RosaryColors.mutedText(
+                            context,
+                          ).withValues(alpha: 0.18),
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

@@ -342,7 +342,7 @@ class _LocationAllowScreenState extends State<LocationAllowScreen> {
                                   style: TextStyle(
                                     color: _LocationAllowColors.title,
                                     fontSize: 26,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     height: 1.2,
                                   ),
                                 ),
@@ -408,7 +408,7 @@ class _LocationAllowScreenState extends State<LocationAllowScreen> {
                                             : 'السماح بالوصول للموقع',
                                         style: const TextStyle(
                                           fontSize: 15,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                       style: ElevatedButton.styleFrom(
@@ -595,7 +595,7 @@ class _FeatureTile extends StatelessWidget {
                   style: const TextStyle(
                     color: _LocationAllowColors.body,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),

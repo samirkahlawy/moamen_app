@@ -44,7 +44,6 @@ abstract final class _C {
   };
 }
 
-
 class _SoftIcon extends StatelessWidget {
   const _SoftIcon({required this.icon, required this.color, this.size = 48});
 
@@ -98,7 +97,6 @@ class AthkarScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    
                     const SizedBox(height: 22),
                     const _Label('الأوراد الأساسية'),
                     const SizedBox(height: 10),
@@ -172,7 +170,7 @@ class _TopBar extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 7),
-                
+
                 SizedBox(height: 4),
               ],
             ),
@@ -201,7 +199,6 @@ class _Label extends StatelessWidget {
     );
   }
 }
-
 
 class _PrimaryCategoryTile extends StatelessWidget {
   final AzkarCategoryData category;
@@ -261,7 +258,11 @@ class _PrimaryCategoryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: category.color, size: 26),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: category.color,
+                size: 26,
+              ),
             ],
           ),
         ),
@@ -561,7 +562,7 @@ class _CategoryTopBar extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 14,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: color,
                 ),
               ),
@@ -645,10 +646,7 @@ class _DhikrRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                _DhikrAudioActionButtons(
-                  text: item.text,
-                  accent: accent,
-                ),
+                _DhikrAudioActionButtons(text: item.text, accent: accent),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -664,7 +662,7 @@ class _DhikrRow extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 13,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: done ? accent : _C.muted(context),
                       ),
                     ),
@@ -717,10 +715,12 @@ class _DhikrAudioActionButtonsState extends State<_DhikrAudioActionButtons> {
     return ListenableBuilder(
       listenable: AzkarAudioService.instance,
       builder: (context, _) {
-        final isPlaying =
-            AzkarAudioService.instance.isDhikrPlaying(widget.text);
-        final isLoading =
-            AzkarAudioService.instance.isDhikrLoading(widget.text);
+        final isPlaying = AzkarAudioService.instance.isDhikrPlaying(
+          widget.text,
+        );
+        final isLoading = AzkarAudioService.instance.isDhikrLoading(
+          widget.text,
+        );
 
         return Wrap(
           spacing: 8,
@@ -764,10 +764,8 @@ class _DhikrAudioActionButtonsState extends State<_DhikrAudioActionButtons> {
                     : () async {
                         final messenger = ScaffoldMessenger.of(context);
                         setState(() => _isDownloading = true);
-                        final path = await AzkarAudioService.instance.downloadAudio(
-                          widget.text,
-                          widget.categoryTitle,
-                        );
+                        final path = await AzkarAudioService.instance
+                            .downloadAudio(widget.text, widget.categoryTitle);
                         if (mounted) {
                           setState(() => _isDownloading = false);
                           messenger.showSnackBar(
@@ -856,7 +854,7 @@ class _NumberChip extends StatelessWidget {
               '$number',
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 fontSize: 14,
                 color: accent,
               ),
@@ -887,7 +885,7 @@ class _Chip extends StatelessWidget {
         style: TextStyle(
           fontFamily: 'NotoSansArabic',
           fontSize: 10,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: muted ? _C.muted(context) : color,
         ),
       ),
@@ -1027,7 +1025,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             fontSize: 16,
                             color: _C.ink(context),
                           ),
@@ -1037,7 +1035,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                         '${_page + 1}/${cat.items.length}',
                         style: TextStyle(
                           fontFamily: 'NotoSansArabic',
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontSize: 13,
                           color: cat.color,
                         ),
@@ -1130,7 +1128,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                           'الفضل',
                                           style: TextStyle(
                                             fontFamily: 'NotoSansArabic',
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w600,
                                             color: _C.gold,
                                             fontSize: 13,
                                           ),
@@ -1243,7 +1241,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                             style: const TextStyle(
                                               fontFamily: 'NotoSansArabic',
                                               fontSize: 32,
-                                              fontWeight: FontWeight.w900,
+                                              fontWeight: FontWeight.w600,
                                               color: Colors.white,
                                               height: 1,
                                             ),
@@ -1281,7 +1279,7 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                         style: TextStyle(
                           fontFamily: 'NotoSansArabic',
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: _C.muted(context),
                         ),
                       ),

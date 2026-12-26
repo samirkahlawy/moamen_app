@@ -177,7 +177,6 @@ class _TopBar extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 6),
-                
               ],
             ),
           ),
@@ -372,11 +371,15 @@ class _SearchField extends StatelessWidget {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(22),
-            borderSide: BorderSide(color: _C.line(context).withValues(alpha: 0.55)),
+            borderSide: BorderSide(
+              color: _C.line(context).withValues(alpha: 0.55),
+            ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(22),
-            borderSide: BorderSide(color: _C.line(context).withValues(alpha: 0.03)),
+            borderSide: BorderSide(
+              color: _C.line(context).withValues(alpha: 0.03),
+            ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(22),
@@ -496,7 +499,9 @@ class _NameTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: _C.cream(context),
                   shape: BoxShape.circle,
-                  border: Border.all(color: _C.line(context).withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: _C.line(context).withValues(alpha: 0.1),
+                  ),
                 ),
                 child: const Icon(
                   Icons.chevron_right_rounded,
@@ -551,7 +556,10 @@ class _AllahDetailScreenState extends State<AllahDetailScreen> {
       SnackBar(
         content: const Text(
           'تم نسخ المثال',
-          style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontFamily: 'NotoSansArabic',
+            fontWeight: FontWeight.w600,
+          ),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: _C.greenDark,
@@ -599,7 +607,9 @@ class _AllahDetailScreenState extends State<AllahDetailScreen> {
                                     : Colors.white.withValues(alpha: 0.72),
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: _C.line(context).withValues(alpha: 0.11),
+                                  color: _C
+                                      .line(context)
+                                      .withValues(alpha: 0.11),
                                 ),
                               ),
                               child: Text(
@@ -971,7 +981,9 @@ class _GlassIconButton extends StatelessWidget {
                 color: AppScreenColors.isDark(context)
                     ? _C.bg2(context)
                     : Colors.white.withValues(alpha: 0.76),
-                border: Border.all(color: _C.line(context).withValues(alpha: 0.12)),
+                border: Border.all(
+                  color: _C.line(context).withValues(alpha: 0.12),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: _C.greenDark.withValues(alpha: 0.07),

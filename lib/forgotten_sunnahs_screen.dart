@@ -26,9 +26,11 @@ class IslamicColors {
 
   static Color background(BuildContext context) =>
       AppScreenColors.background(context);
-  static Color surface(BuildContext context) => AppScreenColors.surface(context);
+  static Color surface(BuildContext context) =>
+      AppScreenColors.surface(context);
   static Color text(BuildContext context) => AppScreenColors.text(context);
-  static Color textMuted(BuildContext context) => AppScreenColors.muted(context);
+  static Color textMuted(BuildContext context) =>
+      AppScreenColors.muted(context);
   static Color border(BuildContext context) => AppScreenColors.border(context);
   static Color shadow(BuildContext context) => AppScreenColors.shadow(context);
 }
@@ -121,10 +123,7 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
   Future<void> _savePracticedSunnahs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(
-        _practicedPrefsKey,
-        _practicedSunnahs.toList(),
-      );
+      await prefs.setStringList(_practicedPrefsKey, _practicedSunnahs.toList());
     } catch (_) {
       // فشل الحفظ مش بيمنع الاستخدام.
     }
@@ -246,7 +245,7 @@ class _ForgottenSunnahsScreenState extends State<ForgottenSunnahsScreen>
           style: TextStyle(
             fontFamily: 'NotoSansArabic',
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         backgroundColor: IslamicColors.emerald800,
@@ -393,7 +392,7 @@ class _GemHeroHeader extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: 'NotoSansArabic',
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           color: IslamicColors.goldLight,
                           height: 1,
                         ),
@@ -429,7 +428,6 @@ class _GemHeroHeader extends StatelessWidget {
                       height: 1.45,
                     ),
                   ),
-
                 ],
               ),
             ),
@@ -439,7 +437,6 @@ class _GemHeroHeader extends StatelessWidget {
     );
   }
 }
-
 
 class _PremiumHeaderPatternPainter extends CustomPainter {
   @override
@@ -511,7 +508,7 @@ class _SearchGemBar extends StatelessWidget {
             fontFamily: 'NotoSansArabic',
             fontSize: 14.5,
             color: IslamicColors.text(context),
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
             hintText: 'ابحث في السنن النبوية...',
@@ -654,8 +651,10 @@ class _CategoryGemStrip extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 12.2,
-                    fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
-                    color: isSelected ? Colors.white : IslamicColors.textMuted(context),
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
+                    color: isSelected
+                        ? Colors.white
+                        : IslamicColors.textMuted(context),
                     height: 1,
                   ),
                 ),
@@ -688,7 +687,7 @@ class _ResultSummary extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 15,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: IslamicColors.text(context),
               ),
             ),
@@ -707,8 +706,10 @@ class _ResultSummary extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 11.5,
-                fontWeight: FontWeight.w900,
-                color: isDark ? IslamicColors.goldLight : IslamicColors.goldDeep,
+                fontWeight: FontWeight.w600,
+                color: isDark
+                    ? IslamicColors.goldLight
+                    : IslamicColors.goldDeep,
                 height: 1,
               ),
             ),
@@ -733,9 +734,7 @@ class _EmptyGemState extends StatelessWidget {
           decoration: BoxDecoration(
             color: IslamicColors.surface(context).withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: IslamicColors.border(context),
-            ),
+            border: Border.all(color: IslamicColors.border(context)),
             boxShadow: [
               BoxShadow(
                 color: IslamicColors.emerald900.withValues(alpha: 0.06),
@@ -756,7 +755,7 @@ class _EmptyGemState extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: IslamicColors.text(context),
                 ),
               ),
@@ -901,7 +900,7 @@ class _SunnahCardState extends State<_SunnahCard>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 15.4,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: IslamicColors.text(context),
                         height: 1.34,
                       ),
@@ -913,12 +912,16 @@ class _SunnahCardState extends State<_SunnahCard>
                       children: [
                         _MiniChip(
                           text: widget.sunnah.category,
-                          color: isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700,
+                          color: isDark
+                              ? AppThemeColors.emeraldBright
+                              : IslamicColors.emerald700,
                         ),
                         if (widget.isPracticed)
                           _MiniChip(
                             text: '✓ طبّقتها',
-                            color: isDark ? IslamicColors.gold : IslamicColors.goldDeep,
+                            color: isDark
+                                ? IslamicColors.gold
+                                : IslamicColors.goldDeep,
                             filled: true,
                           ),
                       ],
@@ -934,18 +937,23 @@ class _SunnahCardState extends State<_SunnahCard>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _expanded
-                      ? (isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700).withValues(alpha: 0.10)
-                      : (isDark ? AppThemeColors.darkBackground : IslamicColors.pearl),
-                  border: Border.all(
-                    color: IslamicColors.border(context),
-                  ),
+                      ? (isDark
+                                ? AppThemeColors.emeraldBright
+                                : IslamicColors.emerald700)
+                            .withValues(alpha: 0.10)
+                      : (isDark
+                            ? AppThemeColors.darkBackground
+                            : IslamicColors.pearl),
+                  border: Border.all(color: IslamicColors.border(context)),
                 ),
                 child: AnimatedRotation(
                   turns: _expanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 280),
                   child: Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700,
+                    color: isDark
+                        ? AppThemeColors.emeraldBright
+                        : IslamicColors.emerald700,
                     size: 24,
                   ),
                 ),
@@ -961,9 +969,7 @@ class _SunnahCardState extends State<_SunnahCard>
     final isDark = AppScreenColors.isDark(context);
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: IslamicColors.border(context)),
-        ),
+        border: Border(top: BorderSide(color: IslamicColors.border(context))),
         color: IslamicColors.surface(context).withValues(alpha: 0.46),
       ),
       child: Padding(
@@ -980,7 +986,9 @@ class _SunnahCardState extends State<_SunnahCard>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13.2,
-                  color: isDark ? AppThemeColors.darkText : const Color(0xFF34423D),
+                  color: isDark
+                      ? AppThemeColors.darkText
+                      : const Color(0xFF34423D),
                   fontWeight: FontWeight.w600,
                   height: 1.78,
                 ),
@@ -1018,7 +1026,9 @@ class _InfoBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppScreenColors.isDark(context);
-    final emeraldColor = isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700;
+    final emeraldColor = isDark
+        ? AppThemeColors.emeraldBright
+        : IslamicColors.emerald700;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1039,7 +1049,7 @@ class _InfoBlock extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 13,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: IslamicColors.text(context),
               ),
             ),
@@ -1061,20 +1071,26 @@ class _HadithCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppScreenColors.isDark(context);
     final goldColor = isDark ? IslamicColors.goldLight : IslamicColors.goldDeep;
-    
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 13),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [const Color(0xFF162521), const Color(0xFF0F1E1A), const Color(0xFF1D2F2A)]
+              ? [
+                  const Color(0xFF162521),
+                  const Color(0xFF0F1E1A),
+                  const Color(0xFF1D2F2A),
+                ]
               : const [Color(0xFFFFF8E4), Color(0xFFFFFCF2), Color(0xFFF8EBC4)],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: IslamicColors.gold.withValues(alpha: isDark ? 0.20 : 0.28)),
+        border: Border.all(
+          color: IslamicColors.gold.withValues(alpha: isDark ? 0.20 : 0.28),
+        ),
         boxShadow: [
           BoxShadow(
             color: IslamicColors.gold.withValues(alpha: 0.10),
@@ -1089,11 +1105,7 @@ class _HadithCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.format_quote_rounded,
-                color: goldColor,
-                size: 21,
-              ),
+              Icon(Icons.format_quote_rounded, color: goldColor, size: 21),
               const SizedBox(width: 7),
               Text(
                 'الدليل من السنة الشريفة',
@@ -1101,7 +1113,7 @@ class _HadithCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: goldColor,
                 ),
               ),
@@ -1116,7 +1128,7 @@ class _HadithCard extends StatelessWidget {
               fontSize: 12.8,
               color: isDark ? AppThemeColors.darkText : const Color(0xFF56411B),
               height: 1.78,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
@@ -1125,7 +1137,9 @@ class _HadithCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: isDark ? Colors.black.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.56),
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.25)
+                    : Colors.white.withValues(alpha: 0.56),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
@@ -1135,7 +1149,7 @@ class _HadithCard extends StatelessWidget {
                   fontFamily: 'NotoSansArabic',
                   fontSize: 10.8,
                   color: goldColor.withValues(alpha: 0.86),
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1154,8 +1168,12 @@ class _PracticeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppScreenColors.isDark(context);
-    final emeraldColor = isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700;
-    final emeraldTextColor = isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald800;
+    final emeraldColor = isDark
+        ? AppThemeColors.emeraldBright
+        : IslamicColors.emerald700;
+    final emeraldTextColor = isDark
+        ? AppThemeColors.emeraldBright
+        : IslamicColors.emerald800;
 
     return Material(
       color: Colors.transparent,
@@ -1178,7 +1196,9 @@ class _PracticeButton extends StatelessWidget {
                     end: Alignment.bottomLeft,
                   )
                 : null,
-            color: isPracticed ? null : IslamicColors.surface(context).withValues(alpha: 0.60),
+            color: isPracticed
+                ? null
+                : IslamicColors.surface(context).withValues(alpha: 0.60),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isPracticed
@@ -1204,9 +1224,7 @@ class _PracticeButton extends StatelessWidget {
                 isPracticed
                     ? Icons.verified_rounded
                     : Icons.radio_button_unchecked_rounded,
-                color: isPracticed
-                    ? IslamicColors.goldLight
-                    : emeraldColor,
+                color: isPracticed ? IslamicColors.goldLight : emeraldColor,
                 size: 19,
               ),
               const SizedBox(width: 9),
@@ -1219,10 +1237,8 @@ class _PracticeButton extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: isPracticed
-                        ? Colors.white
-                        : emeraldTextColor,
+                    fontWeight: FontWeight.w600,
+                    color: isPracticed ? Colors.white : emeraldTextColor,
                   ),
                 ),
               ),
@@ -1281,7 +1297,7 @@ class _MiniChip extends StatelessWidget {
           fontFamily: 'NotoSansArabic',
           fontSize: 10.6,
           color: color,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w600,
           height: 1,
         ),
       ),
@@ -1397,7 +1413,7 @@ class _GemCounterPill extends StatelessWidget {
               fontFamily: 'NotoSansArabic',
               fontSize: 12,
               color: IslamicColors.goldLight,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               height: 1,
             ),
           ),
@@ -1489,7 +1505,10 @@ class _GemBadgePainter extends CustomPainter {
     canvas.drawCircle(
       center,
       radius - 18,
-      Paint()..color = AppThemeController.isDark.value ? AppThemeColors.darkSurfaceAlt : IslamicColors.pearl,
+      Paint()
+        ..color = AppThemeController.isDark.value
+            ? AppThemeColors.darkSurfaceAlt
+            : IslamicColors.pearl,
     );
   }
 
@@ -1497,14 +1516,14 @@ class _GemBadgePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-
 class _PearlPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final isDark = AppThemeController.isDark.value;
     final paint = Paint()
-      ..color = (isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700)
-          .withValues(alpha: isDark ? 0.015 : 0.030)
+      ..color =
+          (isDark ? AppThemeColors.emeraldBright : IslamicColors.emerald700)
+              .withValues(alpha: isDark ? 0.015 : 0.030)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
@@ -1578,7 +1597,6 @@ final List<SunnahItem> _sunnahsData = [
         'إذا أَتَيْتَ مَضْجَعَكَ فَتَوَضَّأْ وُضُوءَكَ لِلصَّلَاةِ، ثُمَّ اضْطَجِعْ عَلَى شِقِّكَ الْأَيْمَنِ.',
     source: 'صحيح البخاري',
   ),
-
 
   // ─── الصلاة والعبادة ─────────────────────────────────────
   const SunnahItem(

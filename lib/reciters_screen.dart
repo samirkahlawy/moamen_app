@@ -861,7 +861,7 @@ class _IslamicReciterCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontFamily: 'NotoSansArabic',
                                   fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   color: _IslamicColors.text(context),
                                 ),
                               ),
@@ -876,7 +876,7 @@ class _IslamicReciterCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: _IslamicColors.muted(context),
                           ),
                         ),
@@ -1168,7 +1168,7 @@ class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
                               style: TextStyle(
                                 fontFamily: 'NotoSansArabic',
                                 fontSize: 18,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w600,
                                 color: _IslamicColors.text(context),
                               ),
                             ),
@@ -1205,7 +1205,7 @@ class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
                             'إلغاء',
                             style: TextStyle(
                               fontFamily: 'NotoSansArabic',
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1219,7 +1219,7 @@ class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
                             'تحميل',
                             style: TextStyle(
                               fontFamily: 'NotoSansArabic',
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           style: FilledButton.styleFrom(
@@ -1662,7 +1662,9 @@ class _QuranAudioPlayerScreenState extends State<QuranAudioPlayerScreen>
 
   Future<void> _setPlaybackRate(double value) async {
     final steps = ((value - 0.5) / 0.05).round().clamp(0, 17);
-    final normalizedRate = double.parse((0.5 + steps * 0.05).toStringAsFixed(2));
+    final normalizedRate = double.parse(
+      (0.5 + steps * 0.05).toStringAsFixed(2),
+    );
     setState(() => _playbackRate = normalizedRate);
     await _player.setPlaybackRate(normalizedRate);
   }
@@ -2392,7 +2394,7 @@ class _IslamicProgressPanel extends StatelessWidget {
   static TextStyle _timeStyle(BuildContext context) => TextStyle(
     fontFamily: 'NotoSansArabic',
     fontSize: 12,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w600,
     color: _IslamicColors.muted(context),
   );
 }
@@ -2813,7 +2815,7 @@ class _IslamicSurahCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Uthmani',
                             fontSize: 22,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             color: _IslamicColors.text(context),
                           ),
                         ),
@@ -2825,7 +2827,7 @@ class _IslamicSurahCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: _IslamicColors.muted(context),
                           ),
                         ),
@@ -2909,7 +2911,7 @@ class _IslamicSurahBadge extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 12,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: isDark
                   ? _IslamicColors.goldLight
                   : _IslamicColors.goldDeep,
@@ -3020,7 +3022,7 @@ class _DownloadButton extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: _IslamicColors.text(context),
                     ),
                   ),
@@ -3037,7 +3039,7 @@ class _DownloadButton extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: Colors.redAccent,
                     ),
                   ),
@@ -3229,7 +3231,7 @@ class _IslamicAvatar extends StatelessWidget {
         color: onDark ? Colors.white : reciter.color,
         fontFamily: 'NotoSansArabic',
         fontSize: size * 0.28,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -3264,7 +3266,7 @@ class _IslamicPill extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.isDark(context)
                   ? color.withValues(alpha: 0.9)
                   : color,
@@ -3300,7 +3302,7 @@ class _IslamicHeroPill extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 11,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: Color(0xFFF0EBE0),
             ),
           ),
@@ -3340,7 +3342,7 @@ class _IslamicChip extends StatelessWidget {
                   color: Color(0xFFF0EBE0),
                   fontFamily: 'NotoSansArabic',
                   fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -3369,7 +3371,7 @@ class _IslamicSearchField extends StatelessWidget {
       style: TextStyle(
         fontFamily: 'NotoSansArabic',
         fontSize: 14,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _IslamicColors.text(context),
       ),
       decoration: InputDecoration(
@@ -3442,7 +3444,7 @@ class _IslamicAlertDialog extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: _IslamicColors.emeraldMid,
                 ),
               ),
@@ -3454,7 +3456,7 @@ class _IslamicAlertDialog extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'NotoSansArabic',
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: _IslamicColors.text(context),
             height: 1.6,
           ),
@@ -3466,7 +3468,7 @@ class _IslamicAlertDialog extends StatelessWidget {
               'إلغاء',
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: _IslamicColors.muted(context),
               ),
             ),
@@ -3483,7 +3485,7 @@ class _IslamicAlertDialog extends StatelessWidget {
               confirmLabel,
               style: const TextStyle(
                 fontFamily: 'NotoSansArabic',
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
@@ -3517,7 +3519,7 @@ class _IslamicErrorBanner extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 12.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: Color(0xFF6B4300),
               ),
             ),
@@ -3969,4 +3971,3 @@ String _normalizeArabic(String value) {
       .replaceAll('ى', 'ي')
       .trim();
 }
-

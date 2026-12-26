@@ -69,14 +69,14 @@ class SettingsPage extends StatelessWidget {
         title: 'خواطر',
         subtitle: 'أقوال وحكم',
         iconPath: 'assets/icons/image copy 2.png',
-        accentColor: const Color(0xFF1E8B6F),
+        accentColor: const Color.fromARGB(255, 10, 144, 221),
         destinationPage: const ReflectionsScreen(),
       ),
       _MoreFeature(
         title: 'تعرف على نبيك ﷺ',
         subtitle: 'شرح مختصر لحياته ﷺ',
         iconPath: 'assets/icons/image copy 3.png',
-        accentColor: const Color(0xFF4B7FD5),
+        accentColor: const Color.fromARGB(255, 32, 164, 230),
         destinationPage: const ProphetInfoScreen(),
       ),
       _MoreFeature(
@@ -90,21 +90,21 @@ class SettingsPage extends StatelessWidget {
         title: 'سنن مهجورة',
         subtitle: 'تعرف على السنن',
         iconPath: 'assets/icons/image copy 5.png',
-        accentColor: const Color(0xFF7A5CC8),
+        accentColor: const Color.fromARGB(255, 200, 186, 92),
         destinationPage: const ForgottenSunnahsScreen(),
       ),
       _MoreFeature(
         title: 'عن التطبيق',
         subtitle: 'معلومات عن التطبيق',
         iconPath: 'assets/icons/image copy 6.png',
-        accentColor: const Color(0xFF8E239A),
+        accentColor: const Color.fromARGB(255, 82, 0, 165),
         destinationPage: const AboutAppScreen(),
       ),
       _MoreFeature(
         title: 'الإعدادات',
         subtitle: 'تنبيهات الصيام والصلوات',
         iconPath: 'assets/icons/setings.png',
-        accentColor: const Color.fromARGB(255, 30, 72, 114),
+        accentColor: const Color.fromARGB(255, 25, 48, 72),
         destinationPage: const IslamicSettingsScreen(),
       ),
     ];
@@ -299,13 +299,16 @@ class _FajrAlarmShortcut extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: isDark
-                ? AppThemeColors.emerald.withValues(alpha: 0.16)
+                ? Color.fromARGB(255, 35, 120, 194).withValues(alpha: 0.16)
                 : const Color(0xFFEAF5F0),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: AppThemeColors.emerald.withValues(
-                alpha: isDark ? 0.38 : 0.24,
-              ),
+              color: Color.fromARGB(
+                255,
+                35,
+                120,
+                194,
+              ).withValues(alpha: isDark ? 0.38 : 0.24),
             ),
           ),
           child: Row(
@@ -315,7 +318,12 @@ class _FajrAlarmShortcut extends StatelessWidget {
                 height: 40,
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppThemeColors.emerald.withValues(alpha: 0.12),
+                  color: const Color.fromARGB(
+                    255,
+                    35,
+                    120,
+                    194,
+                  ).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Image.asset('assets/icons_2/fasting_4224429.png'),
@@ -334,7 +342,7 @@ class _FajrAlarmShortcut extends StatelessWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: AppThemeColors.emerald,
+                color: Color.fromARGB(255, 35, 120, 194),
                 size: 22,
               ),
             ],

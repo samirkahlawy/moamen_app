@@ -37,10 +37,9 @@ class _DS {
 
   static Color ink(BuildContext context) => AppScreenColors.text(context);
 
-  static Color inkLight(BuildContext context) =>
-      AppScreenColors.isDark(context)
-          ? AppScreenColors.muted(context)
-          : const Color(0xFF374151);
+  static Color inkLight(BuildContext context) => AppScreenColors.isDark(context)
+      ? AppScreenColors.muted(context)
+      : const Color(0xFF374151);
 
   static Color muted(BuildContext context) => AppScreenColors.muted(context);
 
@@ -762,7 +761,10 @@ out center tags;
               controller: _searchCtrl,
               onChanged: _applyFilter,
               textDirection: TextDirection.rtl,
-              style: GoogleFonts.notoKufiArabic(fontSize: 14, color: _DS.ink(context)),
+              style: GoogleFonts.notoKufiArabic(
+                fontSize: 14,
+                color: _DS.ink(context),
+              ),
               decoration: InputDecoration(
                 hintText: 'ابحث عن مسجد…',
                 hintStyle: GoogleFonts.notoKufiArabic(
@@ -835,7 +837,7 @@ out center tags;
                   style: GoogleFonts.notoKufiArabic(
                     fontSize: 12,
                     color: _DS.emeraldDark,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -875,7 +877,11 @@ out center tags;
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.search_off_rounded, size: 56, color: _DS.muted(context)),
+              Icon(
+                Icons.search_off_rounded,
+                size: 56,
+                color: _DS.muted(context),
+              ),
               const SizedBox(height: 16),
               Text(
                 'لا توجد نتائج لـ "$_query"',
@@ -935,7 +941,7 @@ out center tags;
         'عرض على الخريطة',
         style: GoogleFonts.notoKufiArabic(
           color: Colors.white,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
       ),
@@ -1109,7 +1115,7 @@ class _HeroHeader extends StatelessWidget {
                                       style: GoogleFonts.notoKufiArabic(
                                         fontSize: 14,
                                         color: Colors.white,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
@@ -1199,7 +1205,7 @@ class _MosqueCard extends StatelessWidget {
                             '$rank',
                             style: GoogleFonts.notoKufiArabic(
                               color: _rankColor,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w600,
                               fontSize: 18,
                             ),
                           ),
@@ -1217,7 +1223,7 @@ class _MosqueCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.notoKufiArabic(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: _DS.ink(context),
                               ),
                             ),
@@ -1295,7 +1301,7 @@ class _MosqueCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.notoKufiArabic(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                       color: _DS.inkLight(context),
                                     ),
                                   ),
@@ -1402,7 +1408,7 @@ class _MosqueDetailSheet extends StatelessWidget {
                               mosque.name,
                               style: GoogleFonts.notoKufiArabic(
                                 fontSize: 20,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: _DS.ink(context),
                               ),
                             ),
@@ -1456,7 +1462,7 @@ class _MosqueDetailSheet extends StatelessWidget {
                       'مواقيت الصلاة',
                       style: GoogleFonts.notoKufiArabic(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: _DS.ink(context),
                       ),
                     ),
@@ -1513,7 +1519,7 @@ class _MosqueDetailSheet extends StatelessWidget {
                         'الاتجاهات',
                         style: GoogleFonts.notoKufiArabic(
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontSize: 15,
                         ),
                       ),
@@ -1587,7 +1593,9 @@ class _PrayerTimesGrid extends StatelessWidget {
             color: isNext ? color.withValues(alpha: .12) : _DS.sand(context),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isNext ? color.withValues(alpha: .35) : _DS.divider(context),
+              color: isNext
+                  ? color.withValues(alpha: .35)
+                  : _DS.divider(context),
               width: isNext ? 1.5 : 1,
             ),
           ),
@@ -1605,7 +1613,7 @@ class _PrayerTimesGrid extends StatelessWidget {
                 style: GoogleFonts.notoKufiArabic(
                   fontSize: 11,
                   color: isNext ? color : _DS.inkLight(context),
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1655,7 +1663,7 @@ class _DistanceBadge extends StatelessWidget {
         style: GoogleFonts.notoKufiArabic(
           color: _color,
           fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -1698,7 +1706,7 @@ class _SmallChip extends StatelessWidget {
               style: GoogleFonts.notoKufiArabic(
                 fontSize: 12,
                 color: filled ? Colors.white : color,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -1773,7 +1781,11 @@ class _SortChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: selected ? Colors.white : _DS.muted(context)),
+            Icon(
+              icon,
+              size: 14,
+              color: selected ? Colors.white : _DS.muted(context),
+            ),
             const SizedBox(width: 5),
             Text(
               label,
@@ -1896,7 +1908,10 @@ class _LoadingPulse extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'قد يستغرق هذا بضع ثوان',
-            style: GoogleFonts.notoKufiArabic(fontSize: 12, color: _DS.muted(context)),
+            style: GoogleFonts.notoKufiArabic(
+              fontSize: 12,
+              color: _DS.muted(context),
+            ),
           ),
         ],
       ),
@@ -1982,7 +1997,7 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.notoKufiArabic(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: _DS.ink(context),
               ),
             ),
@@ -2003,7 +2018,7 @@ class _ErrorState extends StatelessWidget {
               label: Text(
                 'إعادة المحاولة',
                 style: GoogleFonts.notoKufiArabic(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
               ),
@@ -2028,7 +2043,7 @@ class _ErrorState extends StatelessWidget {
                 label: Text(
                   'فتح إعدادات الموقع',
                   style: GoogleFonts.notoKufiArabic(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -2052,7 +2067,7 @@ class _ErrorState extends StatelessWidget {
                 label: Text(
                   'فتح إعدادات التطبيق',
                   style: GoogleFonts.notoKufiArabic(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(

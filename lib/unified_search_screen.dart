@@ -465,7 +465,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen>
         const SnackBar(
           content: Text(
             'يرجى كتابة حرفين على الأقل للبحث',
-            style: TextStyle(fontFamily: 'NotoSansArabic', fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontFamily: 'NotoSansArabic',
+              fontWeight: FontWeight.w500,
+            ),
           ),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
@@ -1394,7 +1397,6 @@ class _QuranCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
           MushafPassageCard(
             page: result.page,
             surah: result.surahNumber,
@@ -1481,7 +1483,7 @@ class _QuranCardDecor extends StatelessWidget {
                 style: TextStyle(
                   color: _IslamicTheme.ink(context),
                   fontSize: 14.5,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontFamily: 'NotoSansArabic',
                 ),
               ),
@@ -1572,7 +1574,7 @@ class _MetaChip extends StatelessWidget {
             style: TextStyle(
               color: _IslamicTheme.ink(context),
               fontSize: 10.5,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontFamily: 'NotoSansArabic',
             ),
           ),
@@ -1698,7 +1700,7 @@ class _HadithCardDecor extends StatelessWidget {
                 style: TextStyle(
                   color: _IslamicTheme.ink(context),
                   fontSize: 14,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontFamily: 'NotoSansArabic',
                 ),
               ),
@@ -1731,7 +1733,7 @@ class _HadithCardDecor extends StatelessWidget {
             style: TextStyle(
               color: _IslamicTheme.goldDark,
               fontSize: 11,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontFamily: 'NotoSansArabic',
             ),
           ),
@@ -1844,7 +1846,7 @@ class _CardActionBtn extends StatelessWidget {
                 style: TextStyle(
                   color: activeColor,
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontFamily: 'NotoSansArabic',
                 ),
               ),
@@ -2494,4 +2496,3 @@ const List<Map<String, String>> _hadithBooks = [
     'jsonPath': 'assets/data/by_book/the_9_books/darimi.json',
   },
 ];
-

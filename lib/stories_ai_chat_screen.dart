@@ -249,7 +249,7 @@ class _StoriesAiChatScreenState extends State<StoriesAiChatScreen> {
                 color: AppThemeColors.text(isDark),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -294,7 +294,9 @@ class _StoriesAiChatScreenState extends State<StoriesAiChatScreen> {
                   fontSize: 12.5,
                 ),
                 filled: true,
-                fillColor: isDark ? AppThemeColors.darkSurfaceAlt : _ChatColors.field,
+                fillColor: isDark
+                    ? AppThemeColors.darkSurfaceAlt
+                    : _ChatColors.field,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
@@ -422,7 +424,9 @@ class _MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUser = message.isUser;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final assistantCard = isDark ? AppThemeColors.darkSurfaceAlt : _ChatColors.card;
+    final assistantCard = isDark
+        ? AppThemeColors.darkSurfaceAlt
+        : _ChatColors.card;
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.09)
         : _ChatColors.line;
@@ -454,7 +458,7 @@ class _MessageBubble extends StatelessWidget {
                 fontFamily: 'NotoSansArabic',
                 fontSize: isUser ? 14.5 : 15.5,
                 height: 1.75,
-                fontWeight: isUser ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: isUser ? FontWeight.w600 : FontWeight.w600,
               ),
             ),
           ),
@@ -504,7 +508,7 @@ class _TypingBubble extends StatelessWidget {
                 color: _ChatColors.muted,
                 fontFamily: 'NotoSansArabic',
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -1027,7 +1031,7 @@ class _ChatMarkdownParser {
               headingText,
               baseStyle.copyWith(
                 fontSize: baseSize + 2.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 height: 1.55,
               ),
             ),
@@ -1061,7 +1065,7 @@ class _ChatMarkdownParser {
       spans.add(
         TextSpan(
           text: match.group(1),
-          style: style.copyWith(fontWeight: FontWeight.w800),
+          style: style.copyWith(fontWeight: FontWeight.w600),
         ),
       );
 

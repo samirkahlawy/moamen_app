@@ -410,10 +410,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          isViewingToday ? 'جدول اليوم' : 'مواقيت اليوم المختار',
+                          isViewingToday
+                              ? 'جدول اليوم'
+                              : 'مواقيت اليوم المختار',
                           style: TextStyle(
                             fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: AppScreenColors.text(context),
                             letterSpacing: -0.2,
                           ),
@@ -434,7 +436,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             '${prayers.length} مواقيت',
                             style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: appIsDark
                                   ? skyTheme.accentColor
                                   : skyTheme.primaryHeaderColor,
@@ -601,15 +603,6 @@ class _AtmosphericHeader extends StatelessWidget {
                       Expanded(
                         child: Column(
                           children: [
-                            const Text(
-                              'مواقيت الصلاة',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
                             const SizedBox(height: 4),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -636,8 +629,10 @@ class _AtmosphericHeader extends StatelessWidget {
                                     skyTheme.periodLabel,
                                     style: TextStyle(
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white.withValues(alpha: 0.92),
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.92,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -687,7 +682,7 @@ class _AtmosphericHeader extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
                               ),
@@ -756,7 +751,7 @@ class _AtmosphericHeader extends StatelessWidget {
                                       'الصلاة القادمة',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         color: skyTheme.glowColor,
                                       ),
                                     ),
@@ -766,7 +761,7 @@ class _AtmosphericHeader extends StatelessWidget {
                                     next.nameAr,
                                     style: const TextStyle(
                                       fontSize: 27,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                       height: 1.1,
                                       letterSpacing: -0.4,
@@ -806,7 +801,7 @@ class _AtmosphericHeader extends StatelessWidget {
                                         '${(progress * 100).round()}%',
                                         style: const TextStyle(
                                           fontSize: 15,
-                                          fontWeight: FontWeight.w900,
+                                          fontWeight: FontWeight.w600,
                                           color: Colors.white,
                                           fontFeatures: [
                                             FontFeature.tabularFigures(),
@@ -855,7 +850,7 @@ class _AtmosphericHeader extends StatelessWidget {
                                 'متبقي على الأذان',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.white.withValues(alpha: 0.85),
                                 ),
                               ),
@@ -932,9 +927,7 @@ class _DateNavigatorCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppScreenColors.surface(context),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: AppScreenColors.border(context),
-        ),
+        border: Border.all(color: AppScreenColors.border(context)),
         boxShadow: [
           BoxShadow(
             color: AppScreenColors.shadow(context),
@@ -946,7 +939,7 @@ class _DateNavigatorCard extends StatelessWidget {
       child: Row(
         children: [
           _DayStepButton(
-            icon: Icons.chevron_right_rounded,
+            icon: Icons.chevron_left_rounded,
             enabled: prevEnabled,
             accent: accent,
             onTap: onPrevDate,
@@ -966,7 +959,7 @@ class _DateNavigatorCard extends StatelessWidget {
                           '${PrayerTimesService.weekdayName(date)} • ${PrayerTimesService.gregorianDateText(date)}',
                           style: TextStyle(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: AppScreenColors.text(context),
                           ),
                         ),
@@ -987,7 +980,7 @@ class _DateNavigatorCard extends StatelessWidget {
                                 'اليوم',
                                 style: TextStyle(
                                   fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: accent,
                                 ),
                               ),
@@ -1010,7 +1003,7 @@ class _DateNavigatorCard extends StatelessWidget {
                           PrayerTimesService.hijriDateText(date),
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: accent,
                           ),
                         ),
@@ -1022,7 +1015,7 @@ class _DateNavigatorCard extends StatelessWidget {
             ),
           ),
           _DayStepButton(
-            icon: Icons.chevron_left_rounded,
+            icon: Icons.chevron_right_rounded,
             enabled: nextEnabled,
             accent: accent,
             onTap: onNextDate,
@@ -1133,7 +1126,7 @@ class _PrayerScheduleCard extends StatelessWidget {
                         prayer.nameAr,
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: AppScreenColors.text(context),
                         ),
                       ),
@@ -1156,7 +1149,7 @@ class _PrayerScheduleCard extends StatelessWidget {
                         prayer.time,
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           color: AppScreenColors.text(context),
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -1166,7 +1159,7 @@ class _PrayerScheduleCard extends StatelessWidget {
                         prayer.periodSuffix,
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: AppScreenColors.muted(context),
                         ),
                       ),
@@ -1218,9 +1211,7 @@ class _ActivePrayerScheduleCard extends StatelessWidget {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
-        border: Border.all(
-          color: skyTheme.accentColor.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: skyTheme.accentColor.withValues(alpha: 0.45)),
         boxShadow: [
           BoxShadow(
             color: skyTheme.gradientColors.first.withValues(alpha: 0.34),
@@ -1260,7 +1251,7 @@ class _ActivePrayerScheduleCard extends StatelessWidget {
                           prayer.nameAr,
                           style: const TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),
@@ -1278,7 +1269,7 @@ class _ActivePrayerScheduleCard extends StatelessWidget {
                             'القادمة',
                             style: TextStyle(
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: Color(0xFF0A1622),
                             ),
                           ),
@@ -1294,7 +1285,7 @@ class _ActivePrayerScheduleCard extends StatelessWidget {
                           prayer.time,
                           style: const TextStyle(
                             fontSize: 21,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
@@ -1304,7 +1295,7 @@ class _ActivePrayerScheduleCard extends StatelessWidget {
                           prayer.periodSuffix,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white.withValues(alpha: 0.78),
                           ),
                         ),
@@ -1402,7 +1393,7 @@ class _InlineAlarmPill extends StatelessWidget {
                 enabled ? 'مفعّل' : 'صامت',
                 style: TextStyle(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: fgColor,
                 ),
               ),
@@ -1441,7 +1432,7 @@ class _StatusChip extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 10.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: isPassed ? AppScreenColors.muted(context) : accent,
         ),
       ),
@@ -1502,10 +1493,7 @@ class _PrayerIconBadge extends StatelessWidget {
     }
 
     return switch (type) {
-      PrayerTimeType.fajr => (
-        const Color(0xFFE8EEFA),
-        const Color(0xFF3949AB),
-      ),
+      PrayerTimeType.fajr => (const Color(0xFFE8EEFA), const Color(0xFF3949AB)),
       PrayerTimeType.sunrise => (
         const Color(0xFFFFF3E0),
         const Color(0xFFEF6C00),
@@ -1514,18 +1502,12 @@ class _PrayerIconBadge extends StatelessWidget {
         const Color(0xFFFFF8E1),
         const Color(0xFFC68A00),
       ),
-      PrayerTimeType.asr => (
-        const Color(0xFFFBE9E7),
-        const Color(0xFFD84315),
-      ),
+      PrayerTimeType.asr => (const Color(0xFFFBE9E7), const Color(0xFFD84315)),
       PrayerTimeType.maghrib => (
         const Color(0xFFFCE4EC),
         const Color(0xFFC2185B),
       ),
-      PrayerTimeType.isha => (
-        const Color(0xFFE0F2F1),
-        const Color(0xFF00695C),
-      ),
+      PrayerTimeType.isha => (const Color(0xFFE0F2F1), const Color(0xFF00695C)),
     };
   }
 
@@ -1547,11 +1529,7 @@ class _PrayerIconBadge extends StatelessWidget {
 }
 
 class _CountdownUnit extends StatelessWidget {
-  const _CountdownUnit({
-    required this.value,
-    required this.label,
-    this.accent,
-  });
+  const _CountdownUnit({required this.value, required this.label, this.accent});
 
   final String value;
   final String label;
@@ -1568,7 +1546,7 @@ class _CountdownUnit extends StatelessWidget {
           value,
           style: TextStyle(
             fontSize: 17,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             color: accent ?? Colors.white,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -1578,7 +1556,7 @@ class _CountdownUnit extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 10,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: Colors.white.withValues(alpha: 0.65),
           ),
         ),
@@ -1598,7 +1576,7 @@ class _CountdownColon extends StatelessWidget {
         ':',
         style: TextStyle(
           fontSize: 15,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: Colors.white.withValues(alpha: 0.50),
         ),
       ),
@@ -1736,7 +1714,7 @@ class _LoadingView extends StatelessWidget {
                   'جاري حساب المواقيت...',
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.muted(context),
                   ),
                 ),
@@ -1796,7 +1774,7 @@ class _MissingLocationView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 19,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
@@ -1834,7 +1812,7 @@ class _MissingLocationView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                   ),
                 ),
@@ -1860,7 +1838,7 @@ class _MissingLocationView extends StatelessWidget {
                       'تحديد الموقع',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: FilledButton.styleFrom(

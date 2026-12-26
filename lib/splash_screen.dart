@@ -52,15 +52,13 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
       ),
     );
 
-    _contentSlide = Tween<Offset>(
-      begin: const Offset(0, 0.04),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.12, 1.0, curve: Curves.easeOutCubic),
-      ),
-    );
+    _contentSlide =
+        Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.12, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _controller.forward();
 
@@ -211,7 +209,7 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 40,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                             height: 1.05,
                             letterSpacing: 0.2,
@@ -224,7 +222,9 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
                             Container(
                               width: 22,
                               height: 1,
-                              color: const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                              color: const Color(
+                                0xFFD4AF37,
+                              ).withValues(alpha: 0.45),
                             ),
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 8),
@@ -237,7 +237,9 @@ class _IslamicSplashScreenState extends State<IslamicSplashScreen>
                             Container(
                               width: 22,
                               height: 1,
-                              color: const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                              color: const Color(
+                                0xFFD4AF37,
+                              ).withValues(alpha: 0.45),
                             ),
                           ],
                         ),
@@ -340,11 +342,7 @@ class _ChicLogoMedallion extends StatelessWidget {
           gradient: const RadialGradient(
             center: Alignment(-0.25, -0.3),
             radius: 0.95,
-            colors: [
-              Color(0xFF13604F),
-              Color(0xFF0A3930),
-              Color(0xFF05211B),
-            ],
+            colors: [Color(0xFF13604F), Color(0xFF0A3930), Color(0xFF05211B)],
           ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.12),
@@ -444,7 +442,11 @@ class _MinimalIslamicHaloPainter extends CustomPainter {
 
     // Subtle concentric geometric rings around the centerpiece
     canvas.drawCircle(center, 112, ringPaint);
-    canvas.drawCircle(center, 152, ringPaint..color = const Color(0xFFFFE9A8).withValues(alpha: 0.035));
+    canvas.drawCircle(
+      center,
+      152,
+      ringPaint..color = const Color(0xFFFFE9A8).withValues(alpha: 0.035),
+    );
 
     // Minimal Rub-el-Hizb (two overlapping squares rotated 45 deg)
     final rubPaint = Paint()
@@ -453,7 +455,11 @@ class _MinimalIslamicHaloPainter extends CustomPainter {
       ..strokeWidth = 1.0;
 
     const side = 166.0;
-    final rect = Rect.fromCenter(center: Offset.zero, width: side, height: side);
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: side,
+      height: side,
+    );
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(14));
 
     canvas.save();

@@ -133,8 +133,14 @@ class IslamicBooksLibraryScreen extends StatelessWidget {
       actions: [
         IconButton(
           tooltip: 'تنزيلات الكتب',
-          icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookDownloadsScreen())),
+          icon: const Icon(
+            Icons.download_for_offline_rounded,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+          ),
         ),
       ],
     );
@@ -170,7 +176,7 @@ class IslamicBooksLibraryScreen extends StatelessWidget {
           style: TextStyle(
             color: LibraryColors.textDark(context),
             fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -279,7 +285,7 @@ class _LibraryBookCard extends StatelessWidget {
                   style: TextStyle(
                     color: LibraryColors.textDark(context),
                     fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     height: 1.3,
                   ),
                 ),

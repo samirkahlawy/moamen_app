@@ -55,7 +55,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
             'تعرف على نبيك ﷺ',
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               fontSize: 19,
               color: AppScreenColors.text(context),
             ),
@@ -77,12 +77,12 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                 indicator: const BoxDecoration(),
                 labelStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13.5,
                 ),
                 unselectedLabelStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
                 tabs: _tabs.map((t) => Tab(text: t)).toList(),
@@ -746,7 +746,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       style: const TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 21,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                         height: 1.25,
                       ),
@@ -794,7 +794,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 17,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: AppScreenColors.text(context),
               ),
             ),
@@ -840,7 +840,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.muted(context),
                 ),
               ),
@@ -850,7 +850,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.text(context),
                 ),
               ),
@@ -892,7 +892,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 15.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                     height: 1.35,
                   ),
@@ -994,7 +994,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       style: const TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: _gold,
                       ),
                     ),
@@ -1005,7 +1005,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 15,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: AppScreenColors.text(context),
                       ),
                     ),
@@ -1061,7 +1061,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   '${index + 1}',
                   style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     fontSize: 12,
                     color: _gold,
                   ),
@@ -1078,7 +1078,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 15,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: AppScreenColors.text(context),
                         height: 1.35,
                       ),
@@ -1129,7 +1129,7 @@ class _ProphetInfoScreenState extends State<ProphetInfoScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                   ),
                 ),

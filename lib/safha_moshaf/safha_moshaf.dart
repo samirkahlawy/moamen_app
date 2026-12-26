@@ -21,6 +21,7 @@ const Color _mushafPaperLight = Color(0xFFFFFFFF);
 const Color _mushafPaperDark = Color(0xFF000000);
 const Color _inkColor = Color.fromARGB(255, 0, 0, 0);
 const Color _mutedOlive = Color(0xFF6B6848);
+
 /// Ornament style from `ornaments.qvo` (surah header band + ayah medallion).
 /// Available full mushaf styles:
 /// - `'mushaf-hafs-madinah-mumtaza'` (Hafs 'an 'Asim — Madinah, mumtaza)
@@ -771,7 +772,9 @@ class _QvpMushafStore {
         // Atlas is optional at runtime; surah/juz navigation also uses package:quran.
       }
       try {
-        final ornamentsData = await rootBundle.load('$_assetsDir/ornaments.qvo');
+        final ornamentsData = await rootBundle.load(
+          '$_assetsDir/ornaments.qvo',
+        );
         if (_disposed) return;
         final ornamentsBytes = ornamentsData.buffer.asUint8List(
           ornamentsData.offsetInBytes,
@@ -779,7 +782,9 @@ class _QvpMushafStore {
         );
         _ornaments = engine.loadOrnaments(ornamentsBytes);
       } catch (e) {
-        debugPrint('QVP ornaments.qvo load failed (stop & full rebuild after adding asset): $e');
+        debugPrint(
+          'QVP ornaments.qvo load failed (stop & full rebuild after adding asset): $e',
+        );
         // Without ornaments, pages keep their printed surah headers and ayah marks.
       }
     }();
@@ -1451,7 +1456,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   isBookmarked: _bookmarkedPages.contains(_currentPage),
                   isBookmarksReady: _bookmarksLoaded,
                   onBookmarkToggle: () => _togglePageBookmark(_currentPage),
-                  onOpenBookmarks: _bookmarksLoaded ? _openBookmarksSheet : null,
+                  onOpenBookmarks: _bookmarksLoaded
+                      ? _openBookmarksSheet
+                      : null,
                   onTitleTap: _showSurahSelectionDialog,
                   onJuzTap: _showJuzSelectionDialog,
                 ),
@@ -1610,7 +1617,7 @@ class _MushafTopBar extends StatelessWidget {
                             : const Color(0xFF2E2B1E),
                         fontFamily: 'NotoSansArabic',
                         fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         height: 1.2,
                       ),
                     ),
@@ -1779,7 +1786,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                             style: TextStyle(
                               fontFamily: 'NotoSansArabic',
                               fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: _TafsirTheme.ink(context),
                             ),
                           ),
@@ -1969,7 +1976,7 @@ class _BookmarkCard extends StatelessWidget {
                         _toArabicDigits(page),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           fontSize: 15,
                           height: 1,
                         ),
@@ -1989,7 +1996,7 @@ class _BookmarkCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: _TafsirTheme.ink(context),
                             height: 1.3,
                           ),
@@ -2261,7 +2268,9 @@ class _MushafPageViewState extends State<_MushafPageView> {
 
   void _onLongPressAt(Offset localPosition) {
     final qvpPage = _qvpPage;
-    if (qvpPage == null || qvpPage.isDisposed || qvpPage.currentLayout == null) {
+    if (qvpPage == null ||
+        qvpPage.isDisposed ||
+        qvpPage.currentLayout == null) {
       return;
     }
     try {
@@ -2485,8 +2494,7 @@ class _MushafVectorPageSurface extends StatelessWidget {
           return Container(
             color: paperColor,
             child: _ErrorState(
-              message:
-                  'تعذر عرض صفحة ${_toArabicDigits(pageNumber)} من المصحف',
+              message: 'تعذر عرض صفحة ${_toArabicDigits(pageNumber)} من المصحف',
             ),
           );
         }
@@ -2663,7 +2671,7 @@ class _MushafPageFooter extends StatelessWidget {
                           : const Color(0xFF4F4A35),
                       fontFamily: 'NotoSansArabic',
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       height: 1.1,
                     ),
                   ),
@@ -2989,7 +2997,7 @@ class _SurahTitleBanner extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Uthmani',
               fontSize: 19,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: Color(0xFF50410D),
               height: 1.1,
             ),
@@ -3839,9 +3847,7 @@ class _TafsirSheetState extends State<_TafsirSheet> {
     final downloaded = _downloadedSources;
     final displaySources = _displaySources(downloaded);
     final downloadedIds = downloaded.map((source) => source.id).toSet();
-    final sheetBg = isDark
-        ? const Color(0xFF0D1F1B)
-        : const Color(0xFFF5F0DC);
+    final sheetBg = isDark ? const Color(0xFF0D1F1B) : const Color(0xFFF5F0DC);
     final topBorder = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : const Color(0xFFE2D8B8);
@@ -4004,15 +4010,9 @@ class _TafsirHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = _TafsirTheme.isDark(context);
-    final headerBg = isDark
-        ? const Color(0xFF1A4B3C)
-        : const Color(0xFF437E47);
-    final badgeBg = isDark
-        ? const Color(0xFF103227)
-        : const Color(0xFF285C2C);
-    final closeBg = isDark
-        ? const Color(0xFF112922)
-        : const Color(0xFFF6F4E8);
+    final headerBg = isDark ? const Color(0xFF1A4B3C) : const Color(0xFF437E47);
+    final badgeBg = isDark ? const Color(0xFF103227) : const Color(0xFF285C2C);
+    final closeBg = isDark ? const Color(0xFF112922) : const Color(0xFFF6F4E8);
     final closeFg = isDark ? const Color(0xFFE7D3A3) : const Color(0xFF285C2C);
 
     return Padding(
@@ -4035,7 +4035,7 @@ class _TafsirHeader extends StatelessWidget {
                   color: Colors.white,
                   fontFamily: 'Amiri',
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.15,
                 ),
               ),
@@ -4055,7 +4055,7 @@ class _TafsirHeader extends StatelessWidget {
                   color: Colors.white,
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.0,
                 ),
               ),
@@ -4175,11 +4175,7 @@ class _VectorAyahStripState extends State<_VectorAyahStrip> {
             ayah.numberInSurah,
           );
           final l = p.layout(
-            const QvpPassageSpec(
-              width: 0,
-              scale: _stripScale,
-              padding: 8,
-            ),
+            const QvpPassageSpec(width: 0, scale: _stripScale, padding: 8),
           );
           if (l != null && l.draws.isNotEmpty) {
             passage = p;
@@ -4361,9 +4357,7 @@ class _TafsirSourceSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = _TafsirTheme.isDark(context);
     final barBg = isDark ? const Color(0xFF142D27) : Colors.white;
-    final activeBg = isDark
-        ? const Color(0xFF1F6B56)
-        : const Color(0xFF437E47);
+    final activeBg = isDark ? const Color(0xFF1F6B56) : const Color(0xFF437E47);
     final inactiveFg = isDark
         ? const Color(0xFFC5D5CE)
         : const Color(0xFF3A443C);
@@ -4404,7 +4398,7 @@ class _TafsirSourceSelector extends StatelessWidget {
                     color: selected ? Colors.white : inactiveFg,
                     fontFamily: 'NotoSansArabic',
                     fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     height: 1.1,
                   ),
                 ),
@@ -5326,7 +5320,7 @@ class _IrabDownloadTile extends StatelessWidget {
                 textStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -5406,7 +5400,7 @@ class _MoreTafsirTile extends StatelessWidget {
                       color: _TafsirTheme.ink(context),
                       fontFamily: 'NotoSansArabic',
                       fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -5418,7 +5412,7 @@ class _MoreTafsirTile extends StatelessWidget {
                       color: _TafsirTheme.muted(context),
                       fontFamily: 'NotoSansArabic',
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.4,
                     ),
                   ),
@@ -5470,7 +5464,7 @@ class _MoreTafsirTile extends StatelessWidget {
                 textStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -5503,7 +5497,7 @@ class _VerseMarker extends StatelessWidget {
                 color: Color(0xFF1E1E1E),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 9.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 height: 1.0,
               ),
             ),
@@ -5561,7 +5555,7 @@ class _ErrorState extends StatelessWidget {
               color: Color(0xFF555555),
               fontFamily: 'NotoSansArabic',
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -5962,7 +5956,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: _TafsirTheme.ink(context),
                   ),
                 ),
@@ -6044,7 +6038,7 @@ class _PageSelectionDialogState extends State<_PageSelectionDialog> {
                                 style: TextStyle(
                                   fontFamily: 'NotoSansArabic',
                                   fontSize: 14,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                   color: isCurrent
                                       ? Colors.white
                                       : _TafsirTheme.ink(context),
@@ -6091,7 +6085,7 @@ class _JuzSelectionDialog extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: _TafsirTheme.ink(context),
                   ),
                 ),
@@ -6133,7 +6127,7 @@ class _JuzSelectionDialog extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             color: isCurrent
                                 ? Colors.white
                                 : _TafsirTheme.ink(context),
@@ -6217,7 +6211,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: _TafsirTheme.ink(context),
                   ),
                 ),
@@ -6292,7 +6286,7 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
                               style: TextStyle(
                                 fontFamily: 'NotoSansArabic',
                                 fontSize: 15,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                                 color: _TafsirTheme.ink(context),
                               ),
                             ),
@@ -6320,4 +6314,3 @@ class _SurahSelectionDialogState extends State<_SurahSelectionDialog> {
     );
   }
 }
-

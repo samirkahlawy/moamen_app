@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moamen_app/app_theme.dart';
@@ -51,8 +50,9 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
 
   Future<void> _loadHadiths() async {
     try {
-      final bookData =
-          await HadithRepository.instance.loadBook(widget.jsonPath);
+      final bookData = await HadithRepository.instance.loadBook(
+        widget.jsonPath,
+      );
       if (!mounted) return;
 
       var targetIndex = widget.initialHadithIndex;
@@ -66,7 +66,9 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
       if (targetIndex == null) {
         try {
           final prefs = await SharedPreferences.getInstance();
-          final savedIndex = prefs.getInt('last_hadith_index_${widget.jsonPath}');
+          final savedIndex = prefs.getInt(
+            'last_hadith_index_${widget.jsonPath}',
+          );
           if (savedIndex != null &&
               savedIndex >= 0 &&
               savedIndex < bookData.hadiths.length) {
@@ -139,7 +141,9 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
             ),
             decoration: BoxDecoration(
               color: _HadithColors.paper(sheetContext),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
             ),
             child: Column(
               children: [
@@ -185,7 +189,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                                     color: _HadithColors.ink(sheetContext),
                                     fontFamily: 'NotoSansArabic',
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 if (widget.authorName.isNotEmpty) ...[
@@ -319,7 +323,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                     color: _HadithColors.ink(context),
                     fontFamily: 'NotoSansArabic',
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (widget.authorName.isNotEmpty) ...[
@@ -437,7 +441,7 @@ class _HadithPageCard extends StatelessWidget {
                         color: const Color.fromARGB(255, 31, 121, 123),
                         fontFamily: 'NotoSansArabic',
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -462,7 +466,7 @@ class _HadithPageCard extends StatelessWidget {
                     color: _HadithColors.muted(context),
                     fontFamily: 'NotoSansArabic',
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.5,
                   ),
                 ),
@@ -551,7 +555,7 @@ class _ChapterRow extends StatelessWidget {
                       color: isActive ? Colors.white : _HadithColors.primary,
                       fontFamily: 'NotoSansArabic',
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -568,7 +572,7 @@ class _ChapterRow extends StatelessWidget {
                           color: _HadithColors.ink(context),
                           fontFamily: 'NotoSansArabic',
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -600,8 +604,6 @@ class _ChapterRow extends StatelessWidget {
   }
 }
 
-
-
 class _EmptyBookState extends StatelessWidget {
   final String bookName;
 
@@ -615,11 +617,7 @@ class _EmptyBookState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.menu_book_outlined,
-              size: 42,
-              color: _HadithColors.gold,
-            ),
+            Icon(Icons.menu_book_outlined, size: 42, color: _HadithColors.gold),
             const SizedBox(height: 14),
             Text(
               'تعذر تحميل $bookName',
@@ -628,7 +626,7 @@ class _EmptyBookState extends StatelessWidget {
                 color: _HadithColors.ink(context),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 6),

@@ -88,7 +88,6 @@ class IslamicLibraryScreen extends StatelessWidget {
       'author': 'الإمام دارمي',
       'jsonPath': 'assets/data/by_book/the_9_books/darimi.json',
     },
-
   ];
 
   @override
@@ -202,8 +201,15 @@ class IslamicLibraryScreen extends StatelessWidget {
       actions: [
         IconButton(
           tooltip: 'تنزيلات الكتب',
-          icon: const Icon(Icons.download_for_offline_rounded, color: Colors.white, size: 25),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookDownloadsScreen())),
+          icon: const Icon(
+            Icons.download_for_offline_rounded,
+            color: Colors.white,
+            size: 25,
+          ),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BookDownloadsScreen()),
+          ),
         ),
         IconButton(
           icon: const Icon(Icons.search_rounded, color: Colors.white, size: 28),
@@ -318,7 +324,7 @@ class _LibraryCard extends StatelessWidget {
                   style: TextStyle(
                     color: LibraryColors.textDark(context),
                     fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

@@ -196,7 +196,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             'حساب زكاة الفريضة',
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               fontSize: 18,
               color: AppScreenColors.text(context),
             ),
@@ -218,12 +218,12 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                 indicator: const BoxDecoration(),
                 labelStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   fontSize: 12.5,
                 ),
                 unselectedLabelStyle: const TextStyle(
                   fontFamily: 'NotoSansArabic',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),
                 tabs: const [
@@ -365,7 +365,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 13,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: AppScreenColors.text(context),
               ),
             ),
@@ -429,7 +429,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                   ),
                 ),
@@ -439,7 +439,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: _primary.withOpacity(0.75),
                 ),
               ),
@@ -507,7 +507,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 13,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: AppScreenColors.text(context),
               ),
               decoration: InputDecoration(
@@ -516,7 +516,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                 labelStyle: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.muted(context),
                 ),
                 border: InputBorder.none,
@@ -558,7 +558,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                   ),
                 ),
@@ -572,7 +572,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.muted(context),
               height: 1.4,
             ),
@@ -645,10 +645,8 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w900,
-                    color: selected
-                        ? _primary
-                        : AppScreenColors.text(context),
+                    fontWeight: FontWeight.w600,
+                    color: selected ? _primary : AppScreenColors.text(context),
                   ),
                 ),
               ),
@@ -701,7 +699,9 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
           height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: selected ? _primary.withOpacity(0.08) : AppScreenColors.surfaceAlt(context),
+            color: selected
+                ? _primary.withOpacity(0.08)
+                : AppScreenColors.surfaceAlt(context),
             borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: selected
@@ -731,8 +731,10 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        color: selected ? _primary : AppScreenColors.text(context),
+                        fontWeight: FontWeight.w600,
+                        color: selected
+                            ? _primary
+                            : AppScreenColors.text(context),
                         height: 1.1,
                       ),
                     ),
@@ -743,7 +745,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: AppScreenColors.muted(context),
                         height: 1.1,
                       ),
@@ -898,7 +900,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 12.5,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.text(context),
             ),
           ),
@@ -917,7 +919,9 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                       child: Ink(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: selected ? _gold.withOpacity(0.14) : AppScreenColors.surfaceAlt(context),
+                          color: selected
+                              ? _gold.withOpacity(0.14)
+                              : AppScreenColors.surfaceAlt(context),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: selected
@@ -932,7 +936,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                           style: TextStyle(
                             fontFamily: 'NotoSansArabic',
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             color: selected
                                 ? _gold
                                 : AppScreenColors.muted(context),
@@ -1198,7 +1202,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 12.5,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.text(context),
             ),
           ),
@@ -1538,7 +1542,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 15,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: AppScreenColors.text(context),
                         height: 1.25,
                       ),
@@ -1550,7 +1554,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                       style: TextStyle(
                         fontFamily: 'NotoSansArabic',
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: AppScreenColors.muted(context),
                         height: 1.25,
                       ),
@@ -1588,7 +1592,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.text(context),
                   height: 1.25,
                 ),
@@ -1600,7 +1604,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                 style: TextStyle(
                   fontFamily: 'NotoSansArabic',
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppScreenColors.muted(context),
                   height: 1.25,
                 ),
@@ -1634,7 +1638,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
           style: TextStyle(
             fontFamily: 'NotoSansArabic',
             fontSize: 14,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             color: AppScreenColors.text(context),
           ),
           decoration: InputDecoration(
@@ -1644,7 +1648,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             labelStyle: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.muted(context),
             ),
             border: InputBorder.none,
@@ -1673,7 +1677,9 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
           child: Ink(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: selected ? _primary.withOpacity(0.07) : AppScreenColors.surfaceAlt(context),
+              color: selected
+                  ? _primary.withOpacity(0.07)
+                  : AppScreenColors.surfaceAlt(context),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: selected
@@ -1701,8 +1707,10 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                         style: TextStyle(
                           fontFamily: 'NotoSansArabic',
                           fontSize: 12.7,
-                          fontWeight: FontWeight.w900,
-                          color: selected ? _primary : AppScreenColors.text(context),
+                          fontWeight: FontWeight.w600,
+                          color: selected
+                              ? _primary
+                              : AppScreenColors.text(context),
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -1920,7 +1928,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: AppScreenColors.text(context),
                   ),
                 ),
@@ -1940,7 +1948,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: badgeColor ?? _primary,
                     ),
                   ),
@@ -1968,7 +1976,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white.withOpacity(0.75),
                   ),
                 ),
@@ -1979,7 +1987,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
                   style: const TextStyle(
                     fontFamily: 'NotoSansArabic',
                     fontSize: 19,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                     height: 1.35,
                   ),
@@ -2025,7 +2033,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
             style: TextStyle(
               fontFamily: 'NotoSansArabic',
               fontSize: 13,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: AppScreenColors.text(context),
               height: 1.5,
             ),
@@ -2047,7 +2055,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: AppScreenColors.muted(context),
               ),
             ),
@@ -2060,7 +2068,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen>
               style: TextStyle(
                 fontFamily: 'NotoSansArabic',
                 fontSize: 12.5,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: AppScreenColors.text(context),
               ),
             ),

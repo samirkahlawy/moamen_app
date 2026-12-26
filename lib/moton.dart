@@ -192,7 +192,7 @@ class _MotonSearchHeader extends StatelessWidget {
                 fontFamily: 'NotoSansArabic',
                 fontSize: 14,
                 color: _motonInk(context),
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
@@ -446,7 +446,7 @@ class _MotonEmptyState extends StatelessWidget {
                 color: _motonInk(context),
                 fontFamily: 'NotoSansArabic',
                 fontSize: 16,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -1295,8 +1295,6 @@ List<_MotonSection> _parseMotonSectionsIsolate(_ParseArgs args) {
   if (text.isEmpty) return const [];
 
   return switch (args.assetName) {
-    
-    
     'al_tahawiyyah.txt' => _parseKnownHeadingProse(
       text,
       headings: _tahawiyyahHeadings,
@@ -1325,7 +1323,6 @@ Future<_MotonLoadedContent> _loadMotonContent(_MotonBook book) async {
 
   return _MotonLoadedContent(sections: book.sections);
 }
-
 
 List<_MotonSection> _parsePoemByHeadings(String text) {
   final sections = <_MotonSection>[];
@@ -1444,7 +1441,6 @@ List<_MotonSection> _parseAlWaraqat(String text) {
   saveCurrent();
   return sections;
 }
-
 
 bool _isAlWaraqatTopicHeading(String line) {
   if (line.length > 90) return false;
@@ -1638,7 +1634,6 @@ const List<String> _motonCategories = [
 ];
 
 const List<_MotonBook> _motonBooks = [
-
   _MotonBook(
     title: 'المقدمة الجزرية',
     subtitle: 'متن الجزرية',
