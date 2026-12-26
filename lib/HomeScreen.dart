@@ -152,19 +152,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final skyTheme = _skyThemeFor(_dailyPrayerTimes);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      // Keep the shared area behind the floating glass bar transparent.
-      backgroundColor: Colors.transparent,
-      body: Column(
-        children: [
-          Expanded(
-            child: ColoredBox(
-              color: isDark
-                  ? AppThemeColors.darkBackground
-                  : skyTheme.pageBackground,
-              child: SingleChildScrollView(
+      backgroundColor: isDark
+          ? AppThemeColors.darkBackground
+          : skyTheme.pageBackground,
+      body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + 24,
@@ -461,12 +454,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
-          ),
-        ),
       ),
-      SizedBox(height: 88 + bottomInset),
-    ],
-  ),
     );
   }
 
