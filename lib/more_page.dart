@@ -191,103 +191,92 @@ class SettingsPage extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 15,
         mainAxisSpacing: 15,
-        childAspectRatio: 0.94,
+        childAspectRatio: 0.88,
       ),
       itemCount: features.length,
       itemBuilder: (context, index) => _buildGridItem(context, features[index]),
     );
   }
 
+  // نفس تصميم بطاقات الشاشة الرئيسية لضمان وحدة الهوية البصرية.
   Widget _buildGridItem(BuildContext context, _MoreFeature feature) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = feature.accentColor;
-    final surface = AppThemeColors.surface(isDark);
-    final cardBase = Color.lerp(surface, accent, isDark ? 0.105 : 0.035)!;
+    final titleColor = isDark
+        ? Color.lerp(feature.accentColor, Colors.white, 0.24)!
+        : feature.accentColor.withValues(alpha: 0.95);
+
+    final cardBgColor = isDark
+        ? AppThemeColors.darkSurface
+        : Color.lerp(
+            const Color(0xFFFFFFFF),
+            feature.accentColor,
+            0.045,
+          )!;
+
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : feature.accentColor.withValues(alpha: 0.22);
+
+    final shadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.32)
+        : feature.accentColor.withValues(alpha: 0.12);
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
+        color: cardBgColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: borderColor,
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.22)
-                : accent.withValues(alpha: 0.075),
-            blurRadius: 22,
-            offset: const Offset(0, 9),
+            color: shadowColor,
+            blurRadius: isDark ? 16 : 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: cardBase,
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: isDark
-                  ? [
-                      Color.lerp(AppThemeColors.darkSurface, accent, 0.13)!,
-                      AppThemeColors.darkSurface,
-                    ]
-                  : [
-                      Color.lerp(Colors.white, accent, 0.075)!,
-                      Colors.white,
-                    ],
-            ),
-            borderRadius: BorderRadius.circular(25),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.075)
-                  : accent.withValues(alpha: 0.16),
-              width: 1,
-            ),
-          ),
-          child: InkWell(
-            onTap: () {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(builder: (_) => feature.destinationPage),
-              );
-            },
-            borderRadius: BorderRadius.circular(25),
-            child: Stack(
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (context) => feature.destinationPage,
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Positioned(
-                  top: -43,
-                  right: -38,
-                  child: Container(
-                    width: 118,
-                    height: 118,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          accent.withValues(alpha: isDark ? 0.16 : 0.105),
-                          accent.withValues(alpha: 0),
-                        ],
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? feature.accentColor.withValues(alpha: 0.18)
+                        : feature.accentColor.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: feature.accentColor.withValues(
+                        alpha: isDark ? 0.25 : 0.20,
                       ),
+                      width: 1.0,
                     ),
                   ),
-                ),
-                Positioned(
-                  bottom: -48,
-                  left: -40,
-                  child: Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          accent.withValues(alpha: isDark ? 0.09 : 0.055),
-                          accent.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
+                  padding: const EdgeInsets.all(11),
+                  child: Image.asset(
+                    feature.iconPath,
+                    fit: BoxFit.contain,
                   ),
                 ),
+<<<<<<< HEAD
                 Padding(
                   padding: const EdgeInsets.fromLTRB(13, 14, 13, 12),
                   child: Column(
@@ -356,6 +345,34 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 13),
                       
                     ],
+=======
+                const SizedBox(height: 10),
+                Text(
+                  feature.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  feature.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: isDark
+                        ? AppThemeColors.darkMuted
+                        : const Color(0xFF5A6661),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+>>>>>>> 359978b72d9506c01e5c296313a5c33d29f93a6a
                   ),
                 ),
               ],
@@ -365,8 +382,6 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-
 }
 
 class _FajrAlarmShortcut extends StatelessWidget {
