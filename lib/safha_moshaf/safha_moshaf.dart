@@ -2457,26 +2457,41 @@ class _MushafVectorPageSurface extends StatelessWidget {
   });
 
   Widget _buildVectorView(QvpPage page) {
-    return Container(
-      color: paperColor,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onDoubleTap: onDoubleTap,
-        onLongPressStart: (details) => onLongPressAt(details.localPosition),
-        child: QvpPageView(
-          page: page,
-          layout: _mushafVectorLayout,
-          paper: paperColor,
-          defaultInk: inkColor,
-          controller: controller,
-          paperShadow: false,
-          panZoomEnabled: false,
-          selectionEnabled: false,
-          onWordTap: onWordTap,
-          onDecorationTap: onDecorationTap,
-          onEmptyTap: onEmptyTap,
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // In portrait, preserve the printed Mushaf page proportions and use
+        // the available height. In landscape, let QVP lay the text out against
+        // the full viewport width instead of shrinking it to a narrow column.
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        final pageLayout = QvpViewLayout(
+          padTop: isLandscape ? 4 : _mushafVectorLayout.padTop,
+          padBottom: isLandscape ? 6 : _mushafVectorLayout.padBottom,
+          padSide: isLandscape ? 14 : _mushafVectorLayout.padSide,
+          fillHeight: !isLandscape,
+        );
+
+        return Container(
+          color: paperColor,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onDoubleTap: onDoubleTap,
+            onLongPressStart: (details) => onLongPressAt(details.localPosition),
+            child: QvpPageView(
+              page: page,
+              layout: pageLayout,
+              paper: paperColor,
+              defaultInk: inkColor,
+              controller: controller,
+              paperShadow: false,
+              panZoomEnabled: false,
+              selectionEnabled: false,
+              onWordTap: onWordTap,
+              onDecorationTap: onDecorationTap,
+              onEmptyTap: onEmptyTap,
+            ),
+          ),
+        );
+      },
     );
   }
 
